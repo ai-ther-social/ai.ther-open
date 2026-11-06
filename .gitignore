@@ -1,0 +1,41 @@
+/.phpunit.cache
+/bootstrap/ssr
+/node_modules
+/tests/Browser/Screenshots
+/tests/Browser/Traces
+/public/build
+/lang/php_*.json
+/public/hot
+/public/storage
+/storage/*.key
+/storage/pail
+/resources/js/actions
+/resources/js/routes
+/resources/js/wayfinder
+/vendor
+.DS_Store
+.env
+.env.backup
+.env.production
+.env.testing.local
+.phpactor.json
+.phpunit.result.cache
+Homestead.json
+Homestead.yaml
+npm-debug.log
+yarn-error.log
+/auth.json
+/.fleet
+/.idea
+/.nova
+/.vscode
+/.zed
+# /docs/ is tracked: internal documentation lives there (mirror excludes it)
+/.superpowers/
+
+# Agent/browser artifacts (never ship)
+.playwright-mcp/
+.impeccable/
+
+# Screenshots from manual/agent reviews (root only; app/ícones são rastreados)
+/*.png

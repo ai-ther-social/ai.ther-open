@@ -1,0 +1,24 @@
+<script setup lang="ts">
+import { Link } from '@inertiajs/vue3';
+import { IconArrowLeft } from '@tabler/icons-vue';
+
+import { Button } from '@/components/ui/button';
+import { index as automationsIndex } from '@/routes/app/automations';
+</script>
+
+<template>
+    <header
+        data-testid="automation-mobile-back"
+        class="flex items-center border-b-2 border-foreground bg-candy-blush/45 py-3 pr-4 pl-16 md:pl-4 lg:hidden"
+    >
+        <Link :href="automationsIndex.url()" class="block w-full">
+            <Button
+                variant="outline"
+                class="w-full justify-start gap-2 bg-card"
+            >
+                <IconArrowLeft class="size-4" />
+                {{ $t('common.back') }}
+            </Button>
+        </Link>
+    </header>
+</template>

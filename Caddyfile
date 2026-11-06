@@ -1,0 +1,17 @@
+# Caddy serves ai.ther on your domain with automatic HTTPS (Let's Encrypt).
+# APP_DOMAIN is provided by the caddy service in compose.prod.yaml.
+# reverse_proxy transparently passes through WebSocket upgrades (Reverb on /reverb/app).
+{$APP_DOMAIN} {
+	header {
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "SAMEORIGIN"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+	encode zstd gzip
+	reverse_proxy app:80
+}
+
+ther.social {
+	redir https://ai.ther.social{uri} permanent
+}

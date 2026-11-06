@@ -1,0 +1,286 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import 'vue-sonner/style.css';
+@import './automations.css';
+@import './json-viewer.css';
+@plugin '@tailwindcss/typography';
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+    /* ai.ther palette. Keep the original playful geometry and offset shadows;
+     only the color system changes. */
+    --background: #faf7f1;
+    --foreground: #3a2444;
+    --card: #fffdf9;
+    --card-foreground: #3a2444;
+    --popover: #fffdf9;
+    --popover-foreground: #3a2444;
+    --primary: #c4276b;
+    --primary-foreground: #ffffff;
+    --secondary: #efeae3;
+    --secondary-foreground: #3a2444;
+    --muted: #efeae3;
+    --muted-foreground: #6d5d6d;
+    --accent: #f7e4ed;
+    --accent-foreground: #8f1e55;
+    --destructive: #c95762;
+    --destructive-foreground: #ffffff;
+    --success: #4e9b7b;
+    --error: #c95762;
+    --warning: #c18c32;
+    --info: #8070ad;
+    --border: #3a2444;
+    --input: #3a2444;
+    --ring: #c4276b;
+    --chart-1: #c4276b;
+    --chart-2: #8070ad;
+    --chart-3: #72a58e;
+    --chart-4: #d49347;
+    --chart-5: #8d5e7d;
+    --sidebar: #efeae3;
+    --sidebar-foreground: #3a2444;
+    --sidebar-primary: #c4276b;
+    --sidebar-primary-foreground: #ffffff;
+    --sidebar-accent: #f7e4ed;
+    --sidebar-accent-foreground: #8f1e55;
+    --sidebar-border: #3a2444;
+    --sidebar-ring: #c4276b;
+    --candy-peach: #f4b79a;
+    --candy-coral: #ee9c88;
+    --candy-sky: #aed0ea;
+    --candy-lavender: #c9bfe8;
+    --candy-mint: #bfe3d0;
+    --candy-butter: #f3e3a4;
+    --candy-blush: #f1c7d8;
+    /* Preserve existing utility names while remapping their hues to ai.ther. */
+    --color-violet-50: #fff8fb;
+    --color-violet-100: #f7e4ed;
+    --color-violet-200: #f1c7d8;
+    --color-violet-300: #e8a9c4;
+    --color-violet-400: #db6b9a;
+    --color-violet-500: #c4276b;
+    --color-violet-600: #a31e59;
+    --color-violet-700: #8f1e55;
+    --color-violet-900: #501333;
+    --color-fuchsia-50: #fbf9ff;
+    --color-fuchsia-100: #f0ecfa;
+    --color-fuchsia-200: #e2dcf3;
+    --color-fuchsia-300: #c9bfe8;
+    --color-fuchsia-400: #a99ad4;
+    --color-fuchsia-500: #8070ad;
+    --color-fuchsia-600: #695991;
+    --color-fuchsia-700: #554778;
+    --color-indigo-50: #f6fafc;
+    --color-indigo-100: #e5f1f8;
+    --color-indigo-200: #cfe3f0;
+    --color-indigo-300: #aed0ea;
+    --color-indigo-500: #6f9fc2;
+    --color-indigo-700: #456f91;
+    --font-sans:
+        Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+        'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif,
+        'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
+        'Noto Color Emoji';
+    --font-serif: Fredoka, ui-rounded, ui-sans-serif, system-ui, sans-serif;
+    --font-display: Fredoka, ui-rounded, ui-sans-serif, system-ui, sans-serif;
+    --font-editorial: 'Instrument Serif', ui-serif, Georgia, serif;
+    --font-mono:
+        'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+        'Liberation Mono', 'Courier New', monospace;
+    --radius: 0.75rem;
+    /* Original offset-shadow geometry, recolored to the plum ink. */
+    --shadow-2xs: 1px 1px 0 0 #3a2444;
+    --shadow-xs: 2px 2px 0 0 #3a2444;
+    --shadow-sm: 3px 3px 0 0 #3a2444;
+    --shadow: 4px 4px 0 0 #3a2444;
+    --shadow-md: 5px 5px 0 0 #3a2444;
+    --shadow-lg: 6px 6px 0 0 #3a2444;
+    --shadow-xl: 8px 8px 0 0 #3a2444;
+    --shadow-2xl: 10px 10px 0 0 #3a2444;
+    --tracking-normal: 0em;
+    --spacing: 0.25rem;
+}
+
+@theme inline {
+    --color-background: var(--background);
+    --color-foreground: var(--foreground);
+    --color-card: var(--card);
+    --color-card-foreground: var(--card-foreground);
+    --color-popover: var(--popover);
+    --color-popover-foreground: var(--popover-foreground);
+    --color-primary: var(--primary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-secondary: var(--secondary);
+    --color-secondary-foreground: var(--secondary-foreground);
+    --color-muted: var(--muted);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-accent: var(--accent);
+    --color-accent-foreground: var(--accent-foreground);
+    --color-destructive: var(--destructive);
+    --color-destructive-foreground: var(--destructive-foreground);
+    --color-success: var(--success);
+    --color-error: var(--error);
+    --color-warning: var(--warning);
+    --color-info: var(--info);
+    --color-border: var(--border);
+    --color-input: var(--input);
+    --color-ring: var(--ring);
+    --color-chart-1: var(--chart-1);
+    --color-chart-2: var(--chart-2);
+    --color-chart-3: var(--chart-3);
+    --color-chart-4: var(--chart-4);
+    --color-chart-5: var(--chart-5);
+    --color-sidebar: var(--sidebar);
+    --color-sidebar-foreground: var(--sidebar-foreground);
+    --color-sidebar-primary: var(--sidebar-primary);
+    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+    --color-sidebar-accent: var(--sidebar-accent);
+    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+    --color-sidebar-border: var(--sidebar-border);
+    --color-sidebar-ring: var(--sidebar-ring);
+    --color-candy-peach: var(--candy-peach);
+    --color-candy-coral: var(--candy-coral);
+    --color-candy-sky: var(--candy-sky);
+    --color-candy-lavender: var(--candy-lavender);
+    --color-candy-mint: var(--candy-mint);
+    --color-candy-butter: var(--candy-butter);
+    --color-candy-blush: var(--candy-blush);
+
+    --font-sans: var(--font-sans);
+    --font-mono: var(--font-mono);
+    --font-serif: var(--font-serif);
+    --font-display: var(--font-display);
+    --font-editorial: var(--font-editorial);
+
+    --radius-sm: calc(var(--radius) - 4px);
+    --radius-md: calc(var(--radius) - 2px);
+    --radius-lg: var(--radius);
+    --radius-xl: calc(var(--radius) + 4px);
+
+    --shadow-2xs: var(--shadow-2xs);
+    --shadow-xs: var(--shadow-xs);
+    --shadow-sm: var(--shadow-sm);
+    --shadow: var(--shadow);
+    --shadow-md: var(--shadow-md);
+    --shadow-lg: var(--shadow-lg);
+    --shadow-xl: var(--shadow-xl);
+    --shadow-2xl: var(--shadow-2xl);
+}
+
+@layer base {
+    * {
+        @apply border-border outline-ring/50;
+    }
+
+    body {
+        @apply bg-background text-foreground;
+        caret-color: var(--primary);
+        font-family: var(--font-sans);
+    }
+
+    ::selection {
+        background: var(--primary);
+        color: var(--primary-foreground);
+    }
+
+    * {
+        scrollbar-width: thin;
+        scrollbar-color: color-mix(in srgb, var(--foreground) 30%, transparent)
+            transparent;
+    }
+
+    *::-webkit-scrollbar {
+        width: 5px;
+        height: 5px;
+        background: transparent;
+    }
+
+    *::-webkit-scrollbar-track,
+    *::-webkit-scrollbar-corner {
+        background: transparent;
+    }
+
+    *::-webkit-scrollbar-thumb {
+        background-color: color-mix(
+            in srgb,
+            var(--foreground) 30%,
+            transparent
+        );
+        border-radius: 9999px;
+    }
+
+    *::-webkit-scrollbar-thumb:hover {
+        background-color: color-mix(
+            in srgb,
+            var(--foreground) 50%,
+            transparent
+        );
+    }
+}
+
+@keyframes aither-icon-pop {
+    0%,
+    100% {
+        transform: translateY(0) rotate(0deg) scale(1);
+    }
+
+    38% {
+        transform: translateY(-2px) rotate(-8deg) scale(1.12);
+    }
+
+    68% {
+        transform: translateY(0) rotate(4deg) scale(1.04);
+    }
+}
+
+@layer components {
+    .aither-product-shell {
+        background: var(--secondary);
+    }
+
+    .aither-product-sidebar [data-sidebar='sidebar'] {
+        background: var(--sidebar);
+    }
+
+    .aither-product-canvas {
+        background: var(--background);
+    }
+
+    .aither-product-header {
+        box-shadow: 0 1px 0
+            color-mix(in srgb, var(--foreground) 12%, transparent);
+    }
+
+    @media (min-width: 48rem) {
+        .aither-product-canvas {
+            min-height: calc(100svh - 1rem);
+        }
+    }
+}
+
+/* Use Fredoka only for display moments; dense product UI stays in Inter. */
+.h1 {
+    font-family: var(--font-display);
+    @apply text-4xl leading-[1.05] font-normal tracking-tight sm:text-5xl lg:text-7xl xl:text-[5.5rem];
+}
+
+.h2 {
+    font-family: var(--font-display);
+    @apply text-3xl leading-[1.1] font-normal tracking-tight text-pretty sm:text-5xl;
+}
+
+.h3 {
+    font-family: var(--font-display);
+    @apply text-2xl font-normal tracking-tight text-pretty sm:text-4xl;
+}
+
+.font-editorial {
+    font-family: var(--font-editorial);
+}
+
+.ai-ther-container {
+    @apply relative mx-auto flex w-full max-w-7xl flex-1 flex-col justify-center;
+}

@@ -1,0 +1,368 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Providers;
+
+use App\Actions\Mcp\ListChatGptEgressRanges;
+use App\Contracts\Billing\SubscriptionPlanGateway;
+use App\Models\AccessToken;
+use App\Models\Account;
+use App\Models\AiUsageLog;
+use App\Models\AnalyticsAccountDailySnapshot;
+use App\Models\AnalyticsPublication;
+use App\Models\AnalyticsPublicationDailySnapshot;
+use App\Models\AnalyticsSyncState;
+use App\Models\AnnualPayment;
+use App\Models\Automation;
+use App\Models\AutomationNodeRun;
+use App\Models\AutomationNodeState;
+use App\Models\AutomationRun;
+use App\Models\AutomationTriggerItem;
+use App\Models\ChangelogEntry;
+use App\Models\ChangelogEntryView;
+use App\Models\Idea;
+use App\Models\IdeaStage;
+use App\Models\Invite;
+use App\Models\Media;
+use App\Models\MediaSourceConnection;
+use App\Models\NotificationPreference;
+use App\Models\Offer;
+use App\Models\Plan;
+use App\Models\Post;
+use App\Models\PostNote;
+use App\Models\PostTemplate;
+use App\Models\PublicationQuotaEntry;
+use App\Models\Repurpose;
+use App\Models\RepurposeItem;
+use App\Models\RssFeed;
+use App\Models\RssFeedCollection;
+use App\Models\RssFeedItem;
+use App\Models\SocialAccount;
+use App\Models\Subscription;
+use App\Models\SubscriptionItem;
+use App\Models\User;
+use App\Models\Webhook;
+use App\Models\WebhookLog;
+use App\Models\Workspace;
+use App\Models\WorkspaceLabel;
+use App\Models\WorkspaceSignature;
+use App\Services\Billing\StripeSubscriptionPlanGateway;
+use App\Services\Billing\Woovi\WooviClient;
+use App\Services\PostHogService;
+use App\Socialite\DiscordProvider;
+use App\Socialite\InstagramProvider;
+use App\Socialite\LinkedInPageExtendSocialite;
+use App\Support\Auth\PasswordRequirements;
+use App\Support\Billing\RequireStripeWebhookSecret;
+use Carbon\CarbonImmutable;
+use Illuminate\Auth\Notifications\ResetPassword;
+use Illuminate\Auth\Notifications\VerifyEmail;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Notifications\Messages\MailMessage;
+use Illuminate\Support\Facades\Date;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\ServiceProvider;
+use Illuminate\Validation\Rules\Password;
+use Laravel\Cashier\Cashier;
+use Laravel\Nightwatch\Facades\Nightwatch;
+use Laravel\Nightwatch\Records\CacheEvent;
+use Laravel\Socialite\Facades\Socialite;
+use Laravel\Socialite\Two\GoogleProvider;
+use PostHog\PostHog;
+use SocialiteProviders\Facebook\FacebookExtendSocialite;
+use SocialiteProviders\LinkedIn\LinkedInExtendSocialite;
+use SocialiteProviders\Manager\SocialiteWasCalled;
+use SocialiteProviders\Pinterest\PinterestExtendSocialite;
+use SocialiteProviders\TikTok\TikTokExtendSocialite;
+use Stripe\StripeClient;
+use Symfony\Component\HttpFoundation\IpUtils;
+
+class AppServiceProvider extends ServiceProvider
+{
+    /**
+     * Register any application services.
+     */
+    public function register(): void
+    {
+        $this->app->bind(SubscriptionPlanGateway::class, StripeSubscriptionPlanGateway::class);
+        $this->app->singleton(StripeClient::class, fn (): StripeClient => new StripeClient(
+            (string) config('cashier.secret'),
+        ));
+        $this->app->singleton(WooviClient::class, fn (): WooviClient => new WooviClient(
+            (string) config('woovi.app_id'),
+            (string) config('woovi.base_url'),
+        ));
+
+        if ($this->app->environment('local') && class_exists(\Laravel\Telescope\TelescopeServiceProvider::class)) {
+            $this->app->register(\Laravel\Telescope\TelescopeServiceProvider::class);
+            $this->app->register(TelescopeServiceProvider::class);
+        }
+    }
+
+    /**
+     * Bootstrap any application services.
+     */
+    public function boot(): void
+    {
+        RequireStripeWebhookSecret::assert();
+
+        $this->configureDefaults();
+        $this->configureMorphMap();
+        $this->configurePostHog();
+        $this->configureRateLimiting();
+        $this->configureSocialite();
+
+        Cashier::useCustomerModel(Account::class);
+        Cashier::useSubscriptionModel(Subscription::class);
+        Cashier::useSubscriptionItemModel(SubscriptionItem::class);
+        Cashier::keepPastDueSubscriptionsActive();
+    }
+
+    protected function configureMorphMap(): void
+    {
+        Relation::enforceMorphMap([
+            'accessToken' => AccessToken::class,
+            'account' => Account::class,
+            'aiUsageLog' => AiUsageLog::class,
+            'analyticsAccountDailySnapshot' => AnalyticsAccountDailySnapshot::class,
+            'analyticsPublication' => AnalyticsPublication::class,
+            'analyticsPublicationDailySnapshot' => AnalyticsPublicationDailySnapshot::class,
+            'analyticsSyncState' => AnalyticsSyncState::class,
+            'annualPayment' => AnnualPayment::class,
+            'automation' => Automation::class,
+            'automationNodeRun' => AutomationNodeRun::class,
+            'automationNodeState' => AutomationNodeState::class,
+            'automationRun' => AutomationRun::class,
+            'automationTriggerItem' => AutomationTriggerItem::class,
+            'changelogEntry' => ChangelogEntry::class,
+            'changelogEntryView' => ChangelogEntryView::class,
+            'idea' => Idea::class,
+            'ideaStage' => IdeaStage::class,
+            'invite' => Invite::class,
+            'media' => Media::class,
+            'mediaSourceConnection' => MediaSourceConnection::class,
+            'notificationPreference' => NotificationPreference::class,
+            'offer' => Offer::class,
+            'plan' => Plan::class,
+            'post' => Post::class,
+            'postNote' => PostNote::class,
+            'postTemplate' => PostTemplate::class,
+            'publicationQuotaEntry' => PublicationQuotaEntry::class,
+            'repurpose' => Repurpose::class,
+            'repurposeItem' => RepurposeItem::class,
+            'rssFeed' => RssFeed::class,
+            'rssFeedCollection' => RssFeedCollection::class,
+            'rssFeedItem' => RssFeedItem::class,
+            'socialAccount' => SocialAccount::class,
+            'subscription' => Subscription::class,
+            'subscriptionItem' => SubscriptionItem::class,
+            'user' => User::class,
+            'workspace' => Workspace::class,
+            'workspaceLabel' => WorkspaceLabel::class,
+            'webhook' => Webhook::class,
+            'webhookLog' => WebhookLog::class,
+            'workspaceSignature' => WorkspaceSignature::class,
+        ]);
+    }
+
+    protected function configurePostHog(): void
+    {
+        if (! PostHogService::isEnabled()) {
+            return;
+        }
+
+        PostHog::init(config('services.posthog.api_key'), [
+            'host' => config('services.posthog.host'),
+        ]);
+    }
+
+    protected function configureRateLimiting(): void
+    {
+        RateLimiter::for('api', function (Request $request) {
+            if ($this->app->environment('local')) {
+                return Limit::none();
+            }
+
+            return Limit::perMinute(60)->by($request->user()?->current_workspace_id ?: $request->ip());
+        });
+
+        RateLimiter::for('mcp', function (Request $request) {
+            if ($this->app->environment('local')) {
+                return Limit::none();
+            }
+
+            $workspaceId = (string) ($request->user()?->current_workspace_id ?: 'unbound');
+            $tokenFingerprint = hash('sha256', (string) $request->bearerToken());
+
+            return [
+                Limit::perMinute((int) config('trypost.mcp.rate_limits.workspace_per_minute'))
+                    ->by("mcp:workspace:{$workspaceId}"),
+                Limit::perMinute((int) config('trypost.mcp.rate_limits.token_per_minute'))
+                    ->by("mcp:token:{$tokenFingerprint}"),
+                Limit::perMinute((int) config('trypost.mcp.rate_limits.ip_per_minute'))
+                    ->by("mcp:ip:{$request->ip()}"),
+            ];
+        });
+
+        RateLimiter::for(
+            'mcp-oauth',
+            fn (Request $request): Limit => $request->isMethodCacheable()
+                || IpUtils::checkIp((string) $request->ip(), [...ListChatGptEgressRanges::execute(), ...config()->array('trypost.mcp_claude_ip_ranges')])
+                    ? Limit::none()
+                    : Limit::perMinute(30)->by($request->ip()),
+        );
+
+        RateLimiter::for(
+            'media-imports',
+            fn (Request $request): Limit => Limit::perMinute((int) config('trypost.media_sources.imports_per_user_per_minute'))
+                ->by("user:{$request->user()?->id}"),
+        );
+
+        RateLimiter::for(
+            'google-photos-polling',
+            fn (Request $request): Limit => Limit::perMinute((int) config('trypost.media_sources.google_photos.polls_per_user_per_minute'))
+                ->by("user:{$request->user()?->id}"),
+        );
+
+        RateLimiter::for(
+            'unsplash',
+            fn (Request $request): Limit => Limit::perMinute((int) config('trypost.media_sources.unsplash.requests_per_user_per_minute'))
+                ->by("user:{$request->user()?->id}"),
+        );
+
+        RateLimiter::for(
+            'analytics-publications',
+            fn (object $job): array => $job->analyticsRateLimits(),
+        );
+
+        RateLimiter::for(
+            'external-post-media',
+            fn (object $job): Limit => Limit::perMinute((int) config('trypost.external_posts.media_requests_per_network_per_minute'))
+                ->by($job->providerRateLimitKey()),
+        );
+
+        // Signed media uploads (api.uploads.store). MCP hosts share egress IPs
+        // across tenants — key by workspace_id from the signed URL, with a high
+        // IP backstop so one client cannot flood every workspace.
+        RateLimiter::for('signed-uploads', function (Request $request) {
+            $limits = [
+                Limit::perMinute((int) config('trypost.media.signed_upload_per_ip_per_minute'))
+                    ->by("ip:{$request->ip()}"),
+            ];
+
+            $workspaceId = $request->query('workspace_id');
+
+            if (filled($workspaceId)) {
+                array_unshift(
+                    $limits,
+                    Limit::perMinute((int) config('trypost.media.signed_upload_per_workspace_per_minute'))
+                        ->by("workspace:{$workspaceId}"),
+                );
+            }
+
+            return $limits;
+        });
+    }
+
+    protected function configureSocialite(): void
+    {
+        // Google Auth (login/signup) - separate from YouTube OAuth
+        Socialite::extend('google-auth', function ($app) {
+            $config = $app['config']['services.google-auth'];
+
+            return Socialite::buildProvider(GoogleProvider::class, $config);
+        });
+
+        // Google Business Profile — dedicated app, separate from 'google' (YouTube).
+        Socialite::extend('google-business', function ($app) {
+            $config = $app['config']['services.google-business'];
+
+            return Socialite::buildProvider(GoogleProvider::class, $config);
+        });
+
+        // Instagram Business Login
+        Socialite::extend('instagram', function ($app) {
+            $config = $app['config']['services.instagram'];
+
+            return Socialite::buildProvider(InstagramProvider::class, $config);
+        });
+
+        Socialite::extend('discord', function ($app) {
+            $config = $app['config']['services.discord'];
+
+            return Socialite::buildProvider(DiscordProvider::class, $config);
+        });
+
+        Event::listen(SocialiteWasCalled::class, FacebookExtendSocialite::class);
+        Event::listen(SocialiteWasCalled::class, LinkedInExtendSocialite::class);
+        Event::listen(SocialiteWasCalled::class, LinkedInPageExtendSocialite::class);
+        Event::listen(SocialiteWasCalled::class, PinterestExtendSocialite::class);
+        Event::listen(SocialiteWasCalled::class, TikTokExtendSocialite::class);
+    }
+
+    protected function configureDefaults(): void
+    {
+        Date::use(CarbonImmutable::class);
+
+        // Disable wrapping of JSON resources
+        JsonResource::withoutWrapping();
+        Model::shouldBeStrict(! $this->app->isProduction());
+
+        DB::prohibitDestructiveCommands(
+            app()->isProduction(),
+        );
+
+        Password::defaults(fn (): Password => PasswordRequirements::rule());
+
+        Nightwatch::rejectCacheEvents(function (CacheEvent $cacheEvent) {
+            return in_array($cacheEvent->key, [
+                'illuminate:foundation:down',
+                'illuminate:queue:restart',
+                'illuminate:schedule:interrupt',
+            ]);
+        });
+
+        // Custom email verification template
+        VerifyEmail::toMailUsing(function (User $user, string $url) {
+            $locale = $user->preferredLocale();
+
+            return (new MailMessage)
+                ->from(config('mail.from.address'), config('mail.from.name'))
+                ->subject(__('mail.verification.subject', [], $locale))
+                ->view('mail.email-verification', [
+                    'title' => __('mail.verification.title', [], $locale),
+                    'previewText' => __('mail.verification.preview', [], $locale),
+                    'user' => $user,
+                    'url' => $url,
+                    'locale' => $locale,
+                ]);
+        });
+
+        // Custom password reset template
+        ResetPassword::toMailUsing(function (User $user, string $token) {
+            $locale = $user->preferredLocale();
+            $url = url(route('password.reset', [
+                'token' => $token,
+                'email' => $user->getEmailForPasswordReset(),
+            ], false));
+
+            return (new MailMessage)
+                ->from(config('mail.from.address'), config('mail.from.name'))
+                ->subject(__('mail.password_reset.subject', [], $locale))
+                ->view('mail.password-reset', [
+                    'title' => __('mail.password_reset.title', [], $locale),
+                    'previewText' => __('mail.password_reset.preview', [], $locale),
+                    'user' => $user,
+                    'url' => $url,
+                    'locale' => $locale,
+                ]);
+        });
+    }
+}

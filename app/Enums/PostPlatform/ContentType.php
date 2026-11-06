@@ -1,0 +1,948 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Enums\PostPlatform;
+
+use App\Dto\MediaItem;
+use App\Enums\Analytics\PublicationContentType;
+use App\Enums\Media\Type as MediaType;
+use App\Enums\SocialAccount\Platform as SocialPlatform;
+use App\Support\ThreadReplies;
+
+enum ContentType: string
+{
+    // Instagram
+    case InstagramFeed = 'instagram_feed';
+    case InstagramReel = 'instagram_reel';
+    case InstagramStory = 'instagram_story';
+
+    // LinkedIn — one type per account kind; the publish format (single image,
+    // multi-image, video, or PDF document) is inferred from the attached media.
+    case LinkedInPost = 'linkedin_post';
+
+    // LinkedIn Page
+    case LinkedInPagePost = 'linkedin_page_post';
+
+    // Facebook
+    case FacebookPost = 'facebook_post';
+    case FacebookReel = 'facebook_reel';
+    case FacebookStory = 'facebook_story';
+
+    // TikTok
+    case TikTokVideo = 'tiktok_video';
+    case TikTokPhoto = 'tiktok_photo';
+
+    // YouTube
+    case YouTubeShort = 'youtube_short';
+
+    // X (Twitter)
+    case XPost = 'x_post';
+
+    // Threads
+    case ThreadsPost = 'threads_post';
+    case ThreadsGhostPost = 'threads_ghost_post';
+
+    // Pinterest
+    case PinterestPin = 'pinterest_pin';
+    case PinterestVideoPin = 'pinterest_video_pin';
+    case PinterestCarousel = 'pinterest_carousel';
+
+    // Bluesky
+    case BlueskyPost = 'bluesky_post';
+
+    // Mastodon
+    case MastodonPost = 'mastodon_post';
+
+    // Telegram
+    case TelegramPost = 'telegram_post';
+
+    // Discord
+    case DiscordMessage = 'discord_message';
+
+    // Google Business Profile
+    case GoogleBusinessPost = 'google_business_post';
+
+    /**
+     * AI generation format for an Instagram carousel. Not a content type —
+     * carousel posts are persisted as InstagramFeed.
+     */
+    public const CAROUSEL_FORMAT = 'instagram_carousel';
+
+    /**
+     * Published without a caption, so the text is neither counted nor sent.
+     * Mirrored by `CAPTIONLESS_CONTENT_TYPES` in `resources/js/types/content-type.ts`.
+     */
+    public function isCaptionless(): bool
+    {
+        return in_array($this, [self::FacebookStory, self::InstagramStory], true);
+    }
+
+    public function label(): string
+    {
+        return match ($this) {
+            self::InstagramFeed => 'Feed Post',
+            self::InstagramReel => 'Reel',
+            self::InstagramStory => 'Story',
+            self::LinkedInPost, self::LinkedInPagePost => 'Post',
+            self::FacebookPost => 'Post',
+            self::FacebookReel => 'Reel',
+            self::FacebookStory => 'Story',
+            self::TikTokVideo => 'Video',
+            self::TikTokPhoto => 'Photo carousel',
+            self::YouTubeShort => 'Short',
+            self::XPost => 'Post',
+            self::ThreadsPost => 'Thread',
+            self::ThreadsGhostPost => 'Ghost post',
+            self::PinterestPin => 'Pin',
+            self::PinterestVideoPin => 'Video Pin',
+            self::PinterestCarousel => 'Carousel',
+            self::BlueskyPost => 'Post',
+            self::MastodonPost => 'Post',
+            self::TelegramPost => 'Post',
+            self::DiscordMessage => 'Message',
+            self::GoogleBusinessPost => 'Post',
+        };
+    }
+
+    public function description(): string
+    {
+        return (string) trans("posts.content_types.{$this->value}.description");
+    }
+
+    public function platform(): SocialPlatform
+    {
+        return match ($this) {
+            self::InstagramFeed, self::InstagramReel, self::InstagramStory => SocialPlatform::Instagram,
+            self::LinkedInPost => SocialPlatform::LinkedIn,
+            self::LinkedInPagePost => SocialPlatform::LinkedInPage,
+            self::FacebookPost, self::FacebookReel, self::FacebookStory => SocialPlatform::Facebook,
+            self::TikTokVideo, self::TikTokPhoto => SocialPlatform::TikTok,
+            self::YouTubeShort => SocialPlatform::YouTube,
+            self::XPost => SocialPlatform::X,
+            self::ThreadsPost, self::ThreadsGhostPost => SocialPlatform::Threads,
+            self::PinterestPin, self::PinterestVideoPin, self::PinterestCarousel => SocialPlatform::Pinterest,
+            self::BlueskyPost => SocialPlatform::Bluesky,
+            self::MastodonPost => SocialPlatform::Mastodon,
+            self::TelegramPost => SocialPlatform::Telegram,
+            self::DiscordMessage => SocialPlatform::Discord,
+            self::GoogleBusinessPost => SocialPlatform::GoogleBusiness,
+        };
+    }
+
+    /**
+     * Image dimensions for this format.
+     *
+     * @return array{width: int, height: int}
+     */
+    public function preferredImageDimensions(): array
+    {
+        return match ($this) {
+            // Vertical 4:5 (Instagram preferred portrait, Threads mirrors it)
+            self::InstagramFeed,
+            self::ThreadsPost => ['width' => 1080, 'height' => 1350],
+
+            // Square 1:1 (LinkedIn, X, Facebook, Bluesky, Mastodon)
+            self::LinkedInPost,
+            self::LinkedInPagePost,
+            self::FacebookPost,
+            self::XPost,
+            self::BlueskyPost,
+            self::MastodonPost => ['width' => 1080, 'height' => 1080],
+
+            // Stories 9:16 (Instagram + Facebook)
+            self::InstagramStory,
+            self::FacebookStory => ['width' => 1080, 'height' => 1920],
+
+            // Pinterest pin 2:3
+            self::PinterestPin => ['width' => 1000, 'height' => 1500],
+
+            // Default: 4:5 portrait (used for any other case)
+            default => ['width' => 1080, 'height' => 1350],
+        };
+    }
+
+    /**
+     * The canvas the AI image generator paints for this content type.
+     *
+     * @return array{width: int, height: int}
+     */
+    public function aiImageDimensions(): array
+    {
+        return match ($this) {
+            // Vertical 4:5 (Instagram preferred portrait, Threads mirrors it)
+            self::InstagramFeed,
+            self::ThreadsPost => ['width' => 1080, 'height' => 1350],
+
+            // Square 1:1 (LinkedIn, X, Facebook, Bluesky, Mastodon)
+            self::LinkedInPost,
+            self::LinkedInPagePost,
+            self::FacebookPost,
+            self::XPost,
+            self::BlueskyPost,
+            self::MastodonPost => ['width' => 1080, 'height' => 1080],
+
+            // Stories 9:16 (Instagram + Facebook)
+            self::InstagramStory,
+            self::FacebookStory => ['width' => 1080, 'height' => 1920],
+
+            // Pinterest pin 2:3
+            self::PinterestPin => ['width' => 1000, 'height' => 1500],
+
+            // Default: 4:5 portrait (used for any other case)
+            default => ['width' => 1080, 'height' => 1350],
+        };
+    }
+
+    public function aspectRatio(): ?string
+    {
+        return match ($this) {
+            self::InstagramFeed => '4:5',
+            self::InstagramReel, self::InstagramStory => '9:16',
+            self::FacebookReel, self::FacebookStory => '9:16',
+            self::TikTokVideo, self::YouTubeShort => '9:16',
+            self::TikTokPhoto => '1:1',
+            self::PinterestPin, self::PinterestCarousel => '2:3',
+            self::PinterestVideoPin => '9:16',
+            default => null,
+        };
+    }
+
+    public function maxMediaCount(): int
+    {
+        return match ($this) {
+            self::InstagramFeed => 10,
+            self::InstagramReel, self::InstagramStory => 1,
+            self::LinkedInPost, self::LinkedInPagePost => 10,
+            self::FacebookPost => 10,
+            self::FacebookReel, self::FacebookStory => 1,
+            self::TikTokVideo => 1,
+            self::TikTokPhoto => 35,
+            self::YouTubeShort => 1,
+            self::XPost => 4,
+            self::ThreadsPost => 10,
+            self::ThreadsGhostPost => 0,
+            self::PinterestPin, self::PinterestVideoPin => 1,
+            self::PinterestCarousel => 5,
+            self::BlueskyPost => 4,
+            self::MastodonPost => 4,
+            self::TelegramPost => 10,
+            self::DiscordMessage => 10,
+            self::GoogleBusinessPost => 1,
+        };
+    }
+
+    /**
+     * Maximum video duration in seconds for this content type, when the
+     * platform publishes a hard cap via API. Null when unlimited or unknown.
+     * TikTok's `creator_info` may lower the 10 min ceiling per account; the
+     * editor reads it per account and TikTok rejects longer uploads itself.
+     *
+     * Single source of truth for web (via Inertia shared props), REST API,
+     * and MCP content-type listings.
+     */
+    public function maxVideoDurationSec(): ?int
+    {
+        return match ($this) {
+            self::InstagramFeed => 60,
+            self::InstagramReel => 15 * 60,
+            self::InstagramStory => 60,
+            self::FacebookPost => 240 * 60,
+            self::FacebookReel => 90,
+            self::FacebookStory => 60,
+            self::LinkedInPost, self::LinkedInPagePost => 10 * 60,
+            self::YouTubeShort => 3 * 60,
+            self::PinterestVideoPin => 15 * 60,
+            self::XPost => 20 * 60,
+            self::ThreadsPost => 5 * 60,
+            self::BlueskyPost => 10 * 60,
+            self::TikTokVideo => 10 * 60,
+            default => null,
+        };
+    }
+
+    /**
+     * Minimum attachments required (0 = no floor beyond requiresMedia()).
+     */
+    public function minMediaCount(): int
+    {
+        return match ($this) {
+            self::PinterestCarousel => 2,
+            self::TikTokPhoto => 1,
+            default => 0,
+        };
+    }
+
+    /**
+     * Whether animated GIFs are accepted (kept as GIF, not flattened to JPEG).
+     */
+    public function acceptsGif(): bool
+    {
+        return match ($this) {
+            self::XPost, self::BlueskyPost, self::MastodonPost,
+            self::DiscordMessage, self::TelegramPost => true,
+            default => false,
+        };
+    }
+
+    /**
+     * Every network we publish to accepts QuickTime/MOV. Bluesky's stored
+     * embed lexicon is `video/mp4`, but its video service accepts MOV
+     * (`video/quicktime`) and transcodes it — same list as the official app.
+     */
+    public function acceptsMov(): bool
+    {
+        return true;
+    }
+
+    /**
+     * Per-type image size cap in bytes, capped at the global upload hard limit
+     * (trypost.media.max_size_mb.image). Null when images are not accepted or
+     * the platform has no tighter editor-side limit than that hard cap.
+     * Telegram is the URL-publish limit (5 MB), not the multipart one.
+     * Bluesky's blob limit is 2 MB, but BlueskyPublisher re-encodes every
+     * non-GIF image under it, so capping the original here would only block
+     * posts that publish fine.
+     */
+    public function maxImageBytes(): ?int
+    {
+        $bytes = match ($this) {
+            self::InstagramFeed, self::InstagramStory => self::bytesFromMb(8),
+            self::FacebookPost => self::bytesFromMb(4),
+            self::FacebookStory => self::bytesFromMb(10),
+            self::LinkedInPost, self::LinkedInPagePost => self::bytesFromMb(5),
+            self::PinterestPin, self::PinterestCarousel => self::bytesFromMb(20),
+            self::XPost => self::bytesFromMb(5),
+            self::ThreadsPost => self::bytesFromMb(8),
+            self::TikTokPhoto => self::bytesFromMb(20),
+            self::MastodonPost => self::bytesFromMb(10),
+            self::DiscordMessage => self::bytesFromMb(20),
+            self::TelegramPost => self::bytesFromMb(5),
+            default => null,
+        };
+
+        return self::capToHardLimit($bytes, MediaType::Image);
+    }
+
+    /**
+     * Per-type video size cap in bytes, capped at the global upload hard limit
+     * (trypost.media.max_size_mb.video). Null when videos are not accepted or
+     * the platform has no tighter editor-side limit than that hard cap.
+     * X is the `tweet_video` default entitlement (Premium allows more);
+     * Telegram is the URL-publish limit (20 MB), not the multipart one.
+     */
+    public function maxVideoBytes(): ?int
+    {
+        $bytes = match ($this) {
+            self::InstagramFeed, self::InstagramStory => self::bytesFromMb(100),
+            self::InstagramReel => self::bytesFromMb(300),
+            self::FacebookPost => self::bytesFromGb(10),
+            self::FacebookReel, self::FacebookStory => self::bytesFromGb(1),
+            self::LinkedInPost, self::LinkedInPagePost => self::bytesFromGb(5),
+            self::YouTubeShort => self::bytesFromGb(256),
+            self::PinterestVideoPin => self::bytesFromGb(2),
+            self::XPost => self::bytesFromGb(8),
+            self::ThreadsPost => self::bytesFromGb(1),
+            self::BlueskyPost => self::bytesFromDecimalMb(300),
+            self::TikTokVideo => self::bytesFromGb(4),
+            self::MastodonPost => self::bytesFromMb(40),
+            self::DiscordMessage => self::bytesFromMb(20),
+            self::TelegramPost => self::bytesFromMb(20),
+            default => null,
+        };
+
+        return self::capToHardLimit($bytes, MediaType::Video);
+    }
+
+    /**
+     * Per-type PDF size cap in bytes, capped at the global upload hard limit.
+     * Null when documents are not accepted.
+     */
+    public function maxDocumentBytes(): ?int
+    {
+        $bytes = match ($this) {
+            self::LinkedInPost, self::LinkedInPagePost => self::bytesFromMb(100),
+            default => null,
+        };
+
+        return self::capToHardLimit($bytes, MediaType::Document);
+    }
+
+    /**
+     * Aspect-ratio window (width / height) enforced by the editor and by
+     * ContentTypeCompatibleWithMedia at save and publish, per kind of media. Only
+     * the ratios each network documents as accepted are enforced; a ratio it only
+     * recommends (9:16 for Reels, Stories and Shorts) is not. GIFs and still
+     * images the publisher fits into the story frame (autoFitsImage) are never
+     * checked. Sources (checked 2026-10-06):
+     *
+     * - Instagram (https://developers.facebook.com/docs/instagram-platform/instagram-graph-api/reference/ig-user/media):
+     *   images 4:5 to 1.91:1 (3:4 accepted live, see .ai/rules/post-platform.md);
+     *   Reels 0.01:1 to 10:1, and a single feed video is published as a Reel;
+     *   story videos 0.1:1 to 10:1.
+     * - Facebook Reels (https://developers.facebook.com/docs/video-api/guides/reels-publishing) and
+     *   Page Stories (https://developers.facebook.com/docs/page-stories-api): video 9 x 16.
+     * - YouTube publishes a wider video as a regular video, not a Short
+     *   (https://support.google.com/youtube/answer/15424877), so no limit.
+     * - Threads images 10:1 (https://developers.facebook.com/docs/threads/overview) and Telegram
+     *   sendPhoto at most 20 (https://core.telegram.org/bots/api#sendphoto).
+     *
+     * @return array{min: float, max: float}|null
+     */
+    public function aspectRatioBounds(MediaType $type, bool $isGif = false): ?array
+    {
+        if ($isGif) {
+            return null;
+        }
+
+        return match ($type) {
+            MediaType::Image => $this->imageAspectRatioBounds(),
+            MediaType::Video => $this->videoAspectRatioBounds(),
+            default => null,
+        };
+    }
+
+    /**
+     * @return array{min: float, max: float}|null
+     */
+    private function imageAspectRatioBounds(): ?array
+    {
+        return match ($this) {
+            self::InstagramFeed => ['min' => 0.75, 'max' => 1.91],
+            self::ThreadsPost => ['min' => 0.1, 'max' => 10.0],
+            self::TelegramPost => ['min' => 0.05, 'max' => 20.0],
+            default => null,
+        };
+    }
+
+    /**
+     * @return array{min: float, max: float}|null
+     */
+    private function videoAspectRatioBounds(): ?array
+    {
+        return match ($this) {
+            self::InstagramFeed, self::InstagramReel => ['min' => 0.01, 'max' => 10.0],
+            self::InstagramStory => ['min' => 0.1, 'max' => 10.0],
+            self::FacebookReel, self::FacebookStory => ['min' => 0.5, 'max' => 0.6],
+            default => null,
+        };
+    }
+
+    /**
+     * Hard pixel limits for still images, only where the network's official
+     * docs state them (checked 2026-09-30). A null side is not limited.
+     *
+     * - Google Business Profile: "all photos must measure a minimum of 250px on
+     *   the short edge" (https://developers.google.com/my-business/reference/rest/v4/accounts.locations.media).
+     *   A 10,000 px maximum is sometimes cited, but it is not in Google's API docs, so it is not enforced.
+     * - X: the API docs (https://docs.x.com/x-api/media/quickstart/best-practices) state no pixel
+     *   limit for still images; the 8192x8192 cap only appears in API error reports, so none.
+     * - Threads (https://developers.facebook.com/docs/threads/overview) scales widths outside
+     *   320-1440 itself, so none; its 10:1 ratio limit lives in aspectRatioBounds().
+     * - Telegram sendPhoto (https://core.telegram.org/bots/api#sendphoto): width + height must not
+     *   exceed 10000 in total (a sum, not a per-side bound, so not expressed here) and the ratio
+     *   must be at most 20 (aspectRatioBounds()).
+     * - LinkedIn (https://learn.microsoft.com/en-us/linkedin/marketing/community-management/shares/images-api)
+     *   caps the pixel count (36,152,320), not a side; TikTok photos (https://developers.tiktok.com/doc/content-posting-api-media-transfer-guide)
+     *   say "maximum 1080p" without a rejection rule. Neither is enforced.
+     *
+     * @return array{min_width: int|null, min_height: int|null, max_width: int|null, max_height: int|null}|null
+     */
+    public function imageDimensionBounds(): ?array
+    {
+        return match ($this) {
+            self::GoogleBusinessPost => ['min_width' => 250, 'min_height' => 250, 'max_width' => null, 'max_height' => null],
+            default => null,
+        };
+    }
+
+    /**
+     * Network and post type, as named in per-destination media messages
+     * ("Instagram · Feed Post").
+     */
+    public function destinationLabel(): string
+    {
+        return $this->platform()->label().' · '.trans("posts.content_types.{$this->value}.label");
+    }
+
+    /**
+     * Fixed crop presets the media editor offers after Freeform and Original,
+     * in display order for this content type. Every ratio must
+     * sit inside the image aspectRatioBounds() (CropPresetBoundsTest).
+     *
+     * @return list<string>
+     */
+    public function cropPresets(): array
+    {
+        return match ($this) {
+            self::InstagramFeed => ['3:4', '4:5', '1:1', '1.91:1'],
+            self::InstagramStory, self::InstagramReel, self::FacebookStory, self::FacebookReel,
+            self::TikTokVideo, self::YouTubeShort => ['9:16'],
+            self::XPost => ['1:1', '4:3', '16:9', '2:1'],
+            self::TikTokPhoto => ['4:3', '16:9', '9:16', '1:1'],
+            self::FacebookPost, self::LinkedInPost, self::LinkedInPagePost => ['1:1', '1.91:1'],
+            self::PinterestPin, self::PinterestCarousel => ['2:3', '1:1'],
+            self::PinterestVideoPin => ['2:3'],
+            self::ThreadsPost, self::ThreadsGhostPost => ['1:1', '4:5', '1.91:1'],
+            self::BlueskyPost, self::MastodonPost => ['1:1', '16:9'],
+            self::GoogleBusinessPost => ['4:3', '1:1'],
+            self::TelegramPost, self::DiscordMessage => self::defaultCropPresets(),
+        };
+    }
+
+    /**
+     * Crop presets when no channel is selected.
+     *
+     * @return list<string>
+     */
+    public static function defaultCropPresets(): array
+    {
+        return ['1:1', '9:16'];
+    }
+
+    /**
+     * Whether the editor offers the Alt Text tab for images of this type.
+     */
+    public function supportsAltText(): bool
+    {
+        return $this->platform()->supportsAltText();
+    }
+
+    /**
+     * Whether the editor offers Tag People (Instagram posts only, not stories or reels).
+     */
+    public function supportsUserTags(): bool
+    {
+        return $this === self::InstagramFeed;
+    }
+
+    /**
+     * Whether a video of this type gets a Thumbnail (cover frame) tab.
+     */
+    public function supportsVideoCover(): bool
+    {
+        return in_array($this, [self::InstagramFeed, self::InstagramReel, self::TikTokVideo, self::PinterestVideoPin], true);
+    }
+
+    /**
+     * Whether the editor should auto-fit still images into the story frame.
+     */
+    public function autoFitsImage(): bool
+    {
+        return in_array($this, [self::InstagramStory, self::FacebookStory], true);
+    }
+
+    /**
+     * Full media-rule payload for the Vue editor (and any other consumer).
+     * Shared once via Inertia — do not re-hardcode these numbers in JS.
+     *
+     * @return array{
+     *     max_files: int,
+     *     min_files: int|null,
+     *     accept_images: bool,
+     *     accept_videos: bool,
+     *     accept_documents: bool,
+     *     requires_media: bool,
+     *     accepts_gif: bool,
+     *     accepts_mov: bool,
+     *     forbids_mixed_media: bool,
+     *     max_image_bytes: int|null,
+     *     max_video_bytes: int|null,
+     *     max_document_bytes: int|null,
+     *     max_video_duration_sec: int|null,
+     *     aspect_ratio_min: float|null,
+     *     aspect_ratio_max: float|null,
+     *     video_aspect_ratio_min: float|null,
+     *     video_aspect_ratio_max: float|null,
+     *     auto_fits_image: bool,
+     *     crop_presets: list<string>,
+     *     supports_alt_text: bool,
+     *     supports_user_tags: bool,
+     *     supports_video_cover: bool,
+     *     platform_label: string,
+     *     image_min_width: int|null,
+     *     image_min_height: int|null,
+     *     image_max_width: int|null,
+     *     image_max_height: int|null
+     * }
+     */
+    public function mediaRules(): array
+    {
+        $imageBounds = $this->aspectRatioBounds(MediaType::Image);
+        $videoBounds = $this->aspectRatioBounds(MediaType::Video);
+        $dimensions = $this->imageDimensionBounds();
+        $minFiles = $this->minMediaCount();
+
+        return [
+            'max_files' => $this->maxMediaCount(),
+            'min_files' => $minFiles > 0 ? $minFiles : null,
+            'accept_images' => $this->supportsImage(),
+            'accept_videos' => $this->supportsVideo(),
+            'accept_documents' => $this->supportsDocument(),
+            'requires_media' => $this->requiresMedia(),
+            'accepts_gif' => $this->acceptsGif(),
+            'accepts_mov' => $this->acceptsMov(),
+            'forbids_mixed_media' => ! $this->supportsMixedMedia(),
+            'max_image_bytes' => $this->maxImageBytes(),
+            'max_video_bytes' => $this->maxVideoBytes(),
+            'max_document_bytes' => $this->maxDocumentBytes(),
+            'max_video_duration_sec' => $this->maxVideoDurationSec(),
+            'aspect_ratio_min' => $imageBounds['min'] ?? null,
+            'aspect_ratio_max' => $imageBounds['max'] ?? null,
+            'video_aspect_ratio_min' => $videoBounds['min'] ?? null,
+            'video_aspect_ratio_max' => $videoBounds['max'] ?? null,
+            'auto_fits_image' => $this->autoFitsImage(),
+            'crop_presets' => $this->cropPresets(),
+            'supports_alt_text' => $this->supportsAltText(),
+            'supports_user_tags' => $this->supportsUserTags(),
+            'supports_video_cover' => $this->supportsVideoCover(),
+            'platform_label' => $this->platform()->label(),
+            'image_min_width' => $dimensions['min_width'] ?? null,
+            'image_min_height' => $dimensions['min_height'] ?? null,
+            'image_max_width' => $dimensions['max_width'] ?? null,
+            'image_max_height' => $dimensions['max_height'] ?? null,
+        ];
+    }
+
+    /**
+     * Content-type row for REST / MCP listings (agents + API clients).
+     * Keep in sync with mediaRules() capability fields — do not omit mins.
+     *
+     * @return array{
+     *     value: string,
+     *     label: string,
+     *     description: string,
+     *     max_media_count: int,
+     *     min_media_count: int,
+     *     requires_media: bool,
+     *     accept_images: bool,
+     *     accept_videos: bool,
+     *     accept_documents: bool,
+     *     accepts_gif: bool,
+     *     accepts_mov: bool,
+     *     forbids_mixed_media: bool,
+     *     max_video_duration_sec: int|null,
+     *     max_image_bytes: int|null,
+     *     max_video_bytes: int|null,
+     *     max_document_bytes: int|null,
+     *     aspect_ratio_min: float|null,
+     *     aspect_ratio_max: float|null,
+     *     video_aspect_ratio_min: float|null,
+     *     video_aspect_ratio_max: float|null,
+     *     auto_fits_image: bool,
+     *     image_min_width: int|null,
+     *     image_min_height: int|null,
+     *     image_max_width: int|null,
+     *     image_max_height: int|null,
+     *     supports_alt_text: bool,
+     *     supports_user_tags: bool,
+     *     supports_video_cover: bool,
+     *     captionless: bool,
+     *     document_must_be_alone: bool,
+     *     supports_thread_replies: bool,
+     *     max_thread_replies: int|null
+     * }
+     */
+    public function toListingArray(): array
+    {
+        $rules = $this->mediaRules();
+
+        return [
+            'value' => $this->value,
+            'label' => $this->label(),
+            'description' => $this->description(),
+            'max_media_count' => $this->maxMediaCount(),
+            'min_media_count' => $this->minMediaCount(),
+            'requires_media' => $this->requiresMedia(),
+            'accept_images' => $this->supportsImage(),
+            'accept_videos' => $this->supportsVideo(),
+            'accept_documents' => $this->supportsDocument(),
+            'accepts_gif' => $this->acceptsGif(),
+            'accepts_mov' => $this->acceptsMov(),
+            'forbids_mixed_media' => ! $this->supportsMixedMedia(),
+            'max_video_duration_sec' => $this->maxVideoDurationSec(),
+            'max_image_bytes' => $this->maxImageBytes(),
+            'max_video_bytes' => $this->maxVideoBytes(),
+            'max_document_bytes' => $this->maxDocumentBytes(),
+            ...array_intersect_key($rules, array_flip([
+                'aspect_ratio_min',
+                'aspect_ratio_max',
+                'video_aspect_ratio_min',
+                'video_aspect_ratio_max',
+                'auto_fits_image',
+                'image_min_width',
+                'image_min_height',
+                'image_max_width',
+                'image_max_height',
+                'supports_alt_text',
+                'supports_user_tags',
+                'supports_video_cover',
+            ])),
+            'captionless' => $this->isCaptionless(),
+            'document_must_be_alone' => $this->supportsDocument(),
+            'supports_thread_replies' => ThreadReplies::supports($this->platform()),
+            'max_thread_replies' => ThreadReplies::supports($this->platform()) ? ThreadReplies::MAX_REPLIES : null,
+        ];
+    }
+
+    /**
+     * @return array<string, array<string, mixed>>
+     */
+    public static function mediaRulesForFrontend(): array
+    {
+        return collect(self::cases())
+            ->mapWithKeys(fn (self $type) => [$type->value => $type->mediaRules()])
+            ->all();
+    }
+
+    private static function bytesFromMb(int $megabytes): int
+    {
+        return $megabytes * 1024 * 1024;
+    }
+
+    private static function bytesFromGb(int $gigabytes): int
+    {
+        return $gigabytes * 1024 * 1024 * 1024;
+    }
+
+    /**
+     * For caps declared in plain decimal bytes (Bluesky's lexicon), not MiB.
+     */
+    private static function bytesFromDecimalMb(int $megabytes): int
+    {
+        return $megabytes * 1_000_000;
+    }
+
+    /**
+     * Never advertise a soft platform ceiling above what trypost.media allows
+     * on upload (web / API / MCP signed URL).
+     */
+    private static function capToHardLimit(?int $platformBytes, MediaType $type): ?int
+    {
+        if ($platformBytes === null) {
+            return null;
+        }
+
+        return min($platformBytes, $type->maxSizeInBytes());
+    }
+
+    public function supportsVideo(): bool
+    {
+        return match ($this) {
+            self::InstagramFeed, self::InstagramReel, self::InstagramStory => true,
+            self::LinkedInPost, self::LinkedInPagePost => true,
+            self::FacebookPost, self::FacebookReel, self::FacebookStory => true,
+            self::TikTokVideo => true,
+            self::TikTokPhoto => false,
+            self::YouTubeShort => true,
+            self::XPost => true,
+            self::ThreadsPost => true,
+            self::ThreadsGhostPost => false,
+            self::PinterestVideoPin => true,
+            self::PinterestPin, self::PinterestCarousel => false,
+            self::BlueskyPost => true,
+            self::MastodonPost => true,
+            self::TelegramPost => true,
+            self::DiscordMessage => true,
+            self::GoogleBusinessPost => false,
+        };
+    }
+
+    public function supportsImage(): bool
+    {
+        return match ($this) {
+            self::InstagramReel => false,
+            self::FacebookReel => false,
+            self::TikTokVideo => false,
+            self::TikTokPhoto => true,
+            self::YouTubeShort => false,
+            self::ThreadsGhostPost => false,
+            self::PinterestVideoPin => false,
+            default => true,
+        };
+    }
+
+    /**
+     * Whether this content type can carry a PDF document (the swipeable LinkedIn
+     * document/carousel). LinkedIn infers the document format from a PDF being
+     * attached; the document is always the only attachment (see the media rule).
+     */
+    public function supportsDocument(): bool
+    {
+        return match ($this) {
+            self::LinkedInPost, self::LinkedInPagePost => true,
+            default => false,
+        };
+    }
+
+    /**
+     * Whether a single post may carry images and a video together. Most
+     * targets accept only one or the other; this is conservative and lists
+     * only the types we've confirmed reject mixed media (e.g. a Bluesky post
+     * embed is `images` XOR `video`, never both).
+     */
+    public function supportsMixedMedia(): bool
+    {
+        return match ($this) {
+            self::BlueskyPost => false,
+            // LinkedIn publishes images XOR one video XOR one document — never mixed.
+            self::LinkedInPost, self::LinkedInPagePost => false,
+            // TikTok publishes photos (up to 35) XOR one video.
+            self::TikTokVideo, self::TikTokPhoto => false,
+            default => true,
+        };
+    }
+
+    /**
+     * Whether this content type carries a text caption visible to viewers.
+     * Stories are image-overlay only — viewers don't see a separate caption.
+     */
+    public function supportsCaption(): bool
+    {
+        return match ($this) {
+            self::InstagramStory, self::FacebookStory => false,
+            default => true,
+        };
+    }
+
+    public function requiresMedia(): bool
+    {
+        return match ($this) {
+            self::LinkedInPost, self::LinkedInPagePost => false,
+            self::XPost => false,
+            self::ThreadsPost, self::ThreadsGhostPost => false,
+            self::BlueskyPost => false,
+            self::MastodonPost => false,
+            self::TelegramPost => false,
+            self::FacebookPost => false,
+            self::DiscordMessage => false,
+            self::GoogleBusinessPost => false,
+            default => true,
+        };
+    }
+
+    /**
+     * Platforms this content_type can be assigned to. Most content types are
+     * tied to a single platform; Instagram-family types (feed/carousel/reel/
+     * story) work for both `Instagram` (Basic Display) and `InstagramFacebook`
+     * (Business via Facebook Page) accounts.
+     *
+     * @return array<SocialPlatform>
+     */
+    public function compatiblePlatforms(): array
+    {
+        $primary = $this->platform();
+
+        return match ($primary) {
+            SocialPlatform::Instagram => [SocialPlatform::Instagram, SocialPlatform::InstagramFacebook],
+            default => [$primary],
+        };
+    }
+
+    /**
+     * Get all content types for a specific platform. Treats InstagramFacebook
+     * as an alias for Instagram so both flavors get the same content types.
+     *
+     * @return array<self>
+     */
+    public static function forPlatform(SocialPlatform $platform): array
+    {
+        $effective = match ($platform) {
+            SocialPlatform::InstagramFacebook => SocialPlatform::Instagram,
+            default => $platform,
+        };
+
+        return array_filter(
+            self::cases(),
+            fn (self $type) => $type->platform() === $effective
+        );
+    }
+
+    /**
+     * Get the default content type for a platform.
+     */
+    public static function defaultFor(SocialPlatform $platform): self
+    {
+        return match ($platform) {
+            SocialPlatform::Instagram, SocialPlatform::InstagramFacebook => self::InstagramFeed,
+            SocialPlatform::LinkedIn => self::LinkedInPost,
+            SocialPlatform::LinkedInPage => self::LinkedInPagePost,
+            SocialPlatform::Facebook => self::FacebookPost,
+            SocialPlatform::TikTok => self::TikTokVideo,
+            SocialPlatform::YouTube => self::YouTubeShort,
+            SocialPlatform::X => self::XPost,
+            SocialPlatform::Threads => self::ThreadsPost,
+            SocialPlatform::Pinterest => self::PinterestPin,
+            SocialPlatform::Bluesky => self::BlueskyPost,
+            SocialPlatform::Mastodon => self::MastodonPost,
+            SocialPlatform::Telegram => self::TelegramPost,
+            SocialPlatform::Discord => self::DiscordMessage,
+            SocialPlatform::GoogleBusiness => self::GoogleBusinessPost,
+        };
+    }
+
+    /**
+     * Networks with no post-type choice: the attached media decides the type,
+     * as `derivedContentType.ts` does in the composer.
+     */
+    public static function derivesFromMedia(SocialPlatform $platform): bool
+    {
+        return in_array($platform, [SocialPlatform::Pinterest, SocialPlatform::TikTok], true);
+    }
+
+    /**
+     * The type the composer sends for a destination that names none: on Pinterest
+     * and TikTok the media decides it (a video makes a video pin or video, several
+     * images a carousel, images alone TikTok photos), every other network takes
+     * its default type.
+     *
+     * @param  array<int, mixed>  $media
+     */
+    public static function forMedia(SocialPlatform $platform, array $media): self
+    {
+        $items = collect($media)
+            ->filter(fn (mixed $item): bool => is_array($item))
+            ->map(fn (array $item): MediaItem => MediaItem::fromArray($item));
+        $hasVideo = $items->contains(fn (MediaItem $item): bool => $item->isVideo());
+
+        return match ($platform) {
+            SocialPlatform::Pinterest => match (true) {
+                $hasVideo => self::PinterestVideoPin,
+                $items->count() > 1 => self::PinterestCarousel,
+                default => self::PinterestPin,
+            },
+            SocialPlatform::TikTok => $items->isNotEmpty() && ! $hasVideo ? self::TikTokPhoto : self::TikTokVideo,
+            default => self::defaultFor($platform),
+        };
+    }
+
+    /**
+     * The content type an imported publication is shown as. One place for every
+     * platform and publication type pair.
+     */
+    public static function fromPublication(SocialPlatform $platform, PublicationContentType $type): self
+    {
+        return match ($platform) {
+            SocialPlatform::Instagram, SocialPlatform::InstagramFacebook => match ($type) {
+                PublicationContentType::Reel => self::InstagramReel,
+                PublicationContentType::Story => self::InstagramStory,
+                default => self::InstagramFeed,
+            },
+            SocialPlatform::Facebook => match ($type) {
+                PublicationContentType::Reel => self::FacebookReel,
+                PublicationContentType::Story => self::FacebookStory,
+                default => self::FacebookPost,
+            },
+            SocialPlatform::TikTok => match ($type) {
+                PublicationContentType::Image, PublicationContentType::Carousel => self::TikTokPhoto,
+                default => self::TikTokVideo,
+            },
+            SocialPlatform::Pinterest => match ($type) {
+                PublicationContentType::Video => self::PinterestVideoPin,
+                PublicationContentType::Carousel => self::PinterestCarousel,
+                default => self::PinterestPin,
+            },
+            default => self::defaultFor($platform),
+        };
+    }
+}
