@@ -6,7 +6,7 @@ namespace App\Services;
 
 use App\Jobs\PostHog\SendEvent;
 use App\Models\Account;
-use App\Services\Social\TokenRedactor;
+use App\Support\Admin\Impersonation;
 use Illuminate\Support\Facades\Log;
 use PostHog\PostHog;
 use RuntimeException;
@@ -16,6 +16,10 @@ class PostHogService
 {
     public static function isEnabled(): bool
     {
+        if (Impersonation::isActive()) {
+            return false;
+        }
+
         return (bool) config('services.posthog.enabled')
             && (bool) config('services.posthog.api_key');
     }
@@ -28,37 +32,17 @@ class PostHogService
      */
     public static function shouldTrack(): bool
     {
-        return self::isEnabled() || app()->environment('local');
-    }
+        if (Impersonation::isActive()) {
+            return false;
+        }
 
-    public static function shouldTrackOptional(): bool
-    {
-        return self::isEnabled() && (bool) config('services.posthog.optional_enabled');
+        return self::isEnabled() || app()->environment('local');
     }
 
     /**
      * @param  array<string, mixed>  $properties
      */
     public function capture(string $distinctId, string $event, array $properties = [], ?Account $account = null): void
-    {
-        $this->captureInternal($distinctId, $event, $properties, $account, optional: true);
-    }
-
-    /**
-     * Billing facts are operationally essential and are not covered by the
-     * optional analytics consent gate.
-     *
-     * @param  array<string, mixed>  $properties
-     */
-    public function captureEssential(string $distinctId, string $event, array $properties = [], ?Account $account = null): void
-    {
-        $this->captureInternal($distinctId, $event, $properties, $account, optional: false);
-    }
-
-    /**
-     * @param  array<string, mixed>  $properties
-     */
-    private function captureInternal(string $distinctId, string $event, array $properties, ?Account $account, bool $optional): void
     {
         try {
             $payload = [
@@ -75,13 +59,13 @@ class PostHogService
 
             $this->logLocally('capture', $payload);
 
-            if (self::isEnabled() && (! $optional || self::shouldTrackOptional())) {
-                $this->dispatch('capture', $payload, $optional);
+            if (self::isEnabled()) {
+                $this->dispatch('capture', $payload);
             }
         } catch (Throwable $e) {
             Log::warning('PostHogService: failed to capture event', [
                 'event' => $event,
-                'error' => TokenRedactor::redact($e->getMessage()),
+                'error' => $e->getMessage(),
             ]);
         }
     }
@@ -99,12 +83,12 @@ class PostHogService
 
             $this->logLocally('identify', $payload);
 
-            if (self::isEnabled() && self::shouldTrackOptional()) {
-                $this->dispatch('identify', $payload, optional: true);
+            if (self::isEnabled()) {
+                $this->dispatch('identify', $payload);
             }
         } catch (Throwable $e) {
             Log::warning('PostHogService: failed to identify', [
-                'error' => TokenRedactor::redact($e->getMessage()),
+                'error' => $e->getMessage(),
             ]);
         }
     }
@@ -123,12 +107,12 @@ class PostHogService
 
             $this->logLocally('groupIdentify', $payload);
 
-            if (self::isEnabled() && self::shouldTrackOptional()) {
-                $this->dispatch('groupIdentify', $payload, optional: true);
+            if (self::isEnabled()) {
+                $this->dispatch('groupIdentify', $payload);
             }
         } catch (Throwable $e) {
             Log::warning('PostHogService: failed to group identify', [
-                'error' => TokenRedactor::redact($e->getMessage()),
+                'error' => $e->getMessage(),
             ]);
         }
     }
@@ -170,18 +154,18 @@ class PostHogService
             return;
         }
 
-        Log::info("PostHogService: {$method}", TokenRedactor::redactArray($payload));
+        Log::info("PostHogService: {$method}", $payload);
     }
 
     /**
      * @param  array<string, mixed>  $payload
      */
-    private function dispatch(string $method, array $payload, bool $optional): void
+    private function dispatch(string $method, array $payload): void
     {
         try {
-            SendEvent::dispatch($method, $payload, $optional);
+            SendEvent::dispatch($method, $payload);
         } catch (Throwable $e) {
-            Log::warning('PostHogService: failed to dispatch event', ['method' => $method, 'error' => TokenRedactor::redact($e->getMessage())]);
+            Log::warning('PostHogService: failed to dispatch event', ['method' => $method, 'error' => $e->getMessage()]);
         }
     }
 }

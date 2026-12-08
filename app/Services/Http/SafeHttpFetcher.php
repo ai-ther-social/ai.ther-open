@@ -22,7 +22,7 @@ use Symfony\Component\DomCrawler\UriResolver;
  */
 final class SafeHttpFetcher
 {
-    private const string USER_AGENT = 'ai.therBot/1.0 (+https://ai.ther.social)';
+    private const string USER_AGENT = 'TryPostBot/1.0 (+https://trypost.it)';
 
     private const int TIMEOUT_SECONDS = 10;
 
@@ -281,21 +281,6 @@ final class SafeHttpFetcher
      * @param  (Closure(string): void)|null  $onRedirect
      * @return array<string, mixed>
      */
-    /**
-     * The redirect handling the guard pre-configures, for callers that build
-     * their own request (the automation HTTP node) and must not follow a
-     * redirect into an address the guard never vetted.
-     *
-     * @return array<string, mixed>
-     */
-    public function redirectGuardOptions(): array
-    {
-        return $this->redirectOptions(function (string $target): void {
-            // Re-guard every hop: a public page can 302 to an internal host.
-            $this->guardAgainstSsrf($target);
-        });
-    }
-
     private function redirectOptions(?Closure $onRedirect = null): array
     {
         return [

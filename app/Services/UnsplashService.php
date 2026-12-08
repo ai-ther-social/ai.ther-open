@@ -13,7 +13,7 @@ use Illuminate\Support\Str;
 
 class UnsplashService
 {
-    private const string REFERRAL_QUERY = 'utm_source=ai.ther&utm_medium=referral';
+    private const string REFERRAL_QUERY = 'utm_source=trypost&utm_medium=referral';
 
     private const int CACHE_MINUTES = 10;
 
@@ -23,7 +23,7 @@ class UnsplashService
 
     public function __construct()
     {
-        $this->baseUrl = (string) config('trypost.media_sources.unsplash.api');
+        $this->baseUrl = config('trypost.media_sources.unsplash.api');
         $this->accessKey = (string) config('services.unsplash.access_key', '');
     }
 
@@ -173,7 +173,7 @@ class UnsplashService
 
     private function website(): string
     {
-        $website = rtrim((string) config('trypost.media_sources.unsplash.website'), '/');
+        $website = config('trypost.media_sources.unsplash.website');
 
         return "{$website}/";
     }

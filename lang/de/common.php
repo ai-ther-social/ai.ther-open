@@ -3,15 +3,27 @@
 declare(strict_types=1);
 
 return [
-    'back' => 'Zurück',
     'beta' => 'Beta',
+
+    'back' => 'Zurück',
+
+    'unsaved_changes' => [
+
+        'title' => 'Änderungen verwerfen?',
+
+        'description' => 'Deine Änderungen an diesem Beitrag wurden nicht gespeichert. Wenn du jetzt gehst, gehen sie verloren.',
+
+        'discard' => 'Verwerfen',
+
+    ],
+
     'confirm_modal' => [
         'type' => 'Gib',
         'to_confirm' => 'zur Bestätigung ein.',
         'copy_to_clipboard' => 'In die Zwischenablage kopieren',
         'delete_keyword' => 'LÖSCHEN',
-        'cannot_be_undone' => 'Dies kann nicht rückgängig gemacht werden.',
     ],
+
     'photo_upload' => [
         'upload' => 'Hochladen',
         'uploading' => 'Wird hochgeladen...',
@@ -24,16 +36,20 @@ return [
         'crop_cancel' => 'Abbrechen',
         'crop_error' => 'Dieses Bild konnte nicht geladen werden. Versuchen Sie eine andere Datei.',
     ],
+
     'timezone' => [
         'select' => 'Zeitzone auswählen',
         'search' => 'Zeitzone suchen...',
         'empty' => 'Keine Zeitzone gefunden',
     ],
+
     'just_now' => 'Gerade eben',
+
     'date_picker' => [
         'label' => 'Datumsauswahl',
         'select' => 'Datum auswählen',
     ],
+
     'date_range_picker' => [
         'placeholder' => 'Zeitraum wählen',
         'today' => 'Heute',
@@ -48,6 +64,7 @@ return [
         'year_to_date' => 'Seit Jahresbeginn',
         'last_year' => 'Letztes Jahr',
     ],
+
     'cancel' => 'Abbrechen',
     'clear' => 'Zurücksetzen',
     'close' => 'Schließen',
@@ -56,11 +73,13 @@ return [
     'play' => 'Abspielen',
     'loading' => 'Wird geladen...',
     'loading_more' => 'Weitere werden geladen...',
+
     'actions' => [
         'copy' => 'Kopieren',
         'copied' => 'Kopiert',
         'copy_failed' => 'Kopieren in die Zwischenablage fehlgeschlagen',
     ],
+
     'media_lightbox' => [
         'title' => 'Medienvorschau',
         'previous' => 'Zurück',
@@ -70,10 +89,5 @@ return [
         'counter' => ':current / :total',
         'go_to' => 'Element :number anzeigen',
         'open' => 'Vorschau öffnen',
-    ],
-    'unsaved_changes' => [
-        'title' => 'Änderungen verwerfen?',
-        'description' => 'Deine Änderungen an diesem Beitrag wurden nicht gespeichert. Wenn du jetzt gehst, gehen sie verloren.',
-        'discard' => 'Verwerfen',
     ],
 ];

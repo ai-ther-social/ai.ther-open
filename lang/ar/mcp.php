@@ -4,10 +4,8 @@ declare(strict_types=1);
 
 return [
     'title' => 'MCP',
-    'subtitle' => 'اربط مساعدي الذكاء الاصطناعي لإنشاء المنشورات وإدارتها بحساب ai.ther الخاص بك.',
-    'copy_step' => 'انسخ عنوان خادم ai.ther',
-    'open_step' => 'افتح مساعد الذكاء الاصطناعي',
-    'copy' => 'نسخ الرابط',
+    'subtitle' => 'اربط مساعدي الذكاء الاصطناعي بمساحتك.',
+    'copy' => 'نسخ',
     'connect' => 'اتصال :client',
     'name_label' => 'الاسم',
     'url_label' => 'رابط الخادم',
@@ -29,10 +27,8 @@ return [
     'copied' => 'تم النسخ',
     'last_used' => 'آخر استخدام',
     'never' => 'أبدًا',
-    'documentation_title' => 'التوثيق',
-    'documentation_description' => 'أدلة الإعداد لكل عميل، والأدوات المتاحة، وحل المشكلات.',
-    'view_docs' => 'عرض التوثيق',
     'connector_name' => 'ai.ther',
+
     'authorize' => [
         'page_title' => 'تفويض التطبيق - ai.ther',
         'app_title' => 'تفويض MCP',
@@ -51,31 +47,13 @@ return [
         'no_workspace_found' => 'لم يتم العثور على مساحة عمل',
         'scope_mcp_use' => 'استخدام خادم MCP',
         'error_page_title' => 'فشل التفويض - ai.ther',
-        'error_title' => 'تعذر الاتصال',
-        'error_body' => 'طلب التفويض هذا غير صالح أو منتهٍ. أغلق هذه النافذة وحاول الاتصال مرة أخرى من عميل MCP.',
+        'error_title' => 'تعذّر الاتصال',
+        'error_body' => 'طلب التفويض هذا غير صالح أو منتهي الصلاحية. أغلق هذه النافذة وحاول الاتصال مجددًا من عميل MCP.',
         'error_code' => 'خطأ: :error',
-        'redirect_label' => 'وجهة رمز التفويض',
-        'redirect_destination' => 'سيتم إرسال رمز التفويض إلى :host',
-        'redirect_warning' => 'لا تفوّض إلا إذا كنت تثق بهذه الوجهة.',
     ],
+
     'other_clients_title' => 'تطبيقات أخرى',
-    'clients' => [
-        'claude' => 'افتح Settings → Connectors، أضِف موصلًا مخصصًا، ثم الصق الرابط أعلاه.',
-        'chatgpt' => 'افتح Settings → Apps & Connectors، أنشئ موصلًا مخصصًا، ثم الصق الرابط أعلاه.',
-        'cursor' => 'أضف ai.ther كخادم MCP بعيد في Cursor.',
-        'cursor_name' => 'Cursor',
-        'vscode' => 'الصق الإعداد أدناه في إعدادات MCP في VS Code.',
-        'vscode_name' => 'VS Code',
-        'claude_code' => 'الصق الإعداد أدناه في إعدادات MCP في Claude Code.',
-        'claude_code_name' => 'Claude Code',
-        'other' => 'يعمل مع أي عميل يقرأ إعداد mcpServers.',
-        'other_name' => 'أخرى',
-    ],
-    'prompt' => [
-        'title' => 'لم يتم ربط أي ذكاء اصطناعي بعد',
-        'body' => 'اربط Claude أو ChatGPT لإنشاء منشوراتك وجدولتها وتحليلها بمجرد طلب ذلك.',
-        'not_now' => 'ليس الآن',
-    ],
+
     'dialog' => [
         'title' => 'اربط ai.ther بـ :client',
         'description' => 'يستغرق الأمر دقيقة تقريبًا. ستتحدّث هذه الصفحة فور اتصالك.',
@@ -98,7 +76,4 @@ return [
         ],
         'waiting' => 'بانتظار اتصال الذكاء الاصطناعي…',
     ],
-    'step_add' => 'الصق الاسم أو الرابط أو الإعداد أدناه في تطبيقك. يفتح تسجيل الدخول في المتصفح عند أول اتصال.',
-    'connected_title' => 'التطبيقات المتصلة',
-    'other_clients_description' => 'Cursor وVS Code وClaude Code وأي تطبيق يدعم MCP.',
 ];

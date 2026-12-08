@@ -6,6 +6,7 @@ namespace App\Actions\Billing;
 
 use App\Enums\Billing\CheckoutOrigin;
 use App\Enums\Billing\Interval;
+use App\Enums\Plan\Slug;
 use App\Enums\PostHog\CheckoutEvent;
 use App\Jobs\PostHog\CaptureAccountEvent;
 use App\Models\Account;
@@ -32,22 +33,12 @@ class StartSubscriptionCheckout
 
         $offer = $this->qualifiesForOffer($plan, $priceId) ? $offer : null;
 
-        // One discount per Checkout session, so exactly one program may own
-        // it. A claimed marketing offer is the campaign the visitor explicitly
-        // opted into and it owns the whole checkout decision (coupon, trial,
-        // promotion-code field); the standing Founder coupon only applies when
-        // no offer qualifies. The Founder reservation is not created in that
-        // case, so a checkout never burns a spot on a discount it will not use.
-        $founderCouponId = blank($offer) && filled($plan) && $plan->stripe_monthly_price_id === $priceId
-            ? null
-            : null;
-
         $offerMetadata = array_filter([
             ConfigureSubscriptionCheckout::OFFER_METADATA_KEY => $offer?->id,
             ConfigureSubscriptionCheckout::OFFER_SLUG_METADATA_KEY => $offer?->slug,
         ], filled(...));
 
-        ConfigureSubscriptionCheckout::apply($subscription, $account, $offer, $founderCouponId);
+        ConfigureSubscriptionCheckout::apply($subscription, $offer);
 
         $subscription->withMetadata($offerMetadata);
 
@@ -60,6 +51,8 @@ class StartSubscriptionCheckout
                 ConfigureSubscriptionCheckout::PLAN_METADATA_KEY => $plan?->slug->value,
                 ConfigureSubscriptionCheckout::INTERVAL_METADATA_KEY => $interval->value,
                 ConfigureSubscriptionCheckout::OFFER_SLUG_METADATA_KEY => $offer?->slug,
+                ConfigureSubscriptionCheckout::AFFILIATE_REFERRAL_KEY => request()->cookie(ConfigureSubscriptionCheckout::AFFILIATE_REFERRAL_KEY),
+                ConfigureSubscriptionCheckout::AFFILIATE_USER_METADATA_KEY => $account->owner_id,
             ], filled(...)),
         ]);
 
@@ -81,14 +74,10 @@ class StartSubscriptionCheckout
     }
 
     /**
-     * A marketing offer applies to any launch plan's monthly price, never to a
-     * yearly one. Yearly is excluded on purpose: a coupon built for a few
-     * months (`duration_in_months`) would be applied to the whole annual
-     * invoice, which is the same reason the Founder offer skips yearly.
+     * Offers are written for Socials monthly, so no other price gets one.
      */
     private function qualifiesForOffer(?Plan $plan, string $priceId): bool
     {
-        return $plan?->slug->isLaunchTier() === true
-            && $plan->stripe_monthly_price_id === $priceId;
+        return $plan?->slug === Slug::Socials && $plan->stripe_monthly_price_id === $priceId;
     }
 }

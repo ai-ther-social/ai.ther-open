@@ -12,6 +12,7 @@ use App\Exceptions\Social\ErrorCategory;
 use App\Jobs\ReconcileGoogleBusinessPost;
 use App\Models\Post;
 use App\Support\Social\GoogleBusinessDerivativeCleaner;
+use App\Support\Social\PublishCheckpoint;
 use App\Support\Social\TikTokPhotoDerivativeCleaner;
 use Illuminate\Console\Command;
 
@@ -30,24 +31,26 @@ class RecoverStuckPosts extends Command
 
     public function handle(): void
     {
-        $recovered = 0;
-
         Post::query()
             ->where('status', PostStatus::Publishing)
             ->where('updated_at', '<=', now()->subHour())
-            ->each(function (Post $post) use (&$recovered): void {
+            ->each(function (Post $post): void {
                 $stale = $post->publish_status->isInFlight()
                     && blank($post->retry_at)
                     && (blank($post->publication_updated_at) || $post->publication_updated_at->lessThanOrEqualTo(now()->subHour()));
 
                 if ($stale) {
-                    $recovered++;
                     $this->tiktokPhotoDerivativeCleaner->cleanupUnlessPublishInFlight($post->error_context, $post->id);
                     $this->googleBusinessDerivativeCleaner->cleanup($post);
 
+                    $messageKey = match (PublishCheckpoint::instagramCommentIsUnconfirmed($post->error_context)) {
+                        true => 'posts.errors.instagram.comment_unconfirmed',
+                        false => 'posts.errors.publishing_timed_out',
+                    };
+
                     $post->writePublication([
                         'publish_status' => PublishStatus::Failed,
-                        'error_message' => __('posts.errors.publishing_timed_out'),
+                        'error_message' => __($messageKey),
                         'error_context' => [
                             ...($post->error_context ?? []),
                             'category' => ErrorCategory::Timeout->value,
@@ -70,8 +73,6 @@ class RecoverStuckPosts extends Command
                     PostStatusUpdated::dispatch($post->fresh());
                 }
             });
-
-        $this->info("Recovered {$recovered} stuck posts.");
     }
 
     /**

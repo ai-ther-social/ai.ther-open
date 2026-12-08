@@ -17,44 +17,39 @@ return [
         'content' => 'Contenuto',
         'created_at' => 'Creata',
     ],
-    'row_actions' => 'Azioni della firma',
+
     'actions' => [
         'edit' => 'Modifica firma',
-        'delete' => 'Elimina firma',
+        'delete' => 'Elimina',
+        'settings' => 'Impostazioni',
     ],
+
     'create' => [
         'title' => 'Crea firma',
         'description' => 'Salva il testo che aggiungi spesso ai post, come hashtag, link o una firma.',
         'name' => 'Nome',
         'name_placeholder' => 'es. Marketing, Viaggi, Saluto del brand',
         'content' => 'Contenuto',
-        'content_placeholder' => '#marketing #socialmedia
-Scopri di più: https://iltuobrand.com',
+        'content_placeholder' => "#marketing #socialmedia\nScopri di più: https://iltuobrand.com",
         'submit' => 'Crea firma',
         'submitting' => 'Creazione in corso...',
-        'content_hint' => 'Hashtag, link, introduzioni personalizzate, saluti — tutto ciò che aggiungi ai post.',
     ],
+
     'edit' => [
         'title' => 'Modifica firma',
         'description' => 'Modifica il nome o il testo che questa firma aggiunge ai tuoi post.',
         'name' => 'Nome',
         'name_placeholder' => 'es. Marketing, Viaggi, Saluto del brand',
         'content' => 'Contenuto',
-        'content_placeholder' => '#marketing #socialmedia
-Scopri di più: https://iltuobrand.com',
+        'content_placeholder' => "#marketing #socialmedia\nScopri di più: https://iltuobrand.com",
         'submit' => 'Salva modifiche',
         'submitting' => 'Salvataggio in corso...',
-        'content_hint' => 'Hashtag, link, introduzioni personalizzate, saluti — tutto ciò che aggiungi ai post.',
     ],
+
     'delete' => [
         'title' => 'Elimina firma',
         'description' => 'Vuoi davvero eliminare questa firma? Questa azione non può essere annullata.',
         'confirm' => 'Elimina',
         'cancel' => 'Annulla',
-    ],
-    'flash' => [
-        'created' => 'Firma creata.',
-        'updated' => 'Firma aggiornata.',
-        'deleted' => 'Firma eliminata.',
     ],
 ];

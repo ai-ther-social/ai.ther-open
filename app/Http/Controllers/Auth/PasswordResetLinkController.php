@@ -18,7 +18,7 @@ class PasswordResetLinkController extends Controller
      */
     public function create(): Response
     {
-        return Inertia::render('auth/ForgotPassword', [
+        return Inertia::render('app/auth/ForgotPassword', [
             'status' => session('status'),
         ]);
     }
@@ -32,13 +32,13 @@ class PasswordResetLinkController extends Controller
             'email' => ['required', 'email'],
         ]);
 
-        // Always answer with the same neutral status, whether or not the address
-        // is registered, so the response cannot be used to enumerate accounts.
-        // The broker still only sends a reset mail when the user exists.
-        Password::sendResetLink(
+        $status = Password::sendResetLink(
             $request->only('email')
         );
 
-        return back()->with('status', __('passwords.sent'));
+        return $status == Password::RESET_LINK_SENT
+            ? back()->with('status', __($status))
+            : back()->withInput($request->only('email'))
+                ->withErrors(['email' => __($status)]);
     }
 }

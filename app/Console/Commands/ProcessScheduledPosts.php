@@ -8,10 +8,7 @@ use App\Enums\Post\Status as PostStatus;
 use App\Jobs\PublishPost;
 use App\Jobs\PublishToSocialPlatform;
 use App\Models\Post;
-use App\Support\Billing\PublicationQuota;
-use App\Support\Social\LimitRetryPolicy;
 use Illuminate\Console\Command;
-use Illuminate\Validation\ValidationException;
 use Throwable;
 
 class ProcessScheduledPosts extends Command
@@ -23,13 +20,8 @@ class ProcessScheduledPosts extends Command
     public function handle(): void
     {
         Post::query()
-            ->with('workspace.account.plan')
             ->due()
             ->each(function (Post $post) {
-                if (! $this->hasAccessAndCredits($post)) {
-                    return;
-                }
-
                 try {
                     $claimed = Post::where('id', $post->id)
                         ->where('status', PostStatus::Scheduled)
@@ -44,46 +36,6 @@ class ProcessScheduledPosts extends Command
             });
 
         $this->dispatchDueLimitRetries();
-    }
-
-    /**
-     * A due post only goes out when the account still has access and can pay
-     * for it. Without access the post waits as a draft; without credits it
-     * also waits, so the user can upgrade and reschedule instead of finding a
-     * failed post in the calendar.
-     */
-    private function hasAccessAndCredits(Post $post): bool
-    {
-        $account = $post->workspace?->account;
-
-        if ($account === null) {
-            return true;
-        }
-
-        if (! $account->hasAppAccess()) {
-            app(PublicationQuota::class)->releaseReserved($post);
-            $this->park($post);
-
-            return false;
-        }
-
-        try {
-            app(PublicationQuota::class)->reserve($post);
-        } catch (ValidationException) {
-            $this->park($post);
-
-            return false;
-        }
-
-        return true;
-    }
-
-    private function park(Post $post): void
-    {
-        $post->update([
-            'status' => PostStatus::Draft,
-            'scheduled_at' => null,
-        ]);
     }
 
     /**
@@ -104,10 +56,7 @@ class ProcessScheduledPosts extends Command
                         ->update(['retry_at' => null, 'publication_updated_at' => now()]);
 
                     if ($claimed) {
-                        PublishToSocialPlatform::dispatch(
-                            $post,
-                            LimitRetryPolicy::UNIQUE_ATTEMPT_OFFSET + LimitRetryPolicy::retriesSoFar($post->error_context),
-                        );
+                        PublishToSocialPlatform::dispatch($post);
                     }
                 } catch (Throwable $exception) {
                     report($exception);

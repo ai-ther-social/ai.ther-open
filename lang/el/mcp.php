@@ -4,10 +4,8 @@ declare(strict_types=1);
 
 return [
     'title' => 'MCP',
-    'subtitle' => 'Συνδέστε βοηθούς AI για να δημιουργούν και να διαχειρίζονται αναρτήσεις με τον λογαριασμό ai.ther σας.',
-    'copy_step' => 'Αντίγραψε το URL του διακομιστή ai.ther',
-    'open_step' => 'Άνοιξε τον βοηθό AI σου',
-    'copy' => 'Αντιγραφή URL',
+    'subtitle' => 'Συνδέστε βοηθούς AI στον χώρο σας.',
+    'copy' => 'Αντιγραφή',
     'connect' => 'Σύνδεση :client',
     'name_label' => 'Όνομα',
     'url_label' => 'URL διακομιστή',
@@ -29,10 +27,8 @@ return [
     'copied' => 'Αντιγράφηκε',
     'last_used' => 'Τελευταία χρήση',
     'never' => 'Ποτέ',
-    'documentation_title' => 'Τεκμηρίωση',
-    'documentation_description' => 'Οδηγοί ανά client, διαθέσιμα tools και αντιμετώπιση προβλημάτων.',
-    'view_docs' => 'Δείτε την τεκμηρίωση',
     'connector_name' => 'ai.ther',
+
     'authorize' => [
         'page_title' => 'Εξουσιοδότηση εφαρμογής - ai.ther',
         'app_title' => 'Εξουσιοδότηση MCP',
@@ -54,28 +50,10 @@ return [
         'error_title' => 'Αδυναμία σύνδεσης',
         'error_body' => 'Αυτό το αίτημα εξουσιοδότησης δεν είναι έγκυρο ή έχει λήξει. Κλείστε αυτό το παράθυρο και δοκιμάστε ξανά από τον πελάτη MCP.',
         'error_code' => 'Σφάλμα: :error',
-        'redirect_label' => 'Προορισμός κωδικού εξουσιοδότησης',
-        'redirect_destination' => 'Ο κωδικός εξουσιοδότησης θα σταλεί στο :host',
-        'redirect_warning' => 'Εξουσιοδοτήστε μόνο αν αναγνωρίζετε αυτόν τον προορισμό.',
     ],
+
     'other_clients_title' => 'Άλλες εφαρμογές',
-    'clients' => [
-        'claude' => 'Άνοιξε Settings → Connectors, πρόσθεσε έναν προσαρμοσμένο connector και επικόλλησε το παραπάνω URL.',
-        'chatgpt' => 'Άνοιξε Settings → Apps & Connectors, δημιούργησε έναν προσαρμοσμένο connector και επικόλλησε το παραπάνω URL.',
-        'cursor' => 'Προσθέστε το ai.ther ως απομακρυσμένο MCP server στο Cursor.',
-        'cursor_name' => 'Cursor',
-        'vscode' => 'Επικολλήστε το config παρακάτω στις ρυθμίσεις MCP του VS Code.',
-        'vscode_name' => 'VS Code',
-        'claude_code' => 'Επικολλήστε το config παρακάτω στις ρυθμίσεις MCP του Claude Code.',
-        'claude_code_name' => 'Claude Code',
-        'other' => 'Λειτουργεί με κάθε client που διαβάζει config mcpServers.',
-        'other_name' => 'Άλλα',
-    ],
-    'prompt' => [
-        'title' => 'Δεν έχετε συνδέσει ακόμα AI',
-        'body' => 'Συνδέστε το Claude ή το ChatGPT για να φτιάχνετε, να προγραμματίζετε και να αναλύετε posts απλώς ζητώντας το.',
-        'not_now' => 'Όχι τώρα',
-    ],
+
     'dialog' => [
         'title' => 'Συνδέστε το ai.ther με το :client',
         'description' => 'Χρειάζεται περίπου ένα λεπτό. Η σελίδα θα ενημερωθεί μόλις συνδεθείτε.',
@@ -98,7 +76,4 @@ return [
         ],
         'waiting' => 'Αναμονή για σύνδεση του AI σας…',
     ],
-    'step_add' => 'Επικολλήστε το όνομα, το URL ή το config παρακάτω στην εφαρμογή σας. Η σύνδεση ανοίγει στο πρόγραμμα περιήγησης την πρώτη φορά.',
-    'connected_title' => 'Συνδεδεμένες εφαρμογές',
-    'other_clients_description' => 'Cursor, VS Code, Claude Code και ό,τι άλλο μιλάει MCP.',
 ];

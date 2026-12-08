@@ -23,6 +23,7 @@ return [
         'recurring' => 'Wiederkehrend',
         'publishing' => 'Wird veröffentlicht',
         'published' => 'Veröffentlicht',
+        'deleted' => 'Gelöscht',
         'failed' => 'Fehlgeschlagen',
     ],
     'status' => [
@@ -77,5 +78,4 @@ return [
             'unqueued_suffix' => 'Die Zeit in der Warteschlange ist wieder frei.',
         ],
     ],
-    'day' => 'Tag',
 ];

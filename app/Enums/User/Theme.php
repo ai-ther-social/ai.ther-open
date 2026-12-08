@@ -10,5 +10,5 @@ enum Theme: string
     case Dark = 'dark';
     case System = 'system';
 
-    public const DEFAULT = self::System;
+    public const DEFAULT = self::Light;
 }

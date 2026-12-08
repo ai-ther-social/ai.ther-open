@@ -57,6 +57,7 @@ return [
         'posts' => '게시물',
         'total_followers' => '총 팔로워',
         'total_posts' => '총 게시물',
+        'show_more_channels' => '{1} 채널 :count개 더 보기|[0,*] 채널 :count개 더 보기',
         'reactions' => '반응',
         'comments' => '댓글',
         'engagement_rate' => '참여율',
@@ -97,19 +98,31 @@ return [
     'search_account' => '계정 검색…',
     'select_account' => '분석을 보려면 계정을 선택하세요.',
     'no_data' => '사용 가능한 분석 데이터가 없습니다.',
+
     'search_keywords' => [
         'title' => '검색어',
         'estimated' => 'Google가 이 검색어의 정확한 수를 공개하지 않습니다',
     ],
+
     'ranges' => [
         '7d' => '7일',
         '30d' => '30일',
+        '60d' => '60일',
+        '90d' => '90일',
         'mtd' => '이번 달',
         'custom' => '사용자 지정',
         'versus' => ':range 대비',
         'versus_hint' => '변화는 이 기간을 :range와 비교합니다.',
         'label' => '기간',
     ],
+
+    'pagination' => [
+        'label' => '페이지 이동',
+        'previous' => '이전 페이지',
+        'next' => '다음 페이지',
+        'page' => ':page페이지',
+    ],
+
     'channel' => [
         'title' => '모든 인사이트',
         'page_title' => 'Insights · :channel',
@@ -122,12 +135,6 @@ return [
         'posts_count' => '게시물 · :count',
         'no_posts' => '이 기간에 게시된 게시물이 없습니다.',
         'columns' => '열',
-        'pagination' => [
-            'label' => '페이지 이동',
-            'previous' => '이전 페이지',
-            'next' => '다음 페이지',
-            'page' => ':page페이지',
-        ],
         'row' => [
             'actions' => '추가 작업',
             'details' => '세부 정보 보기',
@@ -313,6 +320,7 @@ return [
             ],
         ],
     ],
+
     'metrics' => [
         'avg_view_duration' => '평균 시청 시간 (초)',
         'avg_view_percentage' => '평균 시청률',
@@ -370,6 +378,7 @@ return [
         'food_orders' => '음식 주문',
         'food_menu_clicks' => '메뉴 클릭',
     ],
+
     'insights' => [
         'export' => [
             'button' => '내보내기',
@@ -423,6 +432,11 @@ return [
         'caption_workspace' => '전체 채널 :metric: :value (:range) 📈',
         'caption_summary_workspace' => ':range 우리 숫자 📈 :metrics',
         'caption_summary_channel' => ':channel의 :range 숫자 📈 :metrics',
+        'caption_posting_activity' => [
+            'record_streak' => '🔥 :days 연속 게시 중, 지금까지 가장 긴 기록이에요! 최근 12개월 동안 게시물 :posts개.',
+            'on_streak' => '🔥 :days 연속 게시 중. 최고 기록은 :best이고, 최근 12개월 동안 게시물 :posts개를 올렸어요.',
+            'no_streak' => '📅 최근 12개월 동안 게시물 :posts개, 최장 연속 기록은 :best이에요.',
+        ],
         'export_failed' => '이미지를 만들지 못했어요. 다시 시도하세요.',
         'colors' => [
             'violet' => '바이올렛',
@@ -443,5 +457,33 @@ return [
             'slate' => '슬레이트',
         ],
     ],
-    'no_accounts_description' => 'Connect a supported social account to bring reach, engagement, and audience growth into one view.',
+    'posting_activity' => [
+        'title' => '게시 활동',
+        'subtitle' => '최근 12개월',
+        'current_streak' => '현재 연속 기록',
+        'best_streak' => '최장 연속 기록',
+        'total' => '게시물',
+        'days' => ':count일',
+        'less' => '적음',
+        'more' => '많음',
+        'posts_on_day' => '{0} 게시물 없음|[1,*] 게시물 :count개',
+        'about' => [
+            'current_streak' => '연속으로 게시한 일수입니다. 기록을 이어가려면 매일 한 번 이상 게시하세요.',
+            'best_streak' => '최근 12개월 동안 연속으로 게시한 가장 긴 일수입니다.',
+            'total' => '최근 12개월 동안 게시한 모든 게시물입니다. ai.ther 밖에서 게시한 것도 포함됩니다.',
+        ],
+    ],
+    'posting_streak' => [
+        'button' => '연속 기록 보기',
+        'title' => ':count주 연속',
+        'top' => '상위 :percent%',
+        'rank_tooltip' => '다른 ai.ther 사용자와 비교한 순위',
+        'keep_going' => '잘하고 있어요! 다음 주 게시물을 예약해 연속 기록을 이어가세요.',
+        'post_this_week' => '이번 주에는 아직 게시하지 않았어요. 게시물을 예약해 연속 기록을 이어가세요.',
+        'schedule' => '게시물 예약',
+        'share' => '기록 공유',
+        'share_caption' => 'ai.ther로 :count주 연속 게시 중이에요!',
+        'image_weeks' => '주',
+        'image_tagline' => '꾸준히 게시 중!',
+    ],
 ];

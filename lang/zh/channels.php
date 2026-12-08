@@ -7,6 +7,8 @@ return [
     'description' => '管理此工作区的频道。',
     'connect' => '连接频道',
     'settings' => '频道设置',
+    'manage' => '管理频道',
+    'set_goal' => '设置发布目标',
     'publish' => '发布',
     'insights' => 'Insights',
     'new_post' => '在此频道发布新帖子',
@@ -69,7 +71,7 @@ return [
         'help_media' => ':network 媒体要求',
         'help_docs' => 'ai.ther 文档',
         'connect' => '连接 :network',
-        'signature' => '来自 ai.ther 的 Paulo',
+        'signature' => '来自 ai.ther 的 Luis',
         'features' => [
             'text' => '文本',
             'image' => '图片',
@@ -170,6 +172,26 @@ return [
         'cancel' => '取消',
     ],
 
+    'list' => [
+        'search' => '按名称、@用户名或平台搜索',
+        'networks' => '网络',
+        'networks_search' => '搜索网络',
+        'no_networks' => '未找到网络',
+        'columns' => [
+            'channel' => '频道',
+            'timezone' => '时区',
+            'posting_times' => '发布时间',
+            'this_week' => '本周',
+        ],
+        'posting_times_per_week' => '每周 :count 次',
+        'no_posting_times' => '没有发布时间',
+        'no_results' => '没有符合搜索的频道。',
+        'connection_lost' => '此频道已断开连接',
+        'permissions_missing' => '此频道需要新的权限',
+        'settings' => '设置',
+        'more_actions' => '更多操作',
+    ],
+
     'settings_page' => [
         'subtitle' => '频道设置',
         'back' => '返回频道',
@@ -268,5 +290,25 @@ return [
         'blue' => '已认证',
         'business' => '已认证机构',
         'government' => '政府账号',
+    ],
+
+    'permissions' => [
+        'on_channel' => ':channel：:message',
+        'publish' => [
+            'message' => 'ai.ther 暂时无法通过此频道发布到 :network。请重新连接并允许 ai.ther 发布。',
+            'member_message' => 'ai.ther 暂时无法通过此频道发布到 :network。需要工作区管理员重新连接。',
+        ],
+        'insights' => [
+            'message' => '要显示此频道的数据，请重新连接并允许 ai.ther 读取 :network 上的数据。',
+            'member_message' => '要显示此频道的数据，需要工作区管理员重新连接。',
+        ],
+        'thread_replies' => [
+            'message' => '要在 :network 上发布回复，请重新连接此频道并允许 ai.ther 发布。',
+            'member_message' => '要在 :network 上发布回复，需要工作区管理员重新连接此频道。',
+        ],
+        'facebook_reel_cover' => [
+            'message' => '要为 :network 上的 Reels 添加封面，请重新连接此频道并允许 ai.ther 设置封面。',
+            'member_message' => '要为 :network 上的 Reels 添加封面，需要工作区管理员重新连接此频道。',
+        ],
     ],
 ];

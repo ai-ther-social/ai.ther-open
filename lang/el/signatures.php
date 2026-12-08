@@ -17,44 +17,39 @@ return [
         'content' => 'Περιεχόμενο',
         'created_at' => 'Δημιουργήθηκε',
     ],
-    'row_actions' => 'Ενέργειες υπογραφής',
+
     'actions' => [
         'edit' => 'Επεξεργασία υπογραφής',
-        'delete' => 'Διαγραφή υπογραφής',
+        'delete' => 'Διαγραφή',
+        'settings' => 'Ρυθμίσεις',
     ],
+
     'create' => [
         'title' => 'Δημιουργία υπογραφής',
         'description' => 'Αποθηκεύστε κείμενο που προσθέτετε συχνά, όπως hashtags, συνδέσμους ή υπογραφή.',
         'name' => 'Όνομα',
         'name_placeholder' => 'π.χ. Marketing, Ταξίδια, Κλείσιμο μάρκας',
         'content' => 'Περιεχόμενο',
-        'content_placeholder' => '#marketing #socialmedia
-Μάθετε περισσότερα: https://yourbrand.com',
+        'content_placeholder' => "#marketing #socialmedia\nΜάθετε περισσότερα: https://yourbrand.com",
         'submit' => 'Δημιουργία υπογραφής',
         'submitting' => 'Δημιουργία...',
-        'content_hint' => 'Hashtags, σύνδεσμοι, προσαρμοσμένες εισαγωγές, κλεισίματα — οτιδήποτε προσθέτετε στις δημοσιεύσεις.',
     ],
+
     'edit' => [
         'title' => 'Επεξεργασία υπογραφής',
         'description' => 'Αλλάξτε το όνομα ή το κείμενο που προσθέτει αυτή η υπογραφή στις αναρτήσεις σας.',
         'name' => 'Όνομα',
         'name_placeholder' => 'π.χ. Marketing, Ταξίδια, Κλείσιμο μάρκας',
         'content' => 'Περιεχόμενο',
-        'content_placeholder' => '#marketing #socialmedia
-Μάθετε περισσότερα: https://yourbrand.com',
+        'content_placeholder' => "#marketing #socialmedia\nΜάθετε περισσότερα: https://yourbrand.com",
         'submit' => 'Αποθήκευση αλλαγών',
         'submitting' => 'Αποθήκευση...',
-        'content_hint' => 'Hashtags, σύνδεσμοι, προσαρμοσμένες εισαγωγές, κλεισίματα — οτιδήποτε προσθέτετε στις δημοσιεύσεις.',
     ],
+
     'delete' => [
         'title' => 'Διαγραφή υπογραφής',
         'description' => 'Είστε βέβαιοι ότι θέλετε να διαγράψετε αυτή την υπογραφή; Αυτή η ενέργεια δεν μπορεί να αναιρεθεί.',
         'confirm' => 'Διαγραφή',
         'cancel' => 'Ακύρωση',
-    ],
-    'flash' => [
-        'created' => 'Η υπογραφή δημιουργήθηκε.',
-        'updated' => 'Η υπογραφή ενημερώθηκε.',
-        'deleted' => 'Η υπογραφή διαγράφηκε.',
     ],
 ];

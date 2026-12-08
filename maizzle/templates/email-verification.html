@@ -1,48 +1,30 @@
 <x-main>
-    <div class="bg-zinc-50 font-sans sm:px-4">
-        <table align="center">
-            <tr>
-                <td class="w-[552px] max-w-full">
-                    <x-header />
-                    <table class="w-full">
-                        <tr>
-                            <td
-                                class="rounded bg-white p-12 text-base text-zinc-800 shadow-sm sm:px-6"
-                            >
-                                <p class="mt-0 leading-6">
-                                    Hi @{{ $user->name }},
-                                </p>
+  <x-message>
+    <x-heading>@{{ __('mail.email_verification.subject') }}</x-heading>
 
-                                <p class="leading-6">
-                                    Please confirm your email address by
-                                    clicking the button below:
-                                </p>
+    <p class="leading-6 mt-0">
+      @{{ __('mail.email_verification.greeting', ['name' => $user->name]) }}
+    </p>
 
-                                <x-spacer height="24px" />
+    <p class="leading-6">
+      @{{ __('mail.email_verification.body') }}
+    </p>
 
-                                <div class="text-center">
-                                    <x-button href="@{{ $url }}">
-                                        Verify Email Address &rarr;
-                                    </x-button>
-                                </div>
+    <x-spacer height="24px" />
 
-                                <x-spacer height="24px" />
+    <x-button href="@{{ $url }}">
+      @{{ __('mail.email_verification.button') }}
+    </x-button>
 
-                                <p class="leading-6">
-                                    If you did not create an account, you can
-                                    safely ignore this email.
-                                </p>
-                                <p class="mb-0 leading-6">
-                                    Best regards,
-                                    <br />
-                                    The ai.ther Team
-                                </p>
-                            </td>
-                        </tr>
-                    </table>
-                    <x-footer />
-                </td>
-            </tr>
-        </table>
-    </div>
+    <x-spacer height="24px" />
+
+    <p class="leading-6">
+      @{{ __('mail.email_verification.ignore') }}
+    </p>
+    <p class="leading-6 mb-0">
+      @{{ __('mail.layout.signoff') }}
+      <br />
+      @{{ __('mail.layout.team') }}
+    </p>
+  </x-message>
 </x-main>

@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-use App\Broadcasting\AutomationChannel;
 use App\Broadcasting\PostChannel;
 use App\Broadcasting\WebhookLogChannel;
 use App\Broadcasting\WorkspaceChannel;
@@ -11,7 +10,5 @@ use Illuminate\Support\Facades\Broadcast;
 Broadcast::channel('post.{post}', PostChannel::class);
 
 Broadcast::channel('webhook.{webhook}.logs', WebhookLogChannel::class);
-
-Broadcast::channel('automation.{automation}', AutomationChannel::class);
 
 Broadcast::channel('workspace.{workspace}', WorkspaceChannel::class);

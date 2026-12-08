@@ -46,7 +46,7 @@ abstract class AbstractTrackStripeEvent implements ShouldQueue
             return;
         }
 
-        $postHog->captureEssential(
+        $postHog->capture(
             (string) $account->owner_id,
             $this->event(),
             $this->properties($account),

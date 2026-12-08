@@ -3,56 +3,18 @@
 declare(strict_types=1);
 
 return [
-    'mentioned' => [
-        'subject' => ':name sizden ai.ther\'ta bahsetti',
-        'title' => ':name sizden bahsetti',
-        'intro' => ':name bir gönderi yorumunda sizden bahsetti.',
-        'cta' => 'Yorumu görüntüle',
-        'body' => ':name left a mention for you next to a post.',
+
+    'layout' => [
+        'tagline' => ':brand ekibi tarafından gönderildi',
+        'manage_notifications' => 'Bildirimleri yönet',
+        'signoff' => 'Saygılarımızla,',
+        'team' => 'ai.ther Ekibi',
     ],
-    'workspace_connections_disconnected' => [
-        'subject' => '{1} :workspace çalışma alanında :count hesabın yeniden bağlanması gerekiyor|[2,*] :workspace çalışma alanında :count hesabın yeniden bağlanması gerekiyor',
-        'title' => 'Hesapların Yeniden Bağlanması Gerekiyor',
-        'intro' => '<strong>:workspace</strong> çalışma alanınızdaki aşağıdaki sosyal hesapların bağlantısı kesildi ve yeniden bağlanması gerekiyor:',
-        'reasons_title' => 'Bu şu nedenlerle olmuş olabilir:',
-        'reason_expired' => 'Erişim tokenlarının süresi doldu',
-        'reason_revoked' => 'Platformda ai.ther erişimini iptal ettiniz',
-        'reason_changed' => 'Platform kimlik doğrulama gereksinimlerini değiştirdi',
-        'reconnect_cta' => 'Gönderi zamanlamaya ve yayınlamaya devam etmek için lütfen bu hesapları yeniden bağlayın.',
-        'button' => 'Hesapları Yeniden Bağla',
-        'heading' => 'Hesapların Yeniden Bağlanması Gerekiyor',
-    ],
-    'brand' => [
-        'messenger' => 'message delivered',
-        'manage_notifications' => 'Manage notifications',
-        'footer' => '© :year ai.ther. Your social publishing flow, in one place.',
-    ],
-    'verification' => [
-        'subject' => 'Verify your email address',
-        'title' => 'Confirm your place in ai.ther',
-        'preview' => 'Verify your email to continue to your selected plan.',
-        'greeting' => 'Hi, :name.',
-        'body' => 'Confirm this email address so we can keep your account secure and take you to the next step.',
-        'button' => 'Verify email',
-        'ignore' => 'If you did not create an ai.ther account, you can ignore this message.',
-    ],
-    'password_reset' => [
-        'subject' => 'Parolanı sıfırla',
-        'title' => 'Create a new password',
-        'preview' => 'Parolanı sıfırla.',
-        'greeting' => 'Merhaba :name,',
-        'body' => 'Parola sıfırlama isteği aldık. Yeni bir parola oluşturmak için aşağıdaki düğmeye tıkla:',
-        'button' => 'Parolayı sıfırla',
-        'ignore' => 'If you did not request this change, no action is needed.',
-        'expiry' => 'Bu bağlantı 60 dakika içinde geçersiz olur. İsteği sen göndermediysen bu e-postayı yok sayabilirsin.',
-    ],
+
     'account_disconnected' => [
         'subject' => ':workspace çalışma alanındaki :platform hesabının yeniden bağlanması gerekiyor',
         'title' => ':platform hesabının yeniden bağlanması gerekiyor',
         'preview' => 'Gönderi planlamaya devam etmek için :workspace çalışma alanındaki :platform hesabını yeniden bağla.',
-        'body' => 'The :platform account :account was disconnected from the :workspace workspace.',
-        'note' => 'Scheduled posts for this account may not publish until the connection is restored.',
-        'button' => 'Hesabı yeniden bağla',
         'heading' => 'Hesap bağlantısı kesildi',
         'intro' => 'Aşağıdaki hesabın :workspace çalışma alanıyla bağlantısı kesildi.',
         'reasons_title' => 'Bunun nedeni şunlar olabilir:',
@@ -60,57 +22,9 @@ return [
         'reason_revoked' => 'ai.ther erişimini iptal ettin',
         'reason_error' => 'Bir kimlik doğrulama hatası oluştu',
         'reconnect_cta' => 'Planlamaya ve paylaşmaya devam etmek için hesabını yeniden bağla.',
+        'button' => 'Hesabı yeniden bağla',
     ],
-    'post_published' => [
-        'subject' => ':workspace çalışma alanında gönderin paylaşıldı',
-        'title' => 'Gönderin paylaşıldı',
-        'preview' => 'Gönderin başarıyla paylaşıldı.',
-        'body' => ':workspace çalışma alanındaki gönderin başarıyla paylaşıldı.',
-        'view' => 'View post',
-        'button' => 'Sosyal ağda görüntüle',
-        'heading' => 'Gönderin paylaşıldı',
-        'open_in_app' => 'ai.ther’ta aç',
-    ],
-    'post_publish_failed' => [
-        'subject' => ':workspace çalışma alanında gönderin paylaşılamadı',
-        'title' => 'Gönderin paylaşılamadı',
-        'preview' => 'Gönderin paylaşılamadı',
-        'body' => ':workspace içindeki gönderiniz yayınlanamadı.',
-        'button' => 'Gönderiyi gör',
-        'heading' => 'Gönderin paylaşılamadı',
-    ],
-    'post_at_risk' => [
-        'subject' => '{1} :workspace çalışma alanında :count gönderi risk altında|[0,*] :workspace çalışma alanında :count gönderi risk altında',
-        'title' => 'Gönderiler paylaşılamayabilir',
-        'intro' => 'Planlanan bu gönderilerin paylaşılabilmesi için :workspace çalışma alanındaki şu hesapların yeniden bağlanması gerekiyor:',
-        'reconnect_cta' => 'Planladığın gönderileri kaçırmamak için bu hesapları hemen yeniden bağla.',
-        'button' => 'Hesapları yeniden bağla',
-        'schedule' => '{1} :count post scheduled: :times UTC|[2,*] :count posts scheduled: :times UTC',
-        'heading' => 'Gönderiler paylaşılamayabilir',
-        'posts_label' => '{1} :count gönderi planlandı: :times (:timezone)|[0,*] :count gönderi planlandı: :times (:timezone)',
-    ],
-    'workspace_invite' => [
-        'subject' => ':workspace hesabına katılmaya davet edildin',
-        'title' => ':workspace hesabına katılmaya davet edildin',
-        'body' => 'You were invited to collaborate in the :account workspace.',
-        'role' => '<strong>:role</strong> olarak davet edildin.',
-        'button' => 'Daveti kabul et',
-        'preview' => ':workspace hesabına katılmaya davet edildin',
-        'heading' => 'Davet edildin!',
-        'intro' => '<strong>:workspace</strong> çalışma alanında birlikte çalışmaya davet edildin.',
-        'roles' => [
-            'admin' => 'Yönetici',
-            'member' => 'Üye',
-            'needs_approval' => 'Üye (gönderileri onay gerektirir)',
-        ],
-        'expiry' => 'Bu davet 7 gün içinde sona erer.',
-    ],
-    'layout' => [
-        'tagline' => ':brand ekibi tarafından gönderildi',
-        'manage_notifications' => 'Bildirimleri yönet',
-        'signoff' => 'Saygılarımızla,',
-        'team' => 'ai.ther Ekibi',
-    ],
+
     'email_verification' => [
         'subject' => 'E-posta adresini doğrula',
         'preview' => 'Lütfen e-posta adresini doğrula.',
@@ -119,6 +33,26 @@ return [
         'button' => 'E-postayı doğrula',
         'ignore' => 'Bir hesap oluşturmadıysan bu e-postayı yok sayabilirsin.',
     ],
+
+    'password_reset' => [
+        'subject' => 'Parolanı sıfırla',
+        'preview' => 'Parolanı sıfırla.',
+        'greeting' => 'Merhaba :name,',
+        'body' => 'Parola sıfırlama isteği aldık. Yeni bir parola oluşturmak için aşağıdaki düğmeye tıkla:',
+        'button' => 'Parolayı sıfırla',
+        'expiry' => 'Bu bağlantı 60 dakika içinde geçersiz olur. İsteği sen göndermediysen bu e-postayı yok sayabilirsin.',
+    ],
+
+    'post_at_risk' => [
+        'subject' => '{1} :workspace çalışma alanında :count gönderi risk altında|[0,*] :workspace çalışma alanında :count gönderi risk altında',
+        'title' => 'Gönderiler paylaşılamayabilir',
+        'heading' => 'Gönderiler paylaşılamayabilir',
+        'intro' => 'Planlanan bu gönderilerin paylaşılabilmesi için :workspace çalışma alanındaki şu hesapların yeniden bağlanması gerekiyor:',
+        'posts_label' => '{1} :count gönderi planlandı: :times (:timezone)|[0,*] :count gönderi planlandı: :times (:timezone)',
+        'reconnect_cta' => 'Planladığın gönderileri kaçırmamak için bu hesapları hemen yeniden bağla.',
+        'button' => 'Hesapları yeniden bağla',
+    ],
+
     'post_note_added' => [
         'subject' => ':author bir gönderiye not ekledi',
         'title' => ':author kişisinden yeni not',
@@ -127,6 +61,19 @@ return [
         'post_title' => 'Gönderi',
         'post_without_text' => 'Bu gönderinin henüz metni yok.',
         'button' => 'Notu görüntüle',
+        'mention_everyone' => 'herkes',
+        'mention_unknown' => 'bilinmeyen',
+    ],
+    'post_note_mentioned' => [
+        'subject' => ':author bir notta senden bahsetti',
+        'title' => ':author senden bahsetti',
+        'heading' => 'Bir notta senden bahsedildi',
+        'body' => ':author, :workspace çalışma alanındaki bir gönderinin notunda senden bahsetti.',
+        'post_title' => 'Gönderi',
+        'post_without_text' => 'Bu gönderinin henüz metni yok.',
+        'button' => 'Notu görüntüle',
+        'mention_everyone' => 'herkes',
+        'mention_unknown' => 'bilinmeyen',
     ],
     'post_approval_requested' => [
         'subject' => ':name bir gönderi için onayınızı istedi',
@@ -141,6 +88,7 @@ return [
         'post_without_text' => 'Bu gönderide henüz metin yok.',
         'button' => 'Onay bekleyen gönderileri görüntüle',
     ],
+
     'post_approved' => [
         'subject' => ':name gönderinizi onayladı',
         'title' => 'Gönderiniz onaylandı',
@@ -153,6 +101,7 @@ return [
         'publishing_now' => 'Şimdi yayınlanıyor',
         'button' => 'Kuyrukta görüntüle',
     ],
+
     'post_rejected' => [
         'subject' => ':name gönderinizi onaylamadı',
         'title' => 'Gönderiniz onaylanmadı',
@@ -162,10 +111,31 @@ return [
         'channel' => 'Kanal',
         'button' => 'Taslaklarda görüntüle',
     ],
+
     'post_preview' => [
         'no_text' => 'Metinsiz gönderi',
         'error' => 'Ne oldu',
     ],
+
+    'post_publish_failed' => [
+        'subject' => ':workspace çalışma alanında gönderin paylaşılamadı',
+        'title' => 'Gönderin paylaşılamadı',
+        'preview' => 'Gönderin paylaşılamadı',
+        'heading' => 'Gönderin paylaşılamadı',
+        'body' => ':workspace içindeki gönderiniz yayınlanamadı.',
+        'button' => 'Gönderiyi gör',
+    ],
+
+    'post_published' => [
+        'subject' => ':workspace çalışma alanında gönderin paylaşıldı',
+        'title' => 'Gönderin paylaşıldı',
+        'preview' => 'Gönderin başarıyla paylaşıldı.',
+        'heading' => 'Gönderin paylaşıldı',
+        'body' => ':workspace çalışma alanındaki gönderin başarıyla paylaşıldı.',
+        'button' => 'Sosyal ağda görüntüle',
+        'open_in_app' => 'ai.ther’ta aç',
+    ],
+
     'webhook_paused' => [
         'subject' => 'Webhook duraklatıldı: :endpoint',
         'title' => 'Webhook tekrarlanan hatalardan sonra duraklatıldı',
@@ -175,4 +145,30 @@ return [
         'next_steps' => 'Endpointi gözden geçirin ve webhook ayrıntı sayfasından yeniden etkinleştirin.',
         'button' => 'Webhooku gör',
     ],
+
+    'workspace_connections_disconnected' => [
+        'subject' => '{1} :workspace çalışma alanında :count hesabın yeniden bağlanması gerekiyor|[0,*] :workspace çalışma alanında :count hesabın yeniden bağlanması gerekiyor',
+        'title' => 'Hesapların Yeniden Bağlanması Gerekiyor',
+        'heading' => 'Hesapların Yeniden Bağlanması Gerekiyor',
+        'intro' => '<strong>:workspace</strong> çalışma alanınızdaki aşağıdaki sosyal hesapların bağlantısı kesildi ve yeniden bağlanması gerekiyor:',
+        'reasons_title' => 'Bu şu nedenlerle olmuş olabilir:',
+        'reason_expired' => 'Erişim tokenlarının süresi doldu',
+        'reason_revoked' => 'Platformda ai.ther erişimini iptal ettiniz',
+        'reason_changed' => 'Platform kimlik doğrulama gereksinimlerini değiştirdi',
+        'reconnect_cta' => 'Gönderi zamanlamaya ve yayınlamaya devam etmek için lütfen bu hesapları yeniden bağlayın.',
+        'button' => 'Hesapları Yeniden Bağla',
+    ],
+
+    'workspace_invite' => [
+        'subject' => ':workspace hesabına katılmaya davet edildin',
+        'title' => ':workspace hesabına katılmaya davet edildin',
+        'preview' => ':workspace hesabına katılmaya davet edildin',
+        'heading' => 'Davet edildin!',
+        'intro' => '<strong>:workspace</strong> çalışma alanında birlikte çalışmaya davet edildin.',
+        'role' => '<strong>:role</strong> olarak davet edildin.',
+        'roles' => ['admin' => 'Yönetici', 'member' => 'Üye', 'needs_approval' => 'Üye (gönderileri onay gerektirir)'],
+        'button' => 'Daveti kabul et',
+        'expiry' => 'Bu davet 7 gün içinde sona erer.',
+    ],
+
 ];

@@ -11,11 +11,6 @@ enum Interval: string
     case Monthly = 'monthly';
     case Yearly = 'yearly';
 
-    public static function default(): self
-    {
-        return self::Monthly;
-    }
-
     public static function forPrice(Plan $plan, ?string $priceId): self
     {
         return filled($plan->stripe_yearly_price_id) && $priceId === $plan->stripe_yearly_price_id

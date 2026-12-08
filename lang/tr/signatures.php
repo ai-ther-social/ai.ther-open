@@ -17,44 +17,39 @@ return [
         'content' => 'İçerik',
         'created_at' => 'Oluşturuldu',
     ],
-    'row_actions' => 'İmza işlemleri',
+
     'actions' => [
         'edit' => 'İmzayı düzenle',
-        'delete' => 'İmzayı sil',
+        'delete' => 'Sil',
+        'settings' => 'Ayarlar',
     ],
+
     'create' => [
         'title' => 'İmza oluştur',
         'description' => 'Gönderilerine sık eklediğin metinleri kaydet: hashtag, bağlantı veya kapanış notu.',
         'name' => 'Ad',
         'name_placeholder' => 'örn. Pazarlama, Seyahat, Marka kapanışı',
         'content' => 'İçerik',
-        'content_placeholder' => '#pazarlama #sosyalmedya
-Daha fazla bilgi: https://markaniz.com',
+        'content_placeholder' => "#pazarlama #sosyalmedya\nDaha fazla bilgi: https://markaniz.com",
         'submit' => 'İmza oluştur',
         'submitting' => 'Oluşturuluyor...',
-        'content_hint' => 'Hashtag\'ler, bağlantılar, özel girişler, kapanışlar — gönderilere eklediğiniz her şey.',
     ],
+
     'edit' => [
         'title' => 'İmzayı düzenle',
         'description' => 'Bu imzanın adını veya gönderilerinize eklediği metni değiştirin.',
         'name' => 'Ad',
         'name_placeholder' => 'örn. Pazarlama, Seyahat, Marka kapanışı',
         'content' => 'İçerik',
-        'content_placeholder' => '#pazarlama #sosyalmedya
-Daha fazla bilgi: https://markaniz.com',
+        'content_placeholder' => "#pazarlama #sosyalmedya\nDaha fazla bilgi: https://markaniz.com",
         'submit' => 'Değişiklikleri kaydet',
         'submitting' => 'Kaydediliyor...',
-        'content_hint' => 'Hashtag\'ler, bağlantılar, özel girişler, kapanışlar — gönderilere eklediğiniz her şey.',
     ],
+
     'delete' => [
         'title' => 'İmzayı sil',
         'description' => 'Bu imzayı silmek istediğinizden emin misiniz? Bu işlem geri alınamaz.',
         'confirm' => 'Sil',
         'cancel' => 'İptal',
-    ],
-    'flash' => [
-        'created' => 'İmza oluşturuldu.',
-        'updated' => 'İmza güncellendi.',
-        'deleted' => 'İmza silindi.',
     ],
 ];

@@ -7,6 +7,8 @@ return [
     'description' => 'Manage this workspace\'s connected channels.',
     'connect' => 'Connect channel',
     'settings' => 'Channel settings',
+    'manage' => 'Manage channels',
+    'set_goal' => 'Set a posting goal',
     'publish' => 'Publish',
     'insights' => 'Insights',
     'new_post' => 'New post in this channel',
@@ -69,7 +71,7 @@ return [
         'help_media' => ':network media requirements',
         'help_docs' => 'ai.ther documentation',
         'connect' => 'Connect :network',
-        'signature' => 'Paulo from ai.ther',
+        'signature' => 'Luis from ai.ther',
         'features' => [
             'text' => 'Text',
             'image' => 'Images',
@@ -170,6 +172,26 @@ return [
         'cancel' => 'Cancel',
     ],
 
+    'list' => [
+        'search' => 'Search by name, @username or network',
+        'networks' => 'Networks',
+        'networks_search' => 'Search networks',
+        'no_networks' => 'No networks found',
+        'columns' => [
+            'channel' => 'Channel',
+            'timezone' => 'Time zone',
+            'posting_times' => 'Posting times',
+            'this_week' => 'This week',
+        ],
+        'posting_times_per_week' => ':count per week',
+        'no_posting_times' => 'No posting times',
+        'no_results' => 'No channels match your search.',
+        'connection_lost' => 'This channel lost its connection',
+        'permissions_missing' => 'This channel needs new permissions',
+        'settings' => 'Settings',
+        'more_actions' => 'More actions',
+    ],
+
     'settings_page' => [
         'subtitle' => 'Channel settings',
         'back' => 'Back to channels',
@@ -268,5 +290,25 @@ return [
         'blue' => 'Verified',
         'business' => 'Verified organization',
         'government' => 'Government account',
+    ],
+
+    'permissions' => [
+        'on_channel' => ':channel: :message',
+        'publish' => [
+            'message' => 'ai.ther can\'t publish to :network on this channel yet. Reconnect it and allow ai.ther to publish.',
+            'member_message' => 'ai.ther can\'t publish to :network on this channel yet. A workspace admin needs to reconnect it.',
+        ],
+        'insights' => [
+            'message' => 'To show this channel\'s insights, reconnect it and allow ai.ther to read insights on :network.',
+            'member_message' => 'To show this channel\'s insights, a workspace admin needs to reconnect it.',
+        ],
+        'thread_replies' => [
+            'message' => 'To publish replies on :network, reconnect this channel and allow ai.ther to post them.',
+            'member_message' => 'To publish replies on :network, a workspace admin needs to reconnect this channel.',
+        ],
+        'facebook_reel_cover' => [
+            'message' => 'To add a cover to Reels on :network, reconnect this channel and allow ai.ther to set it.',
+            'member_message' => 'To add a cover to Reels on :network, a workspace admin needs to reconnect this channel.',
+        ],
     ],
 ];

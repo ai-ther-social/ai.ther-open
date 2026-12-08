@@ -17,12 +17,12 @@ trait BillsOwnerAsStripeCustomer
 
     public function stripeName(): ?string
     {
-        return $this->owner?->name ?? $this->name;
+        return $this->owner?->name;
     }
 
     public function stripeEmail(): ?string
     {
-        return $this->owner?->email ?? '';
+        return $this->owner?->email;
     }
 
     /**

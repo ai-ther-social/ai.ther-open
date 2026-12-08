@@ -4,10 +4,8 @@ declare(strict_types=1);
 
 return [
     'title' => 'MCP',
-    'subtitle' => 'ai.ther 계정으로 게시물을 만들고 관리할 수 있도록 AI 어시스턴트를 연결하세요.',
-    'copy_step' => 'ai.ther 서버 URL 복사',
-    'open_step' => 'AI 어시스턴트 열기',
-    'copy' => 'URL 복사',
+    'subtitle' => 'AI 어시스턴트를 연결하세요.',
+    'copy' => '복사',
     'connect' => ':client 연결',
     'name_label' => '이름',
     'url_label' => '서버 URL',
@@ -29,12 +27,10 @@ return [
     'copied' => '복사됨',
     'last_used' => '최근 사용',
     'never' => '없음',
-    'documentation_title' => '문서',
-    'documentation_description' => '클라이언트별 설정 가이드, 사용 가능한 도구, 문제 해결.',
-    'view_docs' => '문서 보기',
     'connector_name' => 'ai.ther',
+
     'authorize' => [
-        'page_title' => '앱 승인 - ai.ther',
+        'page_title' => '애플리케이션 승인 - ai.ther',
         'app_title' => 'MCP 승인',
         'heading' => ':client 승인',
         'intro' => '이 애플리케이션은 다음을 할 수 있습니다:',
@@ -51,31 +47,13 @@ return [
         'no_workspace_found' => '워크스페이스를 찾을 수 없습니다',
         'scope_mcp_use' => 'MCP 서버 사용',
         'error_page_title' => '승인 실패 - ai.ther',
-        'error_title' => '연결할 수 없음',
-        'error_body' => '이 승인 요청이 잘못되었거나 만료되었습니다. 이 창을 닫고 MCP 클라이언트에서 다시 연결하세요.',
+        'error_title' => '연결할 수 없습니다',
+        'error_body' => '이 승인 요청은 유효하지 않거나 만료되었습니다. 이 창을 닫고 MCP 클라이언트에서 다시 연결해 주세요.',
         'error_code' => '오류: :error',
-        'redirect_label' => '인증 코드 전송 대상',
-        'redirect_destination' => '인증 코드가 :host(으)로 전송됩니다',
-        'redirect_warning' => '이 대상을 신뢰하는 경우에만 인증하세요.',
     ],
+
     'other_clients_title' => '다른 앱',
-    'clients' => [
-        'claude' => 'Settings → Connectors를 열고 커스텀 커넥터를 추가한 뒤 위 URL을 붙여넣으세요.',
-        'chatgpt' => 'Settings → Apps & Connectors를 열고 커스텀 커넥터를 만든 뒤 위 URL을 붙여넣으세요.',
-        'cursor' => 'Cursor에서 ai.ther를 원격 MCP 서버로 추가하세요.',
-        'cursor_name' => 'Cursor',
-        'vscode' => '아래 설정을 VS Code MCP 설정에 붙여넣으세요.',
-        'vscode_name' => 'VS Code',
-        'claude_code' => '아래 설정을 Claude Code MCP 설정에 붙여넣으세요.',
-        'claude_code_name' => 'Claude Code',
-        'other' => 'mcpServers 설정을 읽는 모든 클라이언트에서 동작합니다.',
-        'other_name' => '기타',
-    ],
-    'prompt' => [
-        'title' => '아직 연결한 AI가 없습니다',
-        'body' => 'Claude나 ChatGPT를 연결하면 요청만으로 게시물을 만들고, 예약하고, 분석할 수 있습니다.',
-        'not_now' => '나중에',
-    ],
+
     'dialog' => [
         'title' => 'ai.ther를 :client에 연결',
         'description' => '1분 정도 걸려요. 연결되면 이 페이지가 바로 업데이트돼요.',
@@ -98,7 +76,4 @@ return [
         ],
         'waiting' => 'AI 연결을 기다리는 중…',
     ],
-    'step_add' => '아래 이름, URL 또는 설정을 앱에 붙여넣으세요. 처음 연결할 때 브라우저에서 로그인이 열립니다.',
-    'connected_title' => '연결된 앱',
-    'other_clients_description' => 'Cursor, VS Code, Claude Code 및 MCP를 지원하는 모든 앱.',
 ];

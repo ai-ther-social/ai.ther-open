@@ -12,25 +12,6 @@ namespace App\Services\Social;
  */
 class TokenRedactor
 {
-    /**
-     * @param  array<string|int, mixed>  $context
-     * @return array<string|int, mixed>
-     */
-    public static function redactArray(array $context): array
-    {
-        foreach ($context as $key => $value) {
-            if (is_string($key) && preg_match('/(?:access|refresh)_token|client_secret|api_key|authorization|password|secret|token/i', $key)) {
-                $context[$key] = '[REDACTED]';
-            } elseif (is_array($value)) {
-                $context[$key] = self::redactArray($value);
-            } elseif (is_string($value)) {
-                $context[$key] = self::redact($value);
-            }
-        }
-
-        return $context;
-    }
-
     public static function redact(?string $body): ?string
     {
         if ($body === null) {
@@ -39,16 +20,16 @@ class TokenRedactor
 
         return preg_replace(
             [
-                '/(^|[?&\s])((?:access|refresh)_token|client_secret|api_key|code|password|secret|token)=([^&\s]+)/i',
-                '/("(?:access_token|refresh_token|client_secret|api_key|accessJwt|refreshJwt|token|password|secret)"\s*:\s*")([^"]+)(")/i',
-                '/\b(Bearer|OAuth|Basic|Client-ID)\s+\S+/i',
-                '/\/bot[^\/\s?]+/i',
+                '/access_token=([^&"\s]+)/',
+                '/"access_token"\s*:\s*"([^"]+)"/',
+                '/Bearer\s+\S+/',
+                '/"token"\s*:\s*"([^"]+)"/',
             ],
             [
-                '$1$2=[REDACTED]',
-                '$1[REDACTED]$3',
-                '$1 [REDACTED]',
-                '/bot[REDACTED]',
+                'access_token=[REDACTED]',
+                '"access_token":"[REDACTED]"',
+                'Bearer [REDACTED]',
+                '"token":"[REDACTED]"',
             ],
             $body
         );

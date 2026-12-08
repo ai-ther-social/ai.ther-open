@@ -3,15 +3,27 @@
 declare(strict_types=1);
 
 return [
-    'back' => 'Terug',
     'beta' => 'Bèta',
+
+    'back' => 'Terug',
+
+    'unsaved_changes' => [
+
+        'title' => 'Wijzigingen negeren?',
+
+        'description' => 'Je wijzigingen in dit bericht zijn niet opgeslagen. Als je nu weggaat, gaan ze verloren.',
+
+        'discard' => 'Negeren',
+
+    ],
+
     'confirm_modal' => [
         'type' => 'Typ',
         'to_confirm' => 'om te bevestigen.',
         'copy_to_clipboard' => 'Kopiëren naar klembord',
         'delete_keyword' => 'VERWIJDEREN',
-        'cannot_be_undone' => 'Dit kan niet ongedaan worden gemaakt.',
     ],
+
     'photo_upload' => [
         'upload' => 'Uploaden',
         'uploading' => 'Uploaden...',
@@ -24,16 +36,20 @@ return [
         'crop_cancel' => 'Annuleren',
         'crop_error' => 'Kan deze afbeelding niet laden. Probeer een ander bestand.',
     ],
+
     'timezone' => [
         'select' => 'Tijdzone selecteren',
         'search' => 'Tijdzone zoeken...',
         'empty' => 'Geen tijdzone gevonden',
     ],
+
     'just_now' => 'Zojuist',
+
     'date_picker' => [
         'label' => 'Datumperkiezer',
         'select' => 'Datum selecteren',
     ],
+
     'date_range_picker' => [
         'placeholder' => 'Kies een datumbereik',
         'today' => 'Vandaag',
@@ -48,6 +64,7 @@ return [
         'year_to_date' => 'Dit jaar tot nu toe',
         'last_year' => 'Vorig jaar',
     ],
+
     'cancel' => 'Annuleren',
     'clear' => 'Wissen',
     'close' => 'Sluiten',
@@ -56,11 +73,13 @@ return [
     'play' => 'Afspelen',
     'loading' => 'Laden...',
     'loading_more' => 'Meer laden...',
+
     'actions' => [
         'copy' => 'Kopiëren',
         'copied' => 'Gekopieerd',
         'copy_failed' => 'Kopiëren naar klembord mislukt',
     ],
+
     'media_lightbox' => [
         'title' => 'Mediavoorbeeld',
         'previous' => 'Vorige',
@@ -70,10 +89,5 @@ return [
         'counter' => ':current / :total',
         'go_to' => 'Item :number tonen',
         'open' => 'Voorbeeld openen',
-    ],
-    'unsaved_changes' => [
-        'title' => 'Wijzigingen negeren?',
-        'description' => 'Je wijzigingen in dit bericht zijn niet opgeslagen. Als je nu weggaat, gaan ze verloren.',
-        'discard' => 'Negeren',
     ],
 ];

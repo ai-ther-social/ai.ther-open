@@ -22,8 +22,7 @@ class ChangePlan
      * subscription swaps its price; a generic trial subscribes through Stripe
      * Checkout, charged at once, with a coupon offer the owner claimed meanwhile.
      * A swap to a yearly price drops the subscription's discount: an offer is
-     * written for a launch plan's monthly price, and Stripe would take it off
-     * a whole year.
+     * written for Socials monthly, and Stripe would take it off a whole year.
      */
     public function execute(Account $account, Plan $plan, Interval $interval): Response
     {
@@ -43,7 +42,7 @@ class ChangePlan
                 $priceId,
                 route('app.billing.index'),
                 $plan,
-                $account->currentOffer(),
+                $account->currentOffer(withTrial: false),
                 CheckoutOrigin::Billing,
             );
         }

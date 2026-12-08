@@ -55,7 +55,10 @@ class PostAtRisk extends Mailable implements ShouldQueue
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: $this->subjectFor($this->count),
+            subject: trans_choice('mail.post_at_risk.subject', $this->count, [
+                'count' => $this->count,
+                'workspace' => $this->workspace->name,
+            ]),
         );
     }
 
@@ -64,13 +67,13 @@ class PostAtRisk extends Mailable implements ShouldQueue
         return new Content(
             view: 'mail.post-at-risk',
             with: [
-                'title' => __('mail.post_at_risk.title', [], $this->locale),
-                'previewText' => $this->subjectFor($this->count),
-                'intro' => __('mail.post_at_risk.intro', ['workspace' => $this->workspace->name], $this->locale),
-                'reconnectCta' => __('mail.post_at_risk.reconnect_cta', [], $this->locale),
-                'buttonText' => __('mail.post_at_risk.button', [], $this->locale),
-                'locale' => $this->locale,
-                'workspace' => $this->workspace,
+                'title' => __('mail.post_at_risk.title'),
+                'previewText' => trans_choice('mail.post_at_risk.subject', $this->count, [
+                    'count' => $this->count,
+                    'workspace' => $this->workspace->name,
+                ]),
+                'workspaceName' => $this->workspace->name,
+                'timezone' => RecipientTime::timezone($this->recipient()),
                 'atRiskGroups' => $this->atRiskGroups(),
                 'url' => route('app.workspace.channels'),
             ],
@@ -78,7 +81,7 @@ class PostAtRisk extends Mailable implements ShouldQueue
     }
 
     /**
-     * @return Collection<int, array{account: mixed, posts: Collection<int, Post>, postsLabel: string}>
+     * @return Collection<int, array{account: mixed, posts: Collection<int, Post>, postCount: int, times: string}>
      */
     private function atRiskGroups(): Collection
     {
@@ -97,30 +100,20 @@ class PostAtRisk extends Mailable implements ShouldQueue
             // handle), so it's dropped rather than crashing the render.
             ->filter(fn (Collection $group) => $group->first()->socialAccount !== null)
             ->map(function (Collection $group) {
-                $postCount = $group->count();
-                $recipient = $this->recipient ?? $this->workspace->owner;
-                $times = $group->sortBy(fn (Post $post) => $post->scheduled_at)
-                    ->map(fn (Post $post) => RecipientTime::clock($post->scheduled_at, $recipient))
-                    ->implode(', ');
-
                 return [
                     'account' => $group->first()->socialAccount,
                     'posts' => $group,
-                    'postsLabel' => trans_choice('mail.post_at_risk.posts_label', $postCount, [
-                        'count' => $postCount,
-                        'times' => $times,
-                        'timezone' => RecipientTime::timezone($recipient),
-                    ], $this->locale),
+                    'postCount' => $group->count(),
+                    'times' => $group->sortBy(fn (Post $post) => $post->scheduled_at)
+                        ->map(fn (Post $post) => RecipientTime::clock($post->scheduled_at, $this->recipient()))
+                        ->implode(', '),
                 ];
             })->values();
     }
 
-    private function subjectFor(int $count): string
+    private function recipient(): User
     {
-        return trans_choice('mail.post_at_risk.subject', $count, [
-            'count' => $count,
-            'workspace' => $this->workspace->name,
-        ], $this->locale);
+        return $this->recipient ?? $this->workspace->owner;
     }
 
     public function attachments(): array

@@ -32,7 +32,7 @@ const forwardedProps = useForwardProps(delegatedProps)
       v-bind="{ ...$attrs, ...forwardedProps }"
       :class="
         cn(
-          'motion-overlay origin-(--reka-hover-card-content-transform-origin) bg-popover text-popover-foreground z-50 w-64 rounded-md border p-4 shadow-md outline-hidden',
+          'motion-overlay origin-(--reka-hover-card-content-transform-origin) bg-popover text-popover-foreground z-50 w-64 rounded-xl border-2 border-brand-border p-4 shadow-md outline-hidden',
           props.class,
         )
       "

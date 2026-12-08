@@ -23,6 +23,7 @@ return [
         'recurring' => 'Recurring',
         'publishing' => 'Publishing',
         'published' => 'Published',
+        'deleted' => 'Deleted',
         'failed' => 'Failed',
     ],
     'status' => [
@@ -77,5 +78,4 @@ return [
             'unqueued_suffix' => 'Its time in the queue is free again.',
         ],
     ],
-    'day' => 'Day',
 ];

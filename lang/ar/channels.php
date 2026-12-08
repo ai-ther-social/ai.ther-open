@@ -7,6 +7,8 @@ return [
     'description' => 'أدر قنوات مساحة العمل هذه.',
     'connect' => 'ربط قناة',
     'settings' => 'إعدادات القناة',
+    'manage' => 'إدارة القنوات',
+    'set_goal' => 'حدّد هدف النشر',
     'publish' => 'نشر',
     'insights' => 'Insights',
     'new_post' => 'منشور جديد في هذه القناة',
@@ -69,7 +71,7 @@ return [
         'help_media' => 'متطلبات الوسائط في :network',
         'help_docs' => 'توثيق ai.ther',
         'connect' => 'ربط :network',
-        'signature' => 'باولو من ai.ther',
+        'signature' => 'لويس من ai.ther',
         'features' => [
             'text' => 'نص',
             'image' => 'صور',
@@ -170,6 +172,26 @@ return [
         'cancel' => 'إلغاء',
     ],
 
+    'list' => [
+        'search' => 'ابحث بالاسم أو @اسم المستخدم أو الشبكة',
+        'networks' => 'الشبكات',
+        'networks_search' => 'ابحث في الشبكات',
+        'no_networks' => 'لم يتم العثور على شبكات',
+        'columns' => [
+            'channel' => 'القناة',
+            'timezone' => 'المنطقة الزمنية',
+            'posting_times' => 'أوقات النشر',
+            'this_week' => 'هذا الأسبوع',
+        ],
+        'posting_times_per_week' => ':count في الأسبوع',
+        'no_posting_times' => 'لا توجد أوقات نشر',
+        'no_results' => 'لا توجد قنوات تطابق بحثك.',
+        'connection_lost' => 'فقدت هذه القناة الاتصال',
+        'permissions_missing' => 'تحتاج هذه القناة إلى أذونات جديدة',
+        'settings' => 'الإعدادات',
+        'more_actions' => 'إجراءات أخرى',
+    ],
+
     'settings_page' => [
         'subtitle' => 'إعدادات القناة',
         'back' => 'العودة إلى القنوات',
@@ -268,5 +290,25 @@ return [
         'blue' => 'موثّق',
         'business' => 'مؤسسة موثّقة',
         'government' => 'حساب حكومي',
+    ],
+
+    'permissions' => [
+        'on_channel' => ':channel: :message',
+        'publish' => [
+            'message' => 'لا يستطيع ai.ther النشر على :network عبر هذه القناة بعد. أعد ربطها واسمح لـ ai.ther بالنشر.',
+            'member_message' => 'لا يستطيع ai.ther النشر على :network عبر هذه القناة بعد. يجب أن يعيد مسؤول مساحة العمل ربطها.',
+        ],
+        'insights' => [
+            'message' => 'لعرض إحصاءات هذه القناة، أعد ربطها واسمح لـ ai.ther بقراءة الإحصاءات على :network.',
+            'member_message' => 'لعرض إحصاءات هذه القناة، يجب أن يعيد مسؤول مساحة العمل ربطها.',
+        ],
+        'thread_replies' => [
+            'message' => 'لنشر الردود على :network، أعد ربط هذه القناة واسمح لـ ai.ther بنشرها.',
+            'member_message' => 'لنشر الردود على :network، يجب أن يعيد مسؤول مساحة العمل ربط هذه القناة.',
+        ],
+        'facebook_reel_cover' => [
+            'message' => 'لإضافة غلاف إلى مقاطع Reels على :network، أعد ربط هذه القناة واسمح لـ ai.ther بتعيينه.',
+            'member_message' => 'لإضافة غلاف إلى مقاطع Reels على :network، يجب أن يعيد مسؤول مساحة العمل ربط هذه القناة.',
+        ],
     ],
 ];

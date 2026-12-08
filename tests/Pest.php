@@ -2,18 +2,28 @@
 
 declare(strict_types=1);
 
+use App\Enums\Plan\Slug;
+use App\Enums\Post\Status as PostStatus;
+use App\Enums\PostPlatform\ContentType;
+use App\Enums\SocialAccount\GatedFeature;
 use App\Enums\SocialAccount\Platform;
-use App\Enums\UserWorkspace\Role;
 use App\Jobs\Analytics\BootstrapAccountAnalytics;
 use App\Jobs\Analytics\CollectAccountDailySnapshot;
+use App\Mcp\Servers\TryPostServer;
+use App\Mcp\Tools\Post\UpdatePostTool;
 use App\Models\AccessToken;
 use App\Models\Account;
 use App\Models\Plan;
+use App\Models\Post;
 use App\Models\SocialAccount;
+use App\Models\Subscription;
 use App\Models\User;
 use App\Models\Workspace;
 use App\Services\Http\HostResolver;
+use App\Support\ChannelPermissions;
 use App\Support\Social\PendingConnection;
+use App\Support\Social\Poll;
+use Carbon\CarbonInterface;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request as HttpClientRequest;
 use Illuminate\Support\Facades\Bus;
@@ -22,9 +32,13 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
+use Laravel\Mcp\Server\Testing\TestResponse as McpTestResponse;
 use Stripe\ApiRequestor;
 use Stripe\HttpClient\ClientInterface;
+use Stripe\Invoice as StripeInvoice;
+use Stripe\Subscription as StripeSubscription;
 use Tests\BrowserTestCase;
+use Tests\FakeStripeReadClient;
 use Tests\TestCase;
 
 /*
@@ -51,19 +65,15 @@ pest()->extend(TestCase::class)
 pest()->extend(BrowserTestCase::class)
     ->use(RefreshDatabase::class)
     ->beforeEach(function (): void {
-        // Browser tests assert English copy; the shipped default is pt-BR.
-        // The browser server boots its own app, so the override travels by env.
-        putenv('DEFAULT_LOCALE=en');
-        $_ENV['DEFAULT_LOCALE'] = $_SERVER['DEFAULT_LOCALE'] = 'en';
-        config(['languages.default' => 'en']);
-    })
-    ->afterEach(function (): void {
-        putenv('DEFAULT_LOCALE');
-        unset($_ENV['DEFAULT_LOCALE'], $_SERVER['DEFAULT_LOCALE']);
+        fakePwnedPasswords();
+        config(['trypost.tours.enabled' => false]);
     })
     ->in('Browser');
 
-pest()->in('Feature/Social')
+pest()->in('Feature/Admin', 'Browser/Admin')
+    ->beforeEach(fn () => config()->set('trypost.self_hosted', false));
+
+pest()->in('Feature/App/Social')
     ->beforeEach(fn () => Queue::fake([BootstrapAccountAnalytics::class, CollectAccountDailySnapshot::class]));
 
 /*
@@ -227,11 +237,6 @@ function createApiTestToken(array $overrides = []): array
     ];
 }
 
-function feedFixture(string $name): string
-{
-    return file_get_contents(base_path("tests/fixtures/feeds/{$name}.xml"));
-}
-
 /**
  * Pivot columns for a workspace membership: an admin, a member who publishes
  * directly, or a member whose posts need approval.
@@ -244,7 +249,6 @@ function membershipPivot(string $access): array
         'admin' => ['is_admin' => true, 'requires_approval' => false],
         'member' => ['is_admin' => false, 'requires_approval' => false],
         'approval' => ['is_admin' => false, 'requires_approval' => true],
-        'viewer' => ['is_admin' => false, 'requires_approval' => true],
     };
 }
 
@@ -283,8 +287,8 @@ function workspaceOutsider(Workspace $workspace): User
  */
 function billingAccount(string $price, array $subscriptionAttributes = [], int $workspaces = 1): Account
 {
-    $plan = Plan::factory()->create([
-        'slug' => 'workspace',
+    $plan = Plan::where('slug', Slug::Socials)->firstOrFail();
+    $plan->update([
         'stripe_monthly_price_id' => 'price_month',
         'stripe_yearly_price_id' => 'price_year',
     ]);
@@ -371,16 +375,52 @@ function fakePublicDns(string $address = '93.184.216.34'): void
     test()->mock(HostResolver::class)->shouldReceive('addresses')->andReturn([$address]);
 }
 
-/**
- * Attach an active default subscription to the given account.
- */
-function subscribeAccount(Account $account): void
+/** @param  array<string, mixed>  $attributes */
+function subscribeAccount(Account $account, array $attributes = []): Subscription
 {
-    $account->subscriptions()->create([
+    return $account->subscriptions()->create([
         'type' => Account::SUBSCRIPTION_NAME,
         'stripe_id' => 'sub_'.fake()->uuid(),
-        'stripe_status' => 'active',
+        'stripe_status' => StripeSubscription::STATUS_ACTIVE,
         'stripe_price' => 'price_123',
+        ...$attributes,
+    ]);
+}
+
+/**
+ * @param  array<string, mixed>  $attributes
+ * @param  array<string, mixed>  $workspaceAttributes
+ */
+function workspaceOwner(array $attributes = [], array $workspaceAttributes = []): User
+{
+    $user = User::factory()->create($attributes);
+    $workspace = Workspace::factory()->for($user, 'owner')->create([
+        'account_id' => $user->account_id,
+        ...$workspaceAttributes,
+    ]);
+    $workspace->members()->attach($user, membershipPivot('admin'));
+    $user->switchWorkspace($workspace);
+
+    return $user->fresh();
+}
+
+/** @param  array<string, mixed>  $attributes */
+function admin(array $attributes = []): User
+{
+    $admin = User::factory()->create($attributes);
+    config()->set('admin.emails', [$admin->email]);
+    test()->withSession(['admin_mfa_verified_at' => PHP_INT_MAX]);
+
+    return $admin;
+}
+
+/** @param  array<string, mixed>  $attributes */
+function channelPostAt(SocialAccount $channel, CarbonInterface $at, string $state = 'published', array $attributes = []): Post
+{
+    return Post::factory()->forAccount($channel)->{$state}()->create([
+        'published_at' => $at,
+        'publication_updated_at' => $at,
+        ...$attributes,
     ]);
 }
 
@@ -395,12 +435,7 @@ function fakeStripeBilling(Account $account, ?array $coupon = null, ?int $discou
 {
     config(['cashier.secret' => 'sk_test_fake']);
     $account->forceFill(['stripe_id' => 'cus_fake'])->save();
-    $account->subscriptions()->create([
-        'type' => Account::SUBSCRIPTION_NAME,
-        'stripe_id' => 'sub_fake',
-        'stripe_status' => 'active',
-        'stripe_price' => 'price_123',
-    ]);
+    subscribeAccount($account, ['stripe_id' => 'sub_fake']);
 
     ApiRequestor::setHttpClient(new class($coupon, $discountEndsAt, $cardBrand, $paidInvoices, $secondCardBrand, $customerHasDefault, $subscriptionCard, $customerDefaultIsLink) implements ClientInterface
     {
@@ -431,7 +466,8 @@ function fakeStripeBilling(Account $account, ?array $coupon = null, ?int $discou
                     'discounts' => blank($this->coupon) ? [] : [[
                         'id' => 'di_fake',
                         'object' => 'discount',
-                        'coupon' => ['object' => 'coupon', 'id' => 'FAKE', ...$this->coupon],
+                        'coupon' => ['object' => 'coupon', 'id' => 'FAKE', 'amount_off' => null, ...$this->coupon],
+                        'promotion_code' => null,
                         'start' => now()->subDay()->timestamp,
                         'end' => $this->discountEndsAt,
                     ]],
@@ -454,27 +490,30 @@ function fakeStripeBilling(Account $account, ?array $coupon = null, ?int $discou
         }
 
         /**
-         * The paid invoices, newest first, paged the way Stripe pages them:
-         * `limit` and `starting_after`, and only when `status` is `paid`.
-         *
          * @param  array<string, mixed>  $params
          * @return array<string, mixed>
          */
         private function invoices(array $params): array
         {
-            $invoices = collect($this->paidInvoices > 0 ? range($this->paidInvoices, 1) : [])
-                ->filter(fn (): bool => data_get($params, 'status') === 'paid')
+            $status = data_get($params, 'status') ?? StripeInvoice::STATUS_PAID;
+            $numbers = [];
+
+            if ($status === StripeInvoice::STATUS_PAID && $this->paidInvoices > 0) {
+                $numbers = range($this->paidInvoices, 1);
+            }
+
+            $invoices = collect($numbers)
                 ->map(fn (int $number): array => [
                     'id' => sprintf('in_fake_%03d', $number),
                     'object' => 'invoice',
                     'customer' => 'cus_fake',
-                    'status' => 'paid',
+                    'status' => StripeInvoice::STATUS_PAID,
                     'currency' => 'usd',
                     'total' => 1900,
                     'created' => now()->subMonths($this->paidInvoices - $number)->timestamp,
                     'invoice_pdf' => "https://pay.stripe.com/invoice/in_fake_{$number}/pdf",
-                ])
-                ->values();
+                    ...$this->invoiceDiscount($number),
+                ]);
 
             $after = data_get($params, 'starting_after');
             $start = blank($after) ? 0 : $invoices->search(fn (array $invoice): bool => $invoice['id'] === $after) + 1;
@@ -487,7 +526,40 @@ function fakeStripeBilling(Account $account, ?array $coupon = null, ?int $discou
                 'url' => '/v1/invoices',
             ];
         }
+
+        /**
+         * @return array{discounts: list<array<string, mixed>>, total_discount_amounts: list<array{amount: int, discount: string}>}
+         */
+        private function invoiceDiscount(int $number): array
+        {
+            if ($number !== 1 || blank($this->coupon)) {
+                return ['discounts' => [], 'total_discount_amounts' => []];
+            }
+
+            return [
+                'discounts' => [[
+                    'id' => 'di_fake',
+                    'object' => 'discount',
+                    'coupon' => ['id' => 'coupon_fake', 'object' => 'coupon', ...$this->coupon],
+                ]],
+                'total_discount_amounts' => [['amount' => 1800, 'discount' => 'di_fake']],
+            ];
+        }
     });
+}
+
+/**
+ * @param  array<string, array{0: int, 1: string, 2?: int}>  $prices
+ * @param  list<array<string, mixed>>  $subscriptions
+ */
+function fakeStripeReads(array $prices = [], array $subscriptions = [], bool $down = false): FakeStripeReadClient
+{
+    config(['cashier.secret' => 'sk_test_fake']);
+
+    $client = new FakeStripeReadClient($prices, $subscriptions, $down);
+    ApiRequestor::setHttpClient($client);
+
+    return $client;
 }
 
 /**
@@ -495,13 +567,7 @@ function fakeStripeBilling(Account $account, ?array $coupon = null, ?int $discou
  */
 function enablePostHog(): void
 {
-    // Most tests describe an account that consented to analytics; the consent
-    // gate itself is covered directly in tests/Unit/PostHogServiceTest.php.
-    config([
-        'services.posthog.enabled' => true,
-        'services.posthog.api_key' => 'phc_test_key',
-        'services.posthog.optional_enabled' => true,
-    ]);
+    config(['services.posthog.enabled' => true, 'services.posthog.api_key' => 'phc_test_key']);
 }
 
 /**
@@ -597,7 +663,7 @@ function mcpAccessToken(
 
 /**
  * Connects an AI to the user's current workspace, as connecting one through
- * MCP does, so the in-app invitation to connect one (`McpPromptCard`) is not
+ * MCP does, so the in-app invitation to connect one (`McpPromptTour`) is not
  * shown. A browser test whose page should not carry the card calls it.
  */
 function connectAiTo(User $user): void
@@ -707,6 +773,98 @@ function parityContext(): array
 }
 
 /**
+ * A post on a channel of a poll's network (X, Mastodon or Threads), owned by a
+ * signed-in member, for the composer's browser tests. Every request to a
+ * network answers empty.
+ *
+ * @param  array<string, mixed>  $attributes
+ * @param  array<string, mixed>  $accountAttributes
+ * @param  array<string, mixed>  $userAttributes
+ */
+function seedPollComposerPost(ContentType $type, array $attributes = [], array $accountAttributes = [], array $userAttributes = []): Post
+{
+    Http::fake(['*' => Http::response([], 200)]);
+
+    $user = User::factory()->create($userAttributes);
+    $workspace = Workspace::factory()->create(['user_id' => $user->id]);
+    $workspace->members()->attach($user->id, membershipPivot('member'));
+    $user->update(['current_workspace_id' => $workspace->id]);
+    connectAiTo($user);
+
+    $account = SocialAccount::factory()->{$type->platform()->value}()->create([
+        'workspace_id' => $workspace->id,
+        'username' => 'trypostit',
+        'token_expires_at' => now()->addDays(20),
+        ...$accountAttributes,
+    ]);
+
+    $post = Post::factory()->forAccount($account, $type)->create([
+        'user_id' => $user->id,
+        'content' => 'Which network brings you the most customers?',
+        ...$attributes,
+    ]);
+
+    test()->actingAs($user);
+
+    return $post;
+}
+
+/**
+ * Opens a post in the composer, once its network's Poll type can be picked.
+ */
+function openPollComposer(Post $post): mixed
+{
+    $pollType = Poll::for($post->platform)::contentType()->value;
+    $page = visit(route('app.posts.edit', $post))->resize(1280, 900);
+    waitFor($page, "@composer-type-{$post->social_account_id}-{$pollType}");
+
+    return $page;
+}
+
+/**
+ * A draft of a poll's network (X, Mastodon or Threads) in the parity
+ * context's workspace, asking 'Tabs or spaces?'.
+ *
+ * @param  array<string, mixed>  $meta
+ * @param  array<string, mixed>  $accountMeta
+ */
+function pollParityPost(ContentType $type, array $meta = [], array $accountMeta = []): Post
+{
+    $account = SocialAccount::factory()->{$type->platform()->value}()->create(['workspace_id' => test()->workspace->id, 'meta' => $accountMeta]);
+
+    return Post::factory()->forAccount($account, $type)->create([
+        'user_id' => test()->user->id,
+        'content' => 'Tabs or spaces?',
+        'status' => PostStatus::Draft,
+        'media' => [],
+        'meta' => $meta,
+    ]);
+}
+
+/**
+ * Sends the same post update through one surface: the web composer, the REST
+ * API or the MCP tool, and returns that surface's own response, which is why
+ * the return type is a union.
+ *
+ * @param  array<string, mixed>  $changes
+ */
+function pollParityUpdate(string $surface, Post $post, array $changes): TestResponse|McpTestResponse
+{
+    $payload = [
+        'content' => $post->content,
+        'content_type' => $post->content_type->value,
+        'status' => PostStatus::Draft->value,
+        ...$changes,
+    ];
+
+    return match ($surface) {
+        'web' => test()->actingAs(test()->user)->putJson(route('app.posts.update', $post), ['media' => [], ...$payload]),
+        'api' => test()->withHeaders(parityApi(test()->token))->putJson(route('api.posts.update', $post), $payload),
+        'mcp' => TryPostServer::actingAs(test()->user)->tool(UpdatePostTool::class, ['post_id' => $post->id, ...$payload]),
+    };
+}
+
+/**
  * @return array<string, string>
  */
 function parityApi(string $token): array
@@ -749,31 +907,42 @@ function waitForWebFonts(mixed $page): void
 }
 
 /**
- * Wait until a JavaScript expression is true in the page, for up to 15
- * seconds. Assertions do not wait for the SPA to paint, and a blocking
- * sleep() would starve the server that serves the page, so the page polls.
+ * Wait until a JavaScript expression is true in the page, for up to 30
+ * seconds (longer for a slow import or a fallback that polls the server),
+ * and fail the test when it never is: every wait is also an assertion.
+ * Assertions do not wait for the SPA to paint, and a blocking sleep() would
+ * starve the server that serves the page, so the page polls.
  */
-function waitForCondition(mixed $page, string $condition): void
+function waitForCondition(mixed $page, string $condition, int $seconds = 30): void
 {
-    $page->script(<<<JS
+    $attempts = $seconds * 20;
+
+    $met = $page->script(<<<JS
         (async () => {
-            for (let i = 0; i < 300; i++) {
-                if ({$condition}) return;
+            for (let i = 0; i < {$attempts}; i++) {
+                if ({$condition}) return true;
                 await new Promise((resolve) => setTimeout(resolve, 50));
             }
+
+            return false;
         })();
     JS);
+
+    expect($met)->toBeTrue("Waited {$seconds}s for: {$condition}");
 }
 
 /**
  * Wait until a condition the test reads on the server (a row in the database)
- * holds, letting the page's own requests land between tries.
+ * holds, letting the page's own requests land between tries, and fail the
+ * test when it never does.
  */
 function waitForDatabase(mixed $page, Closure $condition): void
 {
     for ($attempt = 0; $attempt < 50 && ! $condition(); $attempt++) {
         $page->script('new Promise((resolve) => setTimeout(resolve, 100))');
     }
+
+    expect($condition())->toBeTrue('Waited 5s for a condition on the server.');
 }
 
 /**
@@ -798,32 +967,105 @@ function jsSelector(string $selector): string
 }
 
 /**
+ * Wait until the note editor matching the selector shows that text, trimmed.
+ * The editor is a contenteditable, so it has no value to assert. When it never
+ * does, the failure says what the editor shows instead and where the focus is.
+ */
+function waitForEditorText(mixed $page, string $selector, string $text): void
+{
+    $expected = json_encode($text, JSON_THROW_ON_ERROR);
+    $element = 'document.querySelector('.jsSelector($selector).')';
+
+    $result = $page->script(<<<JS
+        (async () => {
+            const read = () => {$element}?.innerText.trim() ?? null;
+
+            for (let i = 0; i < 600; i++) {
+                if (read() === {$expected}) return { met: true };
+                await new Promise((resolve) => setTimeout(resolve, 50));
+            }
+
+            const focused = document.activeElement;
+
+            return { met: false, shown: read(), focus: focused?.dataset?.testid ?? focused?.tagName ?? null };
+        })();
+    JS);
+
+    $shown = json_encode(data_get($result, 'shown'), JSON_UNESCAPED_UNICODE);
+    $focus = json_encode(data_get($result, 'focus'));
+
+    expect(data_get($result, 'met'))->toBeTrue("Waited 30s for {$selector} to show {$expected}; it shows {$shown}, with the focus on {$focus}.");
+}
+
+/**
  * Wait until an element matching the selector exists and the expression,
  * written about `element`, is true: "element.getAttribute('aria-checked') === 'true'".
  */
-function waitForState(mixed $page, string $selector, string $expression): void
+function waitForState(mixed $page, string $selector, string $expression, int $seconds = 30): void
 {
     $selector = jsSelector($selector);
 
-    waitForCondition($page, "((element) => element && ({$expression}))(document.querySelector({$selector}))");
+    waitForCondition($page, "((element) => element && ({$expression}))(document.querySelector({$selector}))", $seconds);
+}
+
+/**
+ * Keeps the element matching the selector as `window.__remembered[$name]`, so
+ * a later wait can tell whether the page still shows that same element
+ * (`element === window.__remembered.<name>`) or replaced it.
+ */
+function rememberElement(mixed $page, string $selector, string $name): void
+{
+    waitFor($page, $selector);
+
+    $selector = jsSelector($selector);
+    $name = json_encode($name);
+
+    $page->script("(() => { window.__remembered = { ...window.__remembered, [{$name}]: document.querySelector({$selector}) }; })()");
+}
+
+/**
+ * Presses the pointer down on the element matching the selector, the start of
+ * a click: an open modal layer takes the pointer events of the page around
+ * it, so a real click cannot reach that element, while the layer still hears
+ * the press as one outside it.
+ */
+function pointerDownOn(mixed $page, string $selector): void
+{
+    waitFor($page, $selector);
+
+    $selector = jsSelector($selector);
+
+    $page->script("document.querySelector({$selector}).dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))");
 }
 
 /**
  * Wait until an element matching the selector is mounted and laid out.
  */
-function waitFor(mixed $page, string $selector): void
+function waitFor(mixed $page, string $selector, int $seconds = 30): void
 {
-    waitForState($page, $selector, 'element.getBoundingClientRect().height > 0');
+    waitForState($page, $selector, 'element.getBoundingClientRect().height > 0', $seconds);
+}
+
+/**
+ * Wait until the element matching the selector is open (its `data-state`,
+ * `open` by default) and has finished animating in, so a click or a
+ * measurement lands where the user would see it.
+ */
+function waitForOpen(mixed $page, string $selector, string $state = 'open'): void
+{
+    $state = json_encode($state);
+
+    waitForState($page, $selector, "element.getAttribute('data-state') === {$state} && element.getAnimations().every((animation) => animation.playState !== 'running')");
 }
 
 /**
  * Wait until no element matches the selector.
  */
-function waitForGone(mixed $page, string $selector): void
+function waitForGone(mixed $page, string $selector, int $seconds = 30): void
 {
     $selector = jsSelector($selector);
 
-    waitForCondition($page, "!document.querySelector({$selector})");
+    waitForCondition($page, "!document.querySelector({$selector})", $seconds);
 }
 
 /**
@@ -835,6 +1077,17 @@ function waitForText(mixed $page, string $selector, string $text): void
     $text = json_encode($text);
 
     waitForCondition($page, "[...document.querySelectorAll({$selector})].some((element) => element.textContent.includes({$text}))");
+}
+
+/**
+ * Wait until the number of elements matching the selector compares to the
+ * count: exactly (`===`, the default) or with another operator (`>=`, `>`).
+ */
+function waitForCount(mixed $page, string $selector, int $count, string $operator = '==='): void
+{
+    $selector = jsSelector($selector);
+
+    waitForCondition($page, "document.querySelectorAll({$selector}).length {$operator} {$count}");
 }
 
 /**
@@ -862,7 +1115,7 @@ function waitForPath(mixed $page, string $path): void
 
 /**
  * The JS expression that reads one item of a user's browser storage
- * (`trypost:<user id>`, see `resources/js/lib/browserStorage.ts`): from `user`,
+ * (`trypost:<user id>`, see `resources/js/lib/app/browserStorage.ts`): from `user`,
  * or from one workspace's block when `$workspaceId` is given.
  */
 function browserStorageItemJs(User $user, string $item, ?string $workspaceId = null): string
@@ -875,6 +1128,167 @@ function browserStorageItemJs(User $user, string $item, ?string $workspaceId = n
 function browserStorageItem(mixed $page, User $user, string $item, ?string $workspaceId = null): mixed
 {
     return $page->script(browserStorageItemJs($user, $item, $workspaceId));
+}
+
+/**
+ * The whole value of a user's browser storage key (`trypost:<user id>`), as
+ * the page keeps it, or null when it holds none or no JSON.
+ */
+function browserStorage(mixed $page, User $user): mixed
+{
+    $key = json_encode("trypost:{$user->id}");
+
+    return $page->script("(() => { try { return JSON.parse(localStorage.getItem({$key})); } catch { return null; } })()");
+}
+
+/**
+ * Every key the page keeps in its localStorage.
+ *
+ * @return list<string>
+ */
+function localStorageKeys(mixed $page): array
+{
+    return $page->script('Object.keys(localStorage)');
+}
+
+/**
+ * Writes a raw text as a user's browser storage value, for the values the app
+ * must read past (not JSON, another version, a wrong shape); a well-formed
+ * item goes through `setBrowserStorageItem()`.
+ */
+function setRawBrowserStorage(mixed $page, User $user, string $raw): void
+{
+    $key = json_encode("trypost:{$user->id}");
+    $raw = json_encode($raw);
+
+    $page->script("localStorage.setItem({$key}, {$raw})");
+}
+
+/**
+ * Makes the page's browser refuse its storage from now on, as a private
+ * window or blocked site data does, and fails when it still allows it.
+ */
+function refuseBrowserStorage(mixed $page): void
+{
+    $page->script(<<<'JS'
+        (() => {
+            const refuse = () => { throw new DOMException('denied', 'SecurityError'); };
+            Storage.prototype.getItem = refuse;
+            Storage.prototype.setItem = refuse;
+        })()
+    JS);
+
+    expect($page->script("(() => { try { localStorage.getItem('x'); return 'allowed'; } catch { return 'refused'; } })()"))->toBe('refused');
+}
+
+/**
+ * The value of an expression about `element` for every element matching the
+ * selector, in page order.
+ *
+ * @return list<mixed>
+ */
+function elementsMap(mixed $page, string $selector, string $expression): array
+{
+    $selector = jsSelector($selector);
+
+    return $page->script("[...document.querySelectorAll({$selector})].map((element) => ({$expression}))");
+}
+
+/**
+ * Picks a channel in the composer's channel menu, opening the menu first
+ * unless it is already open (it stays open after a pick).
+ */
+function pickComposerAccount(mixed $page, SocialAccount $account): void
+{
+    waitFor($page, '@composer-add-account');
+
+    if (elementsMap($page, '@composer-add-account', "element.getAttribute('data-state')") !== ['open']) {
+        $page->click('@composer-add-account');
+    }
+
+    waitFor($page, "@composer-account-option-{$account->id}");
+    $page->click("@composer-account-option-{$account->id}");
+}
+
+/**
+ * Changes the element the selector matches the way the browser or the user
+ * would (scrolling it, resizing what holds it), with `element` in scope.
+ */
+function onElement(mixed $page, string $selector, string $statement): void
+{
+    $selector = jsSelector($selector);
+
+    $page->script("((element) => { {$statement}; })(document.querySelector({$selector}))");
+}
+
+/**
+ * Lets the page run for a while without waiting on anything, to show that
+ * something stays as it is (a dialog left open across polls). Never a
+ * PHP `sleep()`, which would stop the page's own requests.
+ */
+function letPageRun(mixed $page, int $milliseconds): void
+{
+    $page->script("new Promise((resolve) => setTimeout(resolve, {$milliseconds}))");
+}
+
+/**
+ * Fires a click on the element matching the selector without moving the
+ * pointer there, for an element an open modal layer keeps out of the
+ * pointer's reach (a click through `$page->click()` would never land).
+ */
+function clickWithoutPointer(mixed $page, string $selector): void
+{
+    waitFor($page, $selector);
+
+    $selector = jsSelector($selector);
+
+    $page->script("document.querySelector({$selector}).click()");
+}
+
+/**
+ * Plays a broadcast on the page as if Reverb delivered it: the event reaches
+ * the `useEcho` listeners of that private channel through the Pusher client
+ * Echo connects with (pusher-js keeps every client in `Pusher.instances`).
+ * Browser tests broadcast with the null driver, so a server event never
+ * arrives on its own. `$channel` is the name the app listens on
+ * (`workspace.{id}`), `$event` the event's `broadcastAs()` name.
+ *
+ * @param  array<string, mixed>  $payload
+ */
+function broadcastToPage(mixed $page, string $channel, string $event, array $payload): void
+{
+    $name = json_encode("private-{$channel}");
+    $eventName = json_encode($event);
+    $data = json_encode($payload);
+
+    waitForCondition($page, "Boolean(window.Pusher.instances[0]?.channel({$name}))");
+    $page->script("window.Pusher.instances[0].channel({$name}).emit({$eventName}, {$data})");
+}
+
+/**
+ * Plays the page's socket dropping and connecting again on the Pusher client
+ * Echo connects with, which Echo reports to `useConnectionStatus()`
+ * listeners. Each change is its own script, so the page sees the drop
+ * before the reconnection.
+ */
+function reconnectPageSocket(mixed $page): void
+{
+    foreach (['disconnected', 'connected'] as $state) {
+        $page->script("const connection = window.Pusher.instances[0].connection; connection.state = '{$state}'; connection.emit('state_change', { current: '{$state}' });");
+        waitForCondition($page, "window.Pusher.instances[0].connection.state === '{$state}'");
+    }
+}
+
+/**
+ * Tells the page that the user's browser storage changed in another tab, as
+ * the browser does with a `storage` event: seed the change with
+ * `setBrowserStorageItem()` first.
+ */
+function announceBrowserStorageFromAnotherTab(mixed $page, User $user): void
+{
+    $key = json_encode("trypost:{$user->id}");
+
+    $page->script("window.dispatchEvent(new StorageEvent('storage', { key: {$key}, newValue: localStorage.getItem({$key}) }))");
 }
 
 /**
@@ -953,4 +1367,59 @@ function recordCanvasDrawing(mixed $page): void
             };
         })();
     JS);
+}
+
+/**
+ * Loads a config file again with the given environment, the way the framework
+ * reads it at boot and when it builds the config cache, then puts every
+ * variable back as it was.
+ *
+ * @param  array<string, string>  $environment
+ * @return array<string, mixed>
+ */
+function configWith(string $file, array $environment): array
+{
+    $previous = collect($environment)->map(fn (string $value, string $key): array => [getenv($key), $_ENV[$key] ?? null, $_SERVER[$key] ?? null]);
+
+    foreach ($environment as $key => $value) {
+        putenv("{$key}={$value}");
+        $_ENV[$key] = $_SERVER[$key] = $value;
+    }
+
+    try {
+        return require config_path("{$file}.php");
+    } finally {
+        foreach ($previous as $key => [$env, $envArray, $server]) {
+            putenv($env === false ? $key : "{$key}={$env}");
+
+            if ($envArray === null) {
+                unset($_ENV[$key]);
+            } else {
+                $_ENV[$key] = $envArray;
+            }
+
+            if ($server === null) {
+                unset($_SERVER[$key]);
+            } else {
+                $_SERVER[$key] = $server;
+            }
+        }
+    }
+}
+
+/**
+ * Puts a feature behind scopes on a network for a test: its `permissions`
+ * entry (with optional copy keys), and those scopes added to the scopes the
+ * network's connect asks for, so the feature is on and only the channel's
+ * grant decides (`ChannelPermissions`).
+ *
+ * @param  list<string>  $scopes
+ * @param  array{message?: string, member_message?: string}  $copy
+ */
+function gateFeature(Platform $platform, GatedFeature $feature, array $scopes, array $copy = []): void
+{
+    config([
+        "trypost.platforms.{$platform->value}.permissions.{$feature->value}" => ['scopes' => $scopes, ...$copy],
+        "trypost.platforms.{$platform->value}.scopes" => [...ChannelPermissions::requestedScopes($platform), ...$scopes],
+    ]);
 }

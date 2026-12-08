@@ -7,8 +7,10 @@ namespace App\Http\Controllers\App;
 use App\Actions\ApiKey\CreateApiKey;
 use App\Actions\ApiKey\RegenerateApiKey;
 use App\Enums\AccessToken\ExpiryStatus;
+use App\Enums\Plan\Slug;
 use App\Http\Requests\App\ApiKey\StoreApiKeyRequest;
 use App\Models\AccessToken;
+use App\Models\Workspace;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -17,13 +19,9 @@ use Symfony\Component\HttpFoundation\Response;
 
 class ApiKeyController extends Controller
 {
-    public function index(Request $request): InertiaResponse|RedirectResponse
+    public function index(Request $request): InertiaResponse
     {
         $workspace = $request->user()->currentWorkspace;
-
-        if (! $workspace) {
-            return redirect()->route('app.workspaces.create');
-        }
 
         $this->authorize('manageTeam', $workspace);
 
@@ -42,9 +40,12 @@ class ApiKeyController extends Controller
                 'status' => ExpiryStatus::for($token->expires_at)->value,
             ]);
 
-        return Inertia::render('settings/workspace/ApiKeys', [
+        return Inertia::render('app/settings/workspace/ApiKeys', [
             'workspace' => $workspace,
             'apiTokens' => $tokens,
+            'canManageApiKeys' => $this->canManageApiKeys($workspace),
+            'minimumPlan' => Slug::Querubim->label(),
+            'upgradeUrl' => route('app.billing.index', ['upgrade' => 1]),
         ]);
     }
 
@@ -52,11 +53,8 @@ class ApiKeyController extends Controller
     {
         $workspace = $request->user()->currentWorkspace;
 
-        if (! $workspace) {
-            return redirect()->route('app.workspaces.create');
-        }
-
         $this->authorize('manageTeam', $workspace);
+        $this->ensurePlanAllowsApiKeys($workspace);
 
         $created = CreateApiKey::execute(
             $request->user(),
@@ -71,11 +69,8 @@ class ApiKeyController extends Controller
     {
         $workspace = $request->user()->currentWorkspace;
 
-        if (! $workspace) {
-            return redirect()->route('app.workspaces.create');
-        }
-
         $this->authorize('manageTeam', $workspace);
+        $this->ensurePlanAllowsApiKeys($workspace);
 
         $regenerated = RegenerateApiKey::execute(
             $request->user(),
@@ -90,17 +85,24 @@ class ApiKeyController extends Controller
     {
         $workspace = $request->user()->currentWorkspace;
 
-        if (! $workspace) {
-            return redirect()->route('app.workspaces.create');
-        }
-
         $this->authorize('manageTeam', $workspace);
+        $this->ensurePlanAllowsApiKeys($workspace);
 
         $this->findToken($request, $workspace->id, $tokenId)
             ->forceFill(['revoked' => true])
             ->saveQuietly();
 
         return back()->with('flash.success', __('settings.api_keys.flash.deleted'));
+    }
+
+    private function canManageApiKeys(Workspace $workspace): bool
+    {
+        return $workspace->account?->canUseApiKeys() ?? (bool) config('trypost.self_hosted');
+    }
+
+    private function ensurePlanAllowsApiKeys(Workspace $workspace): void
+    {
+        abort_unless($this->canManageApiKeys($workspace), Response::HTTP_FORBIDDEN);
     }
 
     private function findToken(Request $request, string $workspaceId, string $tokenId): AccessToken

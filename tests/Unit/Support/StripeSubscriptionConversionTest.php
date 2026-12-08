@@ -8,7 +8,7 @@ use App\Models\User;
 use App\Support\StripeSubscriptionConversion;
 
 beforeEach(function () {
-    $this->plan = Plan::factory()->create(['slug' => 'workspace']);
+    $this->plan = Plan::where('slug', 'workspace')->firstOrFail();
     $this->plan->update([
         'stripe_monthly_price_id' => 'price_workspace_monthly',
         'stripe_yearly_price_id' => 'price_workspace_yearly',

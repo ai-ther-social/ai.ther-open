@@ -1,105 +1,135 @@
 <script setup lang="ts">
-import type { HTMLAttributes } from "vue"
-import type { ChartConfig } from "."
-import { computed } from "vue"
-import { cn } from "@/lib/utils"
+import { computed } from 'vue';
 
-const props = withDefaults(defineProps<{
-  hideLabel?: boolean
-  hideIndicator?: boolean
-  indicator?: "line" | "dot" | "dashed"
-  nameKey?: string
-  labelKey?: string
-  labelFormatter?: (d: number | Date) => string
-  payload?: Record<string, any>
-  config?: ChartConfig
-  class?: HTMLAttributes["class"]
-  color?: string
-  x?: number | Date
-}>(), {
-  payload: () => ({}),
-  config: () => ({}),
-  indicator: "dot",
-})
+import ChannelAvatar from '@/components/app/ChannelAvatar.vue';
 
-// TODO: currently we use `createElement` and `render` to render the
-// const chartContext = useChart(null)
+import { activeLocale } from '@/language';
+import { filled } from '@/lib/helpers';
 
-const payload = computed(() => {
-  return Object.entries(props.payload).map(([key, value]) => {
-    // const key = `${props.nameKey || item.name || item.dataKey || "value"}`
-    const itemConfig = props.config[key]
-    const indicatorColor = props.config[key]?.color ?? props.payload.fill
+import type { ChartConfig, ChartTooltipDetail } from '.';
 
-    return { key, value, itemConfig, indicatorColor }
-  }).filter(i => i.itemConfig)
-})
+const props = withDefaults(
+    defineProps<{
+        payload?: Record<string, unknown>;
+        config?: ChartConfig;
+        labelFormatter?: (value: number | Date) => string;
+        /** The labelled numbers listed under an entry, such as where it started and what it gained. */
+        detailFormatter?: (key: string, value: number, x?: number | Date) => ChartTooltipDetail[];
+        valueFormatter?: (key: string, value: number, x?: number | Date) => string;
+        /** A labelled total for the whole point, shown under its heading, such as a day's posts. */
+        totalFormatter?: (x: number | Date) => ChartTooltipDetail | null;
+        x?: number | Date;
+    }>(),
+    { payload: () => ({}), config: () => ({}) },
+);
 
-const nestLabel = computed(() => Object.keys(props.payload).length === 1 && props.indicator !== "dot")
-const tooltipLabel = computed(() => {
-  if (props.hideLabel)
-    return null
-  if (props.labelFormatter && props.x !== undefined) {
-    return props.labelFormatter(props.x)
-  }
-  return props.labelKey ? props.config[props.labelKey]?.label || props.payload[props.labelKey] : props.x
-})
+const displayValue = (key: string, value: number): string => {
+    if (filled(props.valueFormatter)) {
+        return props.valueFormatter(key, value, props.x);
+    }
+
+    return value.toLocaleString(activeLocale.value);
+};
+
+const entries = computed(() =>
+    Object.entries(props.config).flatMap(([key, item]) => {
+        const value = props.payload[key];
+        return typeof value === 'number'
+            ? [
+                  {
+                      key,
+                      item,
+                      display: displayValue(key, value),
+                      details: props.detailFormatter?.(key, value, props.x) ?? [],
+                  },
+              ]
+            : [];
+    }),
+);
+
+const total = computed((): ChartTooltipDetail | null => {
+    if (props.x === undefined || !props.totalFormatter) {
+        return null;
+    }
+
+    return props.totalFormatter(props.x);
+});
+
+const DETAIL_TONES: Record<NonNullable<ChartTooltipDetail['tone']>, string> = {
+    up: 'text-success-text',
+    down: 'text-destructive-text',
+};
 </script>
 
 <template>
-  <div
-    :class="cn(
-      'border-border/50 bg-background grid min-w-[8rem] items-start gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs shadow-xl',
-      props.class,
-    )"
-  >
-    <slot>
-      <div v-if="!nestLabel && tooltipLabel" class="font-medium">
-        {{ tooltipLabel }}
-      </div>
-      <div class="grid gap-1.5">
-        <div
-          v-for="{ value, itemConfig, indicatorColor, key } in payload"
-          :key="key"
-          :class="
-            cn('[&>svg]:text-muted-foreground flex w-full flex-wrap items-stretch gap-2 [&>svg]:h-2.5 [&>svg]:w-2.5',
-               indicator === 'dot' && 'items-center')"
+    <div
+        class="min-w-52 overflow-hidden rounded-xl bg-popover text-xs text-popover-foreground shadow-md ring-1 ring-foreground/5 dark:ring-border"
+        data-testid="analytics-chart-tooltip"
+    >
+        <p
+            v-if="x !== undefined"
+            class="border-b border-border px-3 py-2 font-medium text-foreground"
         >
-          <component :is="itemConfig.icon" v-if="itemConfig?.icon" />
-          <template v-else-if="!hideIndicator">
-            <div
-              :class="cn(
-                'shrink-0 rounded-[2px] border-(--color-border) bg-(--color-bg)',
-                {
-                  'h-2.5 w-2.5': indicator === 'dot',
-                  'w-1': indicator === 'line',
-                  'w-0 border-[1.5px] border-dashed bg-transparent':
-                    indicator === 'dashed',
-                  'my-0.5': nestLabel && indicator === 'dashed',
-                },
-              )"
-              :style="{
-                '--color-bg': indicatorColor,
-                '--color-border': indicatorColor,
-              }"
-            />
-          </template>
-
-          <div :class="cn('flex flex-1 justify-between leading-none', nestLabel ? 'items-end' : 'items-center')">
-            <div class="grid gap-1.5">
-              <div v-if="nestLabel" class="font-medium">
-                {{ tooltipLabel }}
-              </div>
-              <span class="text-muted-foreground">
-                {{ itemConfig?.label || value }}
-              </span>
-            </div>
-            <span v-if="value" class="text-foreground font-mono font-medium tabular-nums">
-              {{ value.toLocaleString() }}
-            </span>
-          </div>
+            {{ labelFormatter ? labelFormatter(x) : x }}
+        </p>
+        <div
+            v-if="total"
+            class="flex items-center justify-between gap-6 border-b border-border px-3 py-2 font-medium text-foreground"
+            data-testid="analytics-tooltip-total"
+        >
+            <span>{{ total.label }}</span>
+            <span class="tabular-nums">{{ total.value }}</span>
         </div>
-      </div>
-    </slot>
-  </div>
+        <div class="grid gap-2 px-3 py-2.5">
+            <div v-for="entry in entries" :key="entry.key" class="grid gap-0.5">
+                <div class="flex items-center justify-between gap-6">
+                    <span
+                        class="inline-flex min-w-0 items-center gap-2 text-muted-foreground"
+                    >
+                        <ChannelAvatar
+                            v-if="entry.item.avatar"
+                            :platform="entry.item.avatar.platform"
+                            :name="entry.item.avatar.name"
+                            :src="entry.item.avatar.src"
+                            :verified="entry.item.avatar.verified ?? null"
+                            :size="20"
+                            ring="popover"
+                            data-testid="analytics-tooltip-avatar"
+                        />
+                        <span class="truncate">{{ entry.item.label }}</span>
+                    </span>
+                    <span
+                        class="font-medium text-foreground tabular-nums"
+                        data-testid="analytics-tooltip-value"
+                        >{{ entry.display }}</span
+                    >
+                </div>
+                <dl
+                    v-if="entry.details.length > 0"
+                    class="mt-1 grid gap-1 border-t border-border pt-2"
+                    data-testid="analytics-tooltip-detail"
+                >
+                    <div
+                        v-for="detail in entry.details"
+                        :key="detail.label"
+                        class="flex items-center justify-between gap-6"
+                    >
+                        <dt
+                            class="text-muted-foreground"
+                            data-testid="analytics-tooltip-detail-label"
+                        >
+                            {{ detail.label }}
+                        </dt>
+                        <dd
+                            class="font-medium text-foreground tabular-nums"
+                            data-testid="analytics-tooltip-detail-value"
+                            :class="detail.tone && DETAIL_TONES[detail.tone]"
+                        >
+                            {{ detail.value }}
+                        </dd>
+                    </div>
+                </dl>
+            </div>
+        </div>
+    </div>
 </template>

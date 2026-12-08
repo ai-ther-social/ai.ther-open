@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 use App\Enums\Media\Type as MediaType;
 use App\Services\Http\SafeHttpFetcher;
-use App\Services\Social\TokenRedactor;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -29,7 +28,7 @@ if (! function_exists('uploadFromUrl')) {
 
             if (! $response->successful()) {
                 Log::warning('uploadFromUrl: Failed to download', [
-                    'url' => TokenRedactor::redact($url),
+                    'url' => $url,
                     'status' => $response->status(),
                 ]);
 
@@ -56,8 +55,8 @@ if (! function_exists('uploadFromUrl')) {
             return $filename;
         } catch (Exception $e) {
             Log::warning('uploadFromUrl: Exception', [
-                'url' => TokenRedactor::redact($url),
-                'error' => TokenRedactor::redact($e->getMessage()),
+                'url' => $url,
+                'error' => $e->getMessage(),
             ]);
 
             return null;

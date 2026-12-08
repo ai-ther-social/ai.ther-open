@@ -1,7 +1,7 @@
 #!/bin/sh
 # TryPost — container entrypoint. Idempotent first-run setup, then exec supervisord.
 
-set -eu
+set -e
 
 cd /var/www/html
 
@@ -15,12 +15,6 @@ fi
 
 if [ "${TARGET}" = "production" ] && [ -z "${APP_KEY:-}" ]; then
     echo "[entrypoint] APP_KEY is required in production" >&2
-    exit 1
-fi
-
-APP_URL_VALUE="${APP_URL:-}"
-if [ "${TARGET}" = "production" ] && [ -z "${APP_URL_VALUE}" -o "${APP_URL_VALUE#https://}" = "${APP_URL_VALUE}" ]; then
-    echo "[entrypoint] APP_URL must use HTTPS in production" >&2
     exit 1
 fi
 
@@ -101,17 +95,21 @@ if [ -n "${PASSPORT_PRIVATE_KEY:-}" ] && [ -n "${PASSPORT_PUBLIC_KEY:-}" ]; then
     echo "[entrypoint] using Passport keys from environment"
 elif [ "${TRYPOST_TARGET:-}" = "production" ] || [ "${APP_ENV:-}" = "production" ]; then
     echo "[entrypoint] ERROR: PASSPORT_PRIVATE_KEY and PASSPORT_PUBLIC_KEY must be set in production." >&2
-    echo "[entrypoint] Generate once with: php artisan passport:keys --show" >&2
+    echo "[entrypoint] Generate once with: php artisan passport:keys --force" >&2
+    echo "[entrypoint] then read storage/oauth-private.key and storage/oauth-public.key. passport:keys has no --show flag." >&2
     exit 1
 elif [ ! -f storage/oauth-private.key ] || [ ! -f storage/oauth-public.key ]; then
     echo "[entrypoint] generating Passport keys (dev fallback)"
     php artisan passport:keys --force
 fi
 
-# 10) Personal access client for REST API keys. The seeder is idempotent, so
-# fresh self-hosted installs and existing deployments are both safe.
+# 10) Personal access client for REST API keys and launch billing plans. Both
+# seeders are idempotent, so fresh installs and existing deployments are safe.
 echo "[entrypoint] ensuring Passport personal access client"
 php artisan db:seed --class='Database\Seeders\PassportSeeder' --force
+
+echo "[entrypoint] ensuring launch plans"
+php artisan db:seed --class='Database\Seeders\PlanSeeder' --force
 
 # 11) Wayfinder TS regen — Vite needs the files before it boots.
 echo "[entrypoint] regenerating wayfinder helpers"

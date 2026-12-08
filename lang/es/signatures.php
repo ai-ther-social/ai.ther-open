@@ -17,44 +17,39 @@ return [
         'content' => 'Contenido',
         'created_at' => 'Creado',
     ],
-    'row_actions' => 'Acciones de la firma',
+
     'actions' => [
         'edit' => 'Editar firma',
-        'delete' => 'Eliminar firma',
+        'delete' => 'Eliminar',
+        'settings' => 'Configuración',
     ],
+
     'create' => [
         'title' => 'Crear firma',
         'description' => 'Guarda textos que sueles añadir a tus posts, como hashtags, enlaces o una despedida.',
         'name' => 'Nombre',
         'name_placeholder' => 'ej: Marketing, Viaje, Cierre de marca',
         'content' => 'Contenido',
-        'content_placeholder' => '#marketing #socialmedia
-Más info: https://tumarca.com',
+        'content_placeholder' => "#marketing #socialmedia\nMás info: https://tumarca.com",
         'submit' => 'Crear firma',
         'submitting' => 'Creando...',
-        'content_hint' => 'Hashtags, links, intros, cierres — cualquier cosa que añades a los posts.',
     ],
+
     'edit' => [
         'title' => 'Editar firma',
         'description' => 'Cambia el nombre o el texto que esta firma añade a tus posts.',
         'name' => 'Nombre',
         'name_placeholder' => 'ej: Marketing, Viaje, Cierre de marca',
         'content' => 'Contenido',
-        'content_placeholder' => '#marketing #socialmedia
-Más info: https://tumarca.com',
+        'content_placeholder' => "#marketing #socialmedia\nMás info: https://tumarca.com",
         'submit' => 'Guardar cambios',
         'submitting' => 'Guardando...',
-        'content_hint' => 'Hashtags, links, intros, cierres — cualquier cosa que añades a los posts.',
     ],
+
     'delete' => [
         'title' => 'Eliminar firma',
         'description' => '¿Seguro que quieres eliminar esta firma? Esta acción no se puede deshacer.',
         'confirm' => 'Eliminar',
         'cancel' => 'Cancelar',
-    ],
-    'flash' => [
-        'created' => 'Firma creada.',
-        'updated' => 'Firma actualizada.',
-        'deleted' => 'Firma eliminada.',
     ],
 ];

@@ -5,13 +5,15 @@ declare(strict_types=1);
 namespace App\Http\Middleware\App;
 
 use App\Actions\AccessToken\HasConnectedMcpClient;
+use App\Actions\Analytics\ShowPostingStreak;
 use App\Actions\Changelog\BuildChangelogProps;
-use App\Actions\Onboarding\ResolveOnboardingStatus;
 use App\Enums\Auth\SocialAuthProvider;
+use App\Enums\Media\CropPreset;
 use App\Enums\Media\Source as MediaSource;
 use App\Enums\Media\Type as MediaType;
 use App\Enums\PostPlatform\ContentType;
 use App\Enums\SocialAccount\Platform as SocialPlatform;
+use App\Enums\User\Locale;
 use App\Enums\User\ReferralSource;
 use App\Http\Resources\App\HandleInertiaRequests\AuthAccountResource;
 use App\Http\Resources\App\HandleInertiaRequests\AuthPlanResource;
@@ -19,16 +21,17 @@ use App\Http\Resources\App\HandleInertiaRequests\AuthUserResource;
 use App\Http\Resources\App\HandleInertiaRequests\AuthWorkspaceResource;
 use App\Http\Resources\App\HandleInertiaRequests\ComposerResource;
 use App\Http\Resources\App\HandleInertiaRequests\SidebarChannelResource;
+use App\Http\Resources\App\PlanResource;
 use App\Models\Account;
+use App\Models\Plan;
 use App\Models\User;
 use App\Models\Workspace;
-use App\Support\Billing\PublicationCreditCost;
 use App\Support\HeicConverter;
+use App\Support\Helpdesk\HelpdeskSettings;
 use App\Support\LinkTlds;
 use App\Support\Security\BotGuard;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
-use Inertia\DeferProp;
 use Inertia\Inertia;
 use Inertia\Middleware;
 
@@ -46,9 +49,10 @@ class HandleInertiaRequests extends Middleware
      */
     public function share(Request $request): array
     {
-        $user = $request->user();
+        $user = $this->sharedUser($request);
         $account = $user?->account;
         $isSelfHosted = (bool) config('trypost.self_hosted');
+        $impersonating = false;
 
         return [
             ...parent::share($request),
@@ -64,39 +68,30 @@ class HandleInertiaRequests extends Middleware
                 'account' => $account ? AuthAccountResource::make($account) : null,
                 'plan' => $account && $account->plan ? AuthPlanResource::make($account, $account->plan) : null,
                 'hasActiveSubscription' => $account ? $account->hasActiveSubscription() : false,
-                'subscriptionPaymentIssue' => $account ? $account->hasPaymentIssue() : false,
-                'paymentGraceEndsAt' => $account?->paymentGraceEndsAt(),
-                'paymentGraceDays' => max(0, (int) config('trypost.billing.payment_grace_days', 3)),
-                'canManageBilling' => $user?->isAccountOwner() ?? false,
+                'subscriptionPastDue' => $account ? $account->isPastDue() : false,
+                'canUseApiKeys' => $account ? $account->canUseApiKeys() : $isSelfHosted,
+                'canUseWebhooks' => $account ? $account->canUseWebhooks() : $isSelfHosted,
             ],
-            // Token assinado que os formulários públicos devolvem junto do
-            // envio (honeypot/tempo — veja BotGuard).
-            'botToken' => BotGuard::token(),
+            'postingStreak' => fn (): ?array => ShowPostingStreak::forSidebar($user),
             'channels' => fn (): array => $user?->currentWorkspace
                 ? SidebarChannelResource::collection($user->currentWorkspace)
                 : [],
             'referralSources' => fn (): ?array => $this->showsReferralSources($user, $account, $isSelfHosted)
-                ? array_map(fn (ReferralSource $source): string => $source->value, ReferralSource::cases())
-                : null,
+                    ? array_map(fn (ReferralSource $source): string => $source->value, ReferralSource::cases())
+                    : null,
             'mcpPrompt' => fn (): ?array => $this->mcpPrompt($user),
+            'impersonating' => $impersonating,
+            'tracking' => Inertia::always(! $impersonating),
+            'usage' => fn (): ?array => $account && ! $isSelfHosted ? $account->usage() : null,
+            'features' => fn (): ?array => $account && ! $isSelfHosted ? $account->featureLimits() : null,
             ...($user ? BuildChangelogProps::execute($user) : []),
-            'usage' => $account && ! $isSelfHosted ? $account->usage() : null,
-            'features' => $account && ! $isSelfHosted ? $account->featureLimits() : null,
-            'onboardingProgress' => $this->onboardingProgress($request, $user),
-            'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
-            'flash' => $request->session()->get('flash', []),
+            'flash' => Inertia::always(fn (): array => $request->session()->get('flash', [])),
             'applicationUrl' => config('app.url'),
-            'sourceUrl' => config('app.source_url'),
             'env' => config('app.env'),
             'locale' => app()->getLocale(),
-            'aiEnabled' => filled(config('ai.providers.'.config('ai.default').'.key')),
             'selfHosted' => $isSelfHosted,
-            'allowMultipleSocialAccounts' => (bool) config('trypost.allow_multiple_social_accounts'),
-            // Which networks bill credits is a backend rule; the frontend reads
-            // it instead of naming a network so a new tariff needs no UI change.
-            'publicationCreditPlatforms' => app(PublicationCreditCost::class)->billablePlatforms(),
-            'googleAuthEnabled' => SocialAuthProvider::Google->isEnabled(),
-            'githubAuthEnabled' => SocialAuthProvider::GitHub->isEnabled(),
+            'botToken' => fn (): string => BotGuard::token(),
+            'helpdesk' => fn (): array => HelpdeskSettings::publicConfig(),
         ];
     }
 
@@ -105,24 +100,33 @@ class HandleInertiaRequests extends Middleware
      */
     public function shareOnce(Request $request): array
     {
-        $user = $request->user();
+        $user = $this->sharedUser($request);
         $workspace = $user?->currentWorkspace;
 
         return [
             ...parent::shareOnce($request),
             'connectablePlatforms' => fn (): array => SocialPlatform::connectableOptions(),
-            'legal' => fn (): array => [
-                'terms' => (string) config('trypost.legal.terms_url'),
-                'privacy' => (string) config('trypost.legal.privacy_url'),
-                'source' => route('legal.source'),
-                'license' => route('legal.license'),
-            ],
-            'languages' => fn (): array => collect(config('languages.available'))->map(fn ($name, $code): array => [
-                'code' => $code,
-                'name' => $name,
-            ])->values()->all(),
             'contentTypeMediaRules' => fn (): array => ContentType::mediaRulesForFrontend(),
-            'defaultCropPresets' => fn (): array => ContentType::defaultCropPresets(),
+            'defaultCropPresets' => fn (): array => CropPreset::valuesOf(ContentType::defaultCropPresets()),
+            'plans' => function () use ($user): array {
+                if (config('trypost.self_hosted') || blank($user?->account)) {
+                    return [];
+                }
+
+                return PlanResource::collection(
+                    Plan::active()->orderBy('sort')->get()
+                )->resolve();
+            },
+            'legal' => fn (): array => [
+                'terms' => config('trypost.legal.terms_url'),
+                'privacy' => config('trypost.legal.privacy_url'),
+            ],
+            'sourceUrl' => fn (): string => (string) config('trypost.source_url'),
+            'languages' => fn (): array => Locale::options(),
+            'aiEnabled' => fn (): bool => filled(config('ai.providers.'.config('ai.default').'.key')),
+            'googleAuthEnabled' => fn (): bool => SocialAuthProvider::Google->isEnabled(),
+            'githubAuthEnabled' => fn (): bool => SocialAuthProvider::GitHub->isEnabled(),
+            'toursEnabled' => fn (): bool => (bool) config('trypost.tours.enabled'),
             ...(filled($user) ? [
                 'mediaSources' => fn (): array => ['menu' => MediaSource::menu()],
                 'mediaUploadLimits' => fn (): array => [
@@ -145,43 +149,6 @@ class HandleInertiaRequests extends Middleware
         ];
     }
 
-    /**
-     * Defer step queries for mid-activation owners; everyone else gets false inline.
-     *
-     * Never defer on Passport consent *views*: Inertia deferred props re-request the
-     * same URL, Passport rotates `authToken` on every authorize hit, and approve then
-     * fails with InvalidAuthTokenException against the stale token still on the page.
-     *
-     * Social OAuth popup close pages set `onboardingProgress` to false in
-     * `SocialController::popupCallback()` so a deferred reload does not re-hit the
-     * select route after the connect session was cleared.
-     */
-    private function onboardingProgress(Request $request, ?User $user): DeferProp|false
-    {
-        if ($this->isPassportConsentViewRequest($request)) {
-            return false;
-        }
-
-        $onboarding = app(ResolveOnboardingStatus::class);
-
-        return $user && $onboarding->canShowProgress($user)
-            ? Inertia::defer(fn (): array|false => $onboarding->sidebarProgress($user))
-            : false;
-    }
-
-    /**
-     * Exact GET consent-view route names only — not approve/deny, and not wildcards
-     * like passport.authorizations.* (those would suppress defer on POST approve too,
-     * which is unnecessary and easy to misread as "all OAuth").
-     */
-    private function isPassportConsentViewRequest(Request $request): bool
-    {
-        return $request->routeIs(
-            'passport.authorizations.authorize',
-            'passport.device.authorizations.authorize',
-        );
-    }
-
     public static function referralSourcesCacheKey(User $user): string
     {
         return "referral-sources.{$user->id}";
@@ -192,12 +159,24 @@ class HandleInertiaRequests extends Middleware
         return "mcp-connected.{$user->id}.{$workspace->id}";
     }
 
+    /** A suspended account only ever sees the suspension screen, which shows nothing of theirs. */
+    private function sharedUser(Request $request): ?User
+    {
+        $user = $request->user();
+
+        if ($user?->isBlocked() === true) {
+            return null;
+        }
+
+        return $user;
+    }
+
     /**
      * The card inviting the user to connect an AI, with the MCP URL its steps
      * show, while their workspace can use the app and has no AI of theirs
-     * connected; null otherwise. Only the connection is cached, so the card
-     * shows as soon as the account gets app access, and a connection made from
-     * the card forgets the cache. Dismissing the card is kept in the browser.
+     * connected; null otherwise. Only the connection is cached, so the card shows
+     * as soon as the account gets app access, and a connection made from the card
+     * forgets the cache. Dismissing the card is kept in the browser.
      *
      * @return array{mcp_url: string}|null
      */

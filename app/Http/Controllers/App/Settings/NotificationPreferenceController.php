@@ -19,7 +19,7 @@ class NotificationPreferenceController extends Controller
         $preferences = NotificationPreference::firstOrCreate(
             ['user_id' => $request->user()->id],
             [
-                'post_published' => false,
+                'post_published' => true,
                 'post_failed' => true,
                 'account_disconnected' => true,
                 'post_note_added' => true,
@@ -27,7 +27,7 @@ class NotificationPreferenceController extends Controller
             ],
         );
 
-        return Inertia::render('settings/profile/Notifications', [
+        return Inertia::render('app/settings/profile/Notifications', [
             'preferences' => $preferences,
         ]);
     }

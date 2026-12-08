@@ -23,6 +23,7 @@ return [
         'recurring' => 'Cykliczny',
         'publishing' => 'Publikowanie',
         'published' => 'Opublikowany',
+        'deleted' => 'Usunięto',
         'failed' => 'Nieudany',
     ],
     'status' => [
@@ -77,5 +78,4 @@ return [
             'unqueued_suffix' => 'Godzina w kolejce jest znów wolna.',
         ],
     ],
-    'day' => 'Dzień',
 ];

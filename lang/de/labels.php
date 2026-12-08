@@ -11,15 +11,19 @@ return [
     'no_search_results' => 'Keine Labels passen zu deiner Suche',
     'try_different_search' => 'Versuche ein anderes Stichwort oder setze die Suche zurück.',
     'create_first_label' => 'Erstelle dein erstes Label',
+
     'meta' => [
         'posts' => '{0} Keine Beiträge|{1} :count Beitrag|[2,*] :count Beiträge',
     ],
+
     'actions' => [
-        'edit' => 'Label bearbeiten',
         'delete' => 'Label löschen',
         'more' => 'Weitere Aktionen',
+        'settings' => 'Einstellungen',
         'view_posts' => 'Beiträge ansehen',
+        'view_insights' => 'Insights ansehen',
     ],
+
     'create' => [
         'title' => 'Label erstellen',
         'description' => 'Gib deinem Label einen Namen und wähle eine Farbe',
@@ -29,6 +33,7 @@ return [
         'submit' => 'Label erstellen',
         'submitting' => 'Wird erstellt...',
     ],
+
     'edit' => [
         'title' => 'Label bearbeiten',
         'description' => 'Aktualisiere Name und Farbe für dieses Label',
@@ -38,19 +43,11 @@ return [
         'submit' => 'Änderungen speichern',
         'submitting' => 'Wird gespeichert...',
     ],
+
     'delete' => [
         'title' => 'Label löschen',
         'description' => 'Möchtest du dieses Label wirklich löschen? Diese Aktion kann nicht rückgängig gemacht werden.',
         'confirm' => 'Löschen',
         'cancel' => 'Abbrechen',
-    ],
-    'table' => [
-        'name' => 'Name',
-        'created_at' => 'Erstellt',
-    ],
-    'flash' => [
-        'created' => 'Label erfolgreich erstellt!',
-        'updated' => 'Label erfolgreich aktualisiert!',
-        'deleted' => 'Label erfolgreich gelöscht!',
     ],
 ];

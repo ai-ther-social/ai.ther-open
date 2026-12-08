@@ -13,7 +13,7 @@ class EnsureRegistrationEnabled
 {
     public function handle(Request $request, Closure $next): mixed
     {
-        if (! config('trypost.self_hosted') || config('trypost.public_registration')) {
+        if (! config('trypost.self_hosted')) {
             return $next($request);
         }
 

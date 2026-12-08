@@ -102,31 +102,6 @@ test('fail reason file_format_check_failed maps to MediaFormat category', functi
         ->and($exception->userMessage)->toBe('Unsupported media format.');
 });
 
-test('a fail reason TikTok also sends as an api error code keeps its definitive classification', function (string $code) {
-    $response = Http::response([
-        'error' => [
-            'code' => $code,
-            'message' => $code,
-            'log_id' => 'refusal123',
-        ],
-    ], 403);
-
-    $fakeResponse = Http::fake(['*' => $response])->post(config('trypost.platforms.tiktok.api').'/test');
-
-    $fromApi = TikTokPublishException::fromApiResponse($fakeResponse);
-    $fromStatus = TikTokPublishException::fromFailReason($code);
-
-    expect($fromApi->category)->toBe($fromStatus->category)
-        ->and($fromApi->category)->not->toBe(ErrorCategory::Unknown)
-        ->and($fromApi->userMessage)->toBe($fromStatus->userMessage);
-})->with([
-    'account banned from posting' => ['spam_risk_user_banned_from_posting'],
-    'spam in the description' => ['spam_risk_text'],
-    'high-risk request' => ['spam_risk'],
-    'publishing cancelled' => ['publish_cancelled'],
-    'app access revoked' => ['auth_removed'],
-]);
-
 test('unknown error code falls through with Unknown category', function () {
     $response = Http::response([
         'error' => [

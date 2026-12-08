@@ -3,152 +3,33 @@
 declare(strict_types=1);
 
 return [
+
+    /*
+    |--------------------------------------------------------------------------
+    | Authentication Language Lines
+    |--------------------------------------------------------------------------
+    |
+    | The following language lines are used during authentication for various
+    | messages that we need to display to the user. You are free to modify
+    | these language lines according to your application's requirements.
+    |
+    */
+
     'failed' => 'Ces identifiants ne correspondent pas à nos enregistrements.',
     'password' => 'Le mot de passe fourni est incorrect.',
     'throttle' => 'Trop de tentatives de connexion. Veuillez réessayer dans :seconds secondes.',
+    'blocked' => 'Ce compte a été suspendu. Contactez le support si vous pensez qu’il s’agit d’une erreur.',
+    'blocked_title' => 'Votre compte est suspendu',
+    'blocked_help' => 'Contactez le support si vous pensez qu’il s’agit d’une erreur.',
+    'blocked_contact' => 'Contacter le support',
+
     'flash' => [
         'welcome' => 'Bienvenue sur ai.ther !',
         'welcome_trial' => 'Bienvenue sur ai.ther ! Votre essai a commencé.',
     ],
+
     'legal' => 'En continuant, vous acceptez nos <a href=":terms_url" target="_blank">Conditions d\'utilisation</a> et notre <a href=":privacy_url" target="_blank">Politique de confidentialité</a>.',
-    'slides' => [
-        'calendar' => [
-            'title' => 'Calendrier visuel',
-            'description' => 'Planifiez et programmez votre contenu avec un calendrier intuitif en glisser-déposer, sur tous vos comptes sociaux.',
-        ],
-        'scheduling' => [
-            'title' => 'Programmation intelligente',
-            'description' => 'Programmez des publications sur LinkedIn, X, Instagram, TikTok, YouTube et plus encore — le tout depuis un seul endroit.',
-        ],
-        'media' => [
-            'title' => 'Médias riches',
-            'description' => 'Publiez des images, des carrousels, des stories et des reels. Chaque plateforme reçoit automatiquement le bon format.',
-        ],
-        'video' => [
-            'title' => 'Publication de vidéos',
-            'description' => 'Importez vos vidéos une seule fois et publiez-les sur TikTok, YouTube Shorts, Instagram Reels et Facebook Reels.',
-        ],
-        'team' => [
-            'title' => 'Espaces de travail d\'équipe',
-            'description' => 'Invitez votre équipe, attribuez des rôles et gérez plusieurs marques depuis des espaces de travail distincts.',
-        ],
-        'signatures' => [
-            'title' => 'Signatures',
-            'description' => 'Enregistrez des signatures réutilisables (hashtags, liens, formules de fin) et ajoutez-les à vos publications en un clic.',
-        ],
-    ],
-    'or_continue_with' => 'Ou continuer avec',
-    'or_continue_with_email' => 'Ou continuer avec l\'e-mail',
-    'google_login' => 'Se connecter avec Google',
-    'google_signup' => 'S\'inscrire avec Google',
-    'github_login' => 'Se connecter avec GitHub',
-    'github_signup' => 'S\'inscrire avec GitHub',
-    'github_email_unavailable' => 'Impossible de récupérer votre e-mail depuis GitHub. Rendez votre e-mail GitHub public ou accordez l\'autorisation d\'accès à l\'e-mail, puis réessayez.',
-    'login' => [
-        'title' => 'Connexion à ai.ther',
-        'page_title' => 'Connexion',
-        'email' => 'Adresse e-mail',
-        'password' => 'Mot de passe',
-        'show_password' => 'Afficher le mot de passe',
-        'hide_password' => 'Masquer le mot de passe',
-        'forgot_password' => 'Mot de passe oublié ?',
-        'remember_me' => 'Se souvenir de moi',
-        'submit' => 'Se connecter',
-        'no_account' => 'Vous n\'avez pas de compte ?',
-        'sign_up' => 'S\'inscrire',
-        'description' => 'Saisissez votre e-mail et votre mot de passe ci-dessous pour vous connecter',
-    ],
-    'register' => [
-        'title' => 'Créer un compte ai.ther',
-        'page_title' => 'Inscription',
-        'name' => 'Nom',
-        'name_placeholder' => 'Nom complet',
-        'email' => 'Adresse e-mail',
-        'password' => 'Mot de passe',
-        'show_password' => 'Afficher le mot de passe',
-        'hide_password' => 'Masquer le mot de passe',
-        'submit' => 'Créer un compte',
-        'has_account' => 'Vous avez déjà un compte ?',
-        'log_in' => 'Se connecter',
-        'password_requirements' => [
-            'min' => 'Au moins :count caractères',
-            'mixed_case' => 'Majuscules et minuscules',
-            'number' => 'Au moins 1 chiffre',
-            'symbol' => 'Au moins 1 symbole',
-        ],
-        'description' => 'Créez votre compte et commencez à programmer des publications sur tous les réseaux.',
-        'confirm_password' => 'Confirm password',
-        'selected_plan' => 'Selected plan',
-        'month' => 'month',
-        'year' => 'year',
-        'trial_disclosure' => '7 days free. Cancel before the trial ends and you will not be charged. Card required in the next step.',
-        'annual_payment_disclosure' => 'After signup, choose card for a trial and yearly renewal, or Pix/boleto for one payment with 12 months of access after confirmation.',
-        'change_plan' => 'Change plan',
-        'already_signed_in' => 'Continue with this account?',
-        'already_signed_in_description' => 'You are signed in. Continue with this account and the selected plan, or switch accounts.',
-        'continue_as' => 'Continue as :name (:email)',
-        'sign_out_and_register' => 'Sign out and create another account',
-        'back_to_home' => 'Back to home',
-        'accept_terms' => 'I have read and accept the <a href=":terms_url" target="_blank" rel="noopener" class="font-semibold text-foreground underline underline-offset-4">Terms of Service</a> and the <a href=":privacy_url" target="_blank" rel="noopener" class="font-semibold text-foreground underline underline-offset-4">Privacy Policy</a>.',
-        'signup_with_email' => 'S\'inscrire avec un e-mail',
-    ],
-    'forgot_password' => [
-        'title' => 'Mot de passe oublié',
-        'description' => 'Saisissez votre e-mail pour recevoir un lien de réinitialisation du mot de passe',
-        'page_title' => 'Mot de passe oublié',
-        'email' => 'Adresse e-mail',
-        'submit' => 'Envoyer le lien de réinitialisation',
-        'return_to' => 'Ou revenez à la',
-        'log_in' => 'connexion',
-    ],
-    'reset_password' => [
-        'title' => 'Réinitialiser le mot de passe',
-        'description' => 'Veuillez saisir votre nouveau mot de passe ci-dessous',
-        'page_title' => 'Réinitialiser le mot de passe',
-        'email' => 'E-mail',
-        'password' => 'Mot de passe',
-        'confirm_password' => 'Confirmer le mot de passe',
-        'confirm_placeholder' => 'Confirmer le mot de passe',
-        'submit' => 'Réinitialiser le mot de passe',
-    ],
-    'verify_email' => [
-        'title' => 'Vérifier l\'e-mail',
-        'description' => 'Veuillez vérifier votre adresse e-mail en cliquant sur le lien que nous venons de vous envoyer.',
-        'page_title' => 'Vérification de l\'e-mail',
-        'link_sent' => 'Un nouveau lien de vérification a été envoyé à l\'adresse e-mail que vous avez fournie lors de l\'inscription.',
-        'resend' => 'Renvoyer l\'e-mail de vérification',
-        'log_out' => 'Se déconnecter',
-        'sent_to' => 'We sent a verification link to',
-        'change_email' => 'Change email',
-        'new_email' => 'New email',
-        'save_email' => 'Save email',
-    ],
-    'accept_invite' => [
-        'page_title' => 'Accepter l\'invitation',
-        'title' => 'Vous avez été invité !',
-        'description' => 'Vous avez été invité à rejoindre l\'espace de travail :workspace.',
-        'workspace' => 'Espace de travail',
-        'your_role' => 'Votre rôle',
-        'email' => 'E-mail',
-        'accept' => 'Accepter l\'invitation',
-        'decline' => 'Refuser l\'invitation',
-        'login_prompt' => 'Connectez-vous ou créez un compte pour accepter cette invitation.',
-        'log_in' => 'Se connecter',
-        'create_account' => 'Créer un compte',
-        'expired_title' => 'Cette invitation n’est plus valide',
-        'expired_description' => 'L’espace de travail de cette invitation a été supprimé. Demandez une nouvelle invitation au propriétaire du compte si vous avez encore besoin d’accès.',
-        'expired_action' => 'Retour à l’accueil',
-    ],
-    'email_verified' => [
-        'title' => 'Email verified',
-        'description' => 'Your email address was verified successfully.',
-        'redirecting' => 'You will be redirected to checkout in :seconds seconds.',
-        'continue' => 'Continue to checkout',
-        'redirecting_to_app' => 'You will continue to the app in :seconds seconds.',
-        'continue_to_app' => 'Continue to the app',
-        'redirecting_to_pricing' => 'You can choose how to pay in :seconds seconds.',
-        'continue_to_pricing' => 'Choose payment method',
-    ],
+
     'reviews' => [
         'eyebrow' => '5/5 sur G2',
         'heading' => 'Adoré de ceux qui publient chaque jour',
@@ -173,4 +54,94 @@ return [
             'quote' => 'J\'adore l\'intégration MCP : elle me permet de gérer tous mes comptes de réseaux sociaux depuis Claude ou ChatGPT.',
         ],
     ],
+
+    'or_continue_with' => 'Ou continuer avec',
+    'or_continue_with_email' => 'Ou continuer avec l\'e-mail',
+    'google_login' => 'Se connecter avec Google',
+    'google_signup' => 'S\'inscrire avec Google',
+    'github_login' => 'Se connecter avec GitHub',
+    'github_signup' => 'S\'inscrire avec GitHub',
+    'github_email_unavailable' => 'Impossible de récupérer votre e-mail depuis GitHub. Rendez votre e-mail GitHub public ou accordez l\'autorisation d\'accès à l\'e-mail, puis réessayez.',
+
+    'login' => [
+        'title' => 'Connexion à ai.ther',
+        'page_title' => 'Connexion',
+        'email' => 'Adresse e-mail',
+        'password' => 'Mot de passe',
+        'show_password' => 'Afficher le mot de passe',
+        'hide_password' => 'Masquer le mot de passe',
+        'forgot_password' => 'Mot de passe oublié ?',
+        'remember_me' => 'Se souvenir de moi',
+        'submit' => 'Se connecter',
+        'no_account' => 'Vous n\'avez pas de compte ?',
+        'sign_up' => 'S\'inscrire',
+    ],
+
+    'register' => [
+        'title' => 'Créer un compte ai.ther',
+        'page_title' => 'Inscription',
+        'name' => 'Nom',
+        'name_placeholder' => 'Nom complet',
+        'email' => 'Adresse e-mail',
+        'password' => 'Mot de passe',
+        'show_password' => 'Afficher le mot de passe',
+        'hide_password' => 'Masquer le mot de passe',
+        'submit' => 'Créer un compte',
+        'has_account' => 'Vous avez déjà un compte ?',
+        'log_in' => 'Se connecter',
+        'password_requirements' => [
+            'min' => 'Au moins :count caractères',
+            'mixed_case' => 'Majuscules et minuscules',
+            'number' => 'Au moins 1 chiffre',
+            'symbol' => 'Au moins 1 symbole',
+        ],
+    ],
+
+    'forgot_password' => [
+        'title' => 'Mot de passe oublié',
+        'description' => 'Saisissez votre e-mail pour recevoir un lien de réinitialisation du mot de passe',
+        'page_title' => 'Mot de passe oublié',
+        'email' => 'Adresse e-mail',
+        'submit' => 'Envoyer le lien de réinitialisation',
+        'return_to' => 'Ou revenez à la',
+        'log_in' => 'connexion',
+    ],
+
+    'reset_password' => [
+        'title' => 'Réinitialiser le mot de passe',
+        'description' => 'Veuillez saisir votre nouveau mot de passe ci-dessous',
+        'page_title' => 'Réinitialiser le mot de passe',
+        'email' => 'E-mail',
+        'password' => 'Mot de passe',
+        'confirm_password' => 'Confirmer le mot de passe',
+        'confirm_placeholder' => 'Confirmer le mot de passe',
+        'submit' => 'Réinitialiser le mot de passe',
+    ],
+
+    'verify_email' => [
+        'title' => 'Vérifier l\'e-mail',
+        'description' => 'Veuillez vérifier votre adresse e-mail en cliquant sur le lien que nous venons de vous envoyer.',
+        'page_title' => 'Vérification de l\'e-mail',
+        'link_sent' => 'Un nouveau lien de vérification a été envoyé à l\'adresse e-mail que vous avez fournie lors de l\'inscription.',
+        'resend' => 'Renvoyer l\'e-mail de vérification',
+        'log_out' => 'Se déconnecter',
+    ],
+
+    'accept_invite' => [
+        'page_title' => 'Accepter l\'invitation',
+        'title' => 'Vous avez été invité !',
+        'description' => 'Vous avez été invité à rejoindre l\'espace de travail :workspace.',
+        'workspace' => 'Espace de travail',
+        'your_role' => 'Votre rôle',
+        'email' => 'E-mail',
+        'accept' => 'Accepter l\'invitation',
+        'decline' => 'Refuser l\'invitation',
+        'login_prompt' => 'Connectez-vous ou créez un compte pour accepter cette invitation.',
+        'log_in' => 'Se connecter',
+        'create_account' => 'Créer un compte',
+        'expired_title' => 'Cette invitation n’est plus valide',
+        'expired_description' => 'L’espace de travail de cette invitation a été supprimé. Demandez une nouvelle invitation au propriétaire du compte si vous avez encore besoin d’accès.',
+        'expired_action' => 'Retour à l’accueil',
+    ],
+
 ];

@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 namespace App\Http\Middleware\App;
 
-use App\Enums\Workspace\ContentLanguage;
+use App\Enums\User\Locale;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\App;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\View;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -18,31 +19,15 @@ class SetLocale
      */
     public function handle(Request $request, Closure $next): Response
     {
-        $available = config('languages.available');        $routeLocale = null;
-        $userLocale = $request->user()?->locale?->value;
-        $cookieLocale = $request->cookie('locale');
-        $isValidUserLocale = is_string($userLocale) && array_key_exists($userLocale, $available);
-        $isValidCookie = is_string($cookieLocale) && array_key_exists($cookieLocale, $available);
-        $activeLocale = $routeLocale
-            ?? ($isValidUserLocale ? $userLocale : ($isValidCookie ? $cookieLocale : config('languages.default')));
-        $language = ContentLanguage::tryFrom($activeLocale) ?? ContentLanguage::DEFAULT;
+        $cookieValue = $request->cookie('locale');
+        $cookieLocale = is_string($cookieValue) ? Locale::tryFrom($cookieValue) : null;
 
-        App::setLocale($activeLocale);
-        View::share('htmlDir', $language->direction());
+        $user = Auth::user();
+        $locale = $user?->locale ?? $cookieLocale ?? Locale::DEFAULT;
 
-        $response = $next($request);
+        App::setLocale($locale->value);
+        View::share('htmlDir', $locale->direction());
 
-        // Passport OAuth errors return a raw Symfony Response (no withCookie()).
-        // Attach via headers so both Illuminate and Symfony responses work.
-        if ($routeLocale !== null) {
-        } elseif (! $isValidCookie && $request->user() === null) {
-            // Guests keep the choice across the login redirect chain; a signed
-            // in user's stored locale is the authority, so no cookie is forced.
-            $response->headers->setCookie(
-                cookie()->forever('locale', config('languages.default'), '/', config('session.domain')),
-            );
-        }
-
-        return $response;
+        return $next($request);
     }
 }

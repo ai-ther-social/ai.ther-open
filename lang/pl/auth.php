@@ -3,152 +3,33 @@
 declare(strict_types=1);
 
 return [
+
+    /*
+    |--------------------------------------------------------------------------
+    | Authentication Language Lines
+    |--------------------------------------------------------------------------
+    |
+    | The following language lines are used during authentication for various
+    | messages that we need to display to the user. You are free to modify
+    | these language lines according to your application's requirements.
+    |
+    */
+
     'failed' => 'Te dane logowania nie pasują do naszych rekordów.',
     'password' => 'Podane hasło jest nieprawidłowe.',
     'throttle' => 'Zbyt wiele prób logowania. Spróbuj ponownie za :seconds s.',
+    'blocked' => 'To konto zostało zawieszone. Skontaktuj się z pomocą techniczną, jeśli uważasz, że to pomyłka.',
+    'blocked_title' => 'Twoje konto jest zawieszone',
+    'blocked_help' => 'Skontaktuj się z pomocą techniczną, jeśli uważasz, że to pomyłka.',
+    'blocked_contact' => 'Skontaktuj się z pomocą',
+
     'flash' => [
         'welcome' => 'Witamy w ai.ther!',
         'welcome_trial' => 'Witamy w ai.ther! Twój okres próbny właśnie się rozpoczął.',
     ],
+
     'legal' => 'Kontynuując, akceptujesz nasze <a href=":terms_url" target="_blank">Warunki korzystania z usługi</a> oraz <a href=":privacy_url" target="_blank">Politykę prywatności</a>.',
-    'slides' => [
-        'calendar' => [
-            'title' => 'Wizualny kalendarz',
-            'description' => 'Planuj i harmonogramuj treści na wszystkich swoich kontach społecznościowych dzięki intuicyjnemu kalendarzowi z funkcją przeciągnij i upuść.',
-        ],
-        'scheduling' => [
-            'title' => 'Inteligentne planowanie',
-            'description' => 'Planuj posty na LinkedIn, X, Instagram, TikTok, YouTube i nie tylko — wszystko z jednego miejsca.',
-        ],
-        'media' => [
-            'title' => 'Bogate multimedia',
-            'description' => 'Publikuj zdjęcia, karuzele, relacje i rolki. Każda platforma automatycznie otrzymuje właściwy format.',
-        ],
-        'video' => [
-            'title' => 'Publikowanie wideo',
-            'description' => 'Prześlij film raz i opublikuj go na TikTok, YouTube Shorts, Instagram Reels i Facebook Reels.',
-        ],
-        'team' => [
-            'title' => 'Zespołowe przestrzenie robocze',
-            'description' => 'Zaproś swój zespół, przypisz role i zarządzaj wieloma markami z osobnych przestrzeni roboczych.',
-        ],
-        'signatures' => [
-            'title' => 'Sygnatury',
-            'description' => 'Zapisuj wielokrotnego użytku sygnatury (hasztagi, linki, zakończenia) i dołączaj je do postów jednym kliknięciem.',
-        ],
-    ],
-    'or_continue_with' => 'Lub kontynuuj przez',
-    'or_continue_with_email' => 'Lub kontynuuj przez e-mail',
-    'google_login' => 'Zaloguj się przez Google',
-    'google_signup' => 'Zarejestruj się przez Google',
-    'github_login' => 'Zaloguj się przez GitHub',
-    'github_signup' => 'Zarejestruj się przez GitHub',
-    'github_email_unavailable' => 'Nie udało się pobrać Twojego adresu e-mail z GitHuba. Ustaw swój adres e-mail w GitHubie jako publiczny lub przyznaj uprawnienie do e-maila, a następnie spróbuj ponownie.',
-    'login' => [
-        'title' => 'Zaloguj się do ai.ther',
-        'page_title' => 'Zaloguj się',
-        'email' => 'Adres e-mail',
-        'password' => 'Hasło',
-        'show_password' => 'Pokaż hasło',
-        'hide_password' => 'Ukryj hasło',
-        'forgot_password' => 'Nie pamiętasz hasła?',
-        'remember_me' => 'Zapamiętaj mnie',
-        'submit' => 'Zaloguj się',
-        'no_account' => 'Nie masz konta?',
-        'sign_up' => 'Zarejestruj się',
-        'description' => 'Wprowadź poniżej swój e-mail i hasło, aby się zalogować',
-    ],
-    'register' => [
-        'title' => 'Utwórz konto ai.ther',
-        'page_title' => 'Rejestracja',
-        'name' => 'Imię i nazwisko',
-        'name_placeholder' => 'Imię i nazwisko',
-        'email' => 'Adres e-mail',
-        'password' => 'Hasło',
-        'show_password' => 'Pokaż hasło',
-        'hide_password' => 'Ukryj hasło',
-        'submit' => 'Utwórz konto',
-        'has_account' => 'Masz już konto?',
-        'log_in' => 'Zaloguj się',
-        'password_requirements' => [
-            'min' => 'Co najmniej :count znaków',
-            'mixed_case' => 'Wielkie i małe litery',
-            'number' => 'Co najmniej 1 cyfra',
-            'symbol' => 'Co najmniej 1 symbol',
-        ],
-        'description' => 'Załóż konto i zacznij planować posty w każdej sieci.',
-        'confirm_password' => 'Confirm password',
-        'selected_plan' => 'Selected plan',
-        'month' => 'month',
-        'year' => 'year',
-        'trial_disclosure' => '7 days free. Cancel before the trial ends and you will not be charged. Card required in the next step.',
-        'annual_payment_disclosure' => 'After signup, choose card for a trial and yearly renewal, or Pix/boleto for one payment with 12 months of access after confirmation.',
-        'change_plan' => 'Change plan',
-        'already_signed_in' => 'Continue with this account?',
-        'already_signed_in_description' => 'You are signed in. Continue with this account and the selected plan, or switch accounts.',
-        'continue_as' => 'Continue as :name (:email)',
-        'sign_out_and_register' => 'Sign out and create another account',
-        'back_to_home' => 'Back to home',
-        'accept_terms' => 'I have read and accept the <a href=":terms_url" target="_blank" rel="noopener" class="font-semibold text-foreground underline underline-offset-4">Terms of Service</a> and the <a href=":privacy_url" target="_blank" rel="noopener" class="font-semibold text-foreground underline underline-offset-4">Privacy Policy</a>.',
-        'signup_with_email' => 'Zarejestruj się przez e-mail',
-    ],
-    'forgot_password' => [
-        'title' => 'Nie pamiętasz hasła',
-        'description' => 'Wprowadź swój e-mail, aby otrzymać link do zresetowania hasła',
-        'page_title' => 'Nie pamiętasz hasła',
-        'email' => 'Adres e-mail',
-        'submit' => 'Wyślij link do resetu hasła',
-        'return_to' => 'Lub wróć do',
-        'log_in' => 'logowania',
-    ],
-    'reset_password' => [
-        'title' => 'Zresetuj hasło',
-        'description' => 'Wprowadź poniżej swoje nowe hasło',
-        'page_title' => 'Zresetuj hasło',
-        'email' => 'E-mail',
-        'password' => 'Hasło',
-        'confirm_password' => 'Potwierdź hasło',
-        'confirm_placeholder' => 'Potwierdź hasło',
-        'submit' => 'Zresetuj hasło',
-    ],
-    'verify_email' => [
-        'title' => 'Zweryfikuj e-mail',
-        'description' => 'Zweryfikuj swój adres e-mail, klikając w link, który właśnie do Ciebie wysłaliśmy.',
-        'page_title' => 'Weryfikacja e-maila',
-        'link_sent' => 'Nowy link weryfikacyjny został wysłany na adres e-mail podany podczas rejestracji.',
-        'resend' => 'Wyślij ponownie e-mail weryfikacyjny',
-        'log_out' => 'Wyloguj się',
-        'sent_to' => 'We sent a verification link to',
-        'change_email' => 'Change email',
-        'new_email' => 'New email',
-        'save_email' => 'Save email',
-    ],
-    'accept_invite' => [
-        'page_title' => 'Zaakceptuj zaproszenie',
-        'title' => 'Otrzymałeś zaproszenie!',
-        'description' => 'Otrzymałeś zaproszenie do przestrzeni roboczej :workspace.',
-        'workspace' => 'Przestrzeń robocza',
-        'your_role' => 'Twoja rola',
-        'email' => 'E-mail',
-        'accept' => 'Zaakceptuj zaproszenie',
-        'decline' => 'Odrzuć zaproszenie',
-        'login_prompt' => 'Zaloguj się lub załóż konto, aby zaakceptować to zaproszenie.',
-        'log_in' => 'Zaloguj się',
-        'create_account' => 'Utwórz konto',
-        'expired_title' => 'To zaproszenie jest już nieważne',
-        'expired_description' => 'Przestrzeń robocza z tego zaproszenia została usunięta. Poproś właściciela konta o nowe zaproszenie, jeśli nadal potrzebujesz dostępu.',
-        'expired_action' => 'Przejdź do strony głównej',
-    ],
-    'email_verified' => [
-        'title' => 'Email verified',
-        'description' => 'Your email address was verified successfully.',
-        'redirecting' => 'You will be redirected to checkout in :seconds seconds.',
-        'continue' => 'Continue to checkout',
-        'redirecting_to_app' => 'You will continue to the app in :seconds seconds.',
-        'continue_to_app' => 'Continue to the app',
-        'redirecting_to_pricing' => 'You can choose how to pay in :seconds seconds.',
-        'continue_to_pricing' => 'Choose payment method',
-    ],
+
     'reviews' => [
         'eyebrow' => '5/5 w G2',
         'heading' => 'Uwielbiany przez tych, co publikują',
@@ -173,4 +54,94 @@ return [
             'quote' => 'Uwielbiam integrację z MCP, bo pozwala mi zarządzać wszystkimi kontami społecznościowymi z poziomu Claude lub ChatGPT.',
         ],
     ],
+
+    'or_continue_with' => 'Lub kontynuuj przez',
+    'or_continue_with_email' => 'Lub kontynuuj przez e-mail',
+    'google_login' => 'Zaloguj się przez Google',
+    'google_signup' => 'Zarejestruj się przez Google',
+    'github_login' => 'Zaloguj się przez GitHub',
+    'github_signup' => 'Zarejestruj się przez GitHub',
+    'github_email_unavailable' => 'Nie udało się pobrać Twojego adresu e-mail z GitHuba. Ustaw swój adres e-mail w GitHubie jako publiczny lub przyznaj uprawnienie do e-maila, a następnie spróbuj ponownie.',
+
+    'login' => [
+        'title' => 'Zaloguj się do ai.ther',
+        'page_title' => 'Zaloguj się',
+        'email' => 'Adres e-mail',
+        'password' => 'Hasło',
+        'show_password' => 'Pokaż hasło',
+        'hide_password' => 'Ukryj hasło',
+        'forgot_password' => 'Nie pamiętasz hasła?',
+        'remember_me' => 'Zapamiętaj mnie',
+        'submit' => 'Zaloguj się',
+        'no_account' => 'Nie masz konta?',
+        'sign_up' => 'Zarejestruj się',
+    ],
+
+    'register' => [
+        'title' => 'Utwórz konto ai.ther',
+        'page_title' => 'Rejestracja',
+        'name' => 'Imię i nazwisko',
+        'name_placeholder' => 'Imię i nazwisko',
+        'email' => 'Adres e-mail',
+        'password' => 'Hasło',
+        'show_password' => 'Pokaż hasło',
+        'hide_password' => 'Ukryj hasło',
+        'submit' => 'Utwórz konto',
+        'has_account' => 'Masz już konto?',
+        'log_in' => 'Zaloguj się',
+        'password_requirements' => [
+            'min' => 'Co najmniej :count znaków',
+            'mixed_case' => 'Wielkie i małe litery',
+            'number' => 'Co najmniej 1 cyfra',
+            'symbol' => 'Co najmniej 1 symbol',
+        ],
+    ],
+
+    'forgot_password' => [
+        'title' => 'Nie pamiętasz hasła',
+        'description' => 'Wprowadź swój e-mail, aby otrzymać link do zresetowania hasła',
+        'page_title' => 'Nie pamiętasz hasła',
+        'email' => 'Adres e-mail',
+        'submit' => 'Wyślij link do resetu hasła',
+        'return_to' => 'Lub wróć do',
+        'log_in' => 'logowania',
+    ],
+
+    'reset_password' => [
+        'title' => 'Zresetuj hasło',
+        'description' => 'Wprowadź poniżej swoje nowe hasło',
+        'page_title' => 'Zresetuj hasło',
+        'email' => 'E-mail',
+        'password' => 'Hasło',
+        'confirm_password' => 'Potwierdź hasło',
+        'confirm_placeholder' => 'Potwierdź hasło',
+        'submit' => 'Zresetuj hasło',
+    ],
+
+    'verify_email' => [
+        'title' => 'Zweryfikuj e-mail',
+        'description' => 'Zweryfikuj swój adres e-mail, klikając w link, który właśnie do Ciebie wysłaliśmy.',
+        'page_title' => 'Weryfikacja e-maila',
+        'link_sent' => 'Nowy link weryfikacyjny został wysłany na adres e-mail podany podczas rejestracji.',
+        'resend' => 'Wyślij ponownie e-mail weryfikacyjny',
+        'log_out' => 'Wyloguj się',
+    ],
+
+    'accept_invite' => [
+        'page_title' => 'Zaakceptuj zaproszenie',
+        'title' => 'Otrzymałeś zaproszenie!',
+        'description' => 'Otrzymałeś zaproszenie do przestrzeni roboczej :workspace.',
+        'workspace' => 'Przestrzeń robocza',
+        'your_role' => 'Twoja rola',
+        'email' => 'E-mail',
+        'accept' => 'Zaakceptuj zaproszenie',
+        'decline' => 'Odrzuć zaproszenie',
+        'login_prompt' => 'Zaloguj się lub załóż konto, aby zaakceptować to zaproszenie.',
+        'log_in' => 'Zaloguj się',
+        'create_account' => 'Utwórz konto',
+        'expired_title' => 'To zaproszenie jest już nieważne',
+        'expired_description' => 'Przestrzeń robocza z tego zaproszenia została usunięta. Poproś właściciela konta o nowe zaproszenie, jeśli nadal potrzebujesz dostępu.',
+        'expired_action' => 'Przejdź do strony głównej',
+    ],
+
 ];

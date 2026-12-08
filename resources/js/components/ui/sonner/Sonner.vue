@@ -19,6 +19,13 @@ const props = defineProps<ToasterProps>()
     position="top-center"
     offset="16px"
     close-button
+    :toast-options="{
+      classes: {
+        toast: '!text-sm',
+        actionButton:
+          '!ms-1.5 !h-auto !self-center !bg-transparent !p-0 !text-sm !leading-[1.5] !font-medium !text-primary-text hover:!text-primary-text-hover hover:underline',
+      },
+    }"
     :style="{
       '--width': '480px',
       '--normal-bg': 'var(--popover)',
@@ -60,12 +67,21 @@ const props = defineProps<ToasterProps>()
 </template>
 
 <style>
-/* Indies sticker toast — ink 2px border + solid offset ink shadow, no blur. */
-[data-sonner-toast] {
-  border-width: 2px !important;
-  border-radius: var(--radius-lg) !important;
-  box-shadow: 4px 4px 0 0 #3a2444 !important;
-  font-weight: 500;
+[data-sonner-toaster] [data-sonner-toast][data-styled="true"] {
+  align-items: flex-start;
+  gap: 8px;
+  padding: 12px 16px 12px 12px;
+  border: 2px solid var(--foreground);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 21px;
+}
+
+[data-sonner-toaster] [data-sonner-toast] [data-button] {
+  border: 2px solid var(--foreground);
+  box-shadow: var(--shadow-2xs);
 }
 
 [data-sonner-toaster] [data-sonner-toast] [data-icon] {
@@ -140,24 +156,6 @@ const props = defineProps<ToasterProps>()
 }
 
 [data-sonner-toast][data-type="info"] [data-icon] {
-  color: #5b21b6 !important;
-}
-
-/* Action / cancel buttons inside a toast pick up the indies button look. */
-[data-sonner-toast] [data-button] {
-  border: 2px solid #3a2444 !important;
-  box-shadow: 1px 1px 0 0 #3a2444 !important;
-  font-weight: 600;
-}
-
-@media (max-width: 600px) {
-  [data-sonner-toaster] {
-    width: auto !important;
-    max-width: calc(100vw - 32px) !important;
-  }
-
-  [data-sonner-toast] {
-    width: 100% !important;
-  }
+  color: var(--info) !important;
 }
 </style>

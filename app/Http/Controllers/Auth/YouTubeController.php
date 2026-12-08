@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Auth;
 
 use App\Enums\SocialAccount\Platform as SocialPlatform;
-use App\Services\Social\TokenRedactor;
 use App\Support\Social\PendingConnection;
 use Exception;
 use Illuminate\Http\RedirectResponse;
@@ -21,12 +20,6 @@ class YouTubeController extends SocialController
     protected string $driver = 'google';
 
     protected SocialPlatform $platform = SocialPlatform::YouTube;
-
-    protected array $scopes = [
-        'https://www.googleapis.com/auth/youtube.upload',
-        'https://www.googleapis.com/auth/youtube.readonly',
-        'https://www.googleapis.com/auth/yt-analytics.readonly',
-    ];
 
     public function connect(Request $request): Response
     {
@@ -48,7 +41,7 @@ class YouTubeController extends SocialController
         try {
             $socialUser = Socialite::driver($this->driver)->user();
 
-            $scopes = $this->reportedScopes($socialUser->approvedScopes, $this->scopes);
+            $scopes = $this->reportedScopes($socialUser->approvedScopes);
             $refusal = $this->refusalForMissingPublishScopes($scopes);
 
             if ($refusal !== null) {
@@ -83,8 +76,8 @@ class YouTubeController extends SocialController
             ), $channels), $this->reconnectAccount($workspace), 'channel_not_found');
         } catch (Exception $e) {
             Log::error('YouTube OAuth Error', [
-                'error' => TokenRedactor::redact($e->getMessage()),
-                'trace' => TokenRedactor::redact($e->getTraceAsString()),
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
             ]);
 
             return $this->failConnection('error_connecting');
@@ -95,11 +88,7 @@ class YouTubeController extends SocialController
     {
         return Inertia::location(
             Socialite::driver($this->driver)
-                ->scopes($this->scopes)
-                // Always show the chooser: the same Google app serves YouTube
-                // and Business, so a silent re-auth would hand back whichever
-                // account was used last. Never ask to merge previously granted
-                // scopes — this flow only wants the YouTube ones.
+                ->scopes($this->consentScopes())
                 ->with([
                     'access_type' => 'offline',
                     'prompt' => 'select_account consent',
@@ -121,7 +110,7 @@ class YouTubeController extends SocialController
             if ($response->failed()) {
                 Log::error('YouTube channels fetch failed', [
                     'status' => $response->status(),
-                    'body' => TokenRedactor::redact($response->body()),
+                    'body' => $response->body(),
                 ]);
 
                 return [];
@@ -139,7 +128,7 @@ class YouTubeController extends SocialController
             ])->toArray();
         } catch (Exception $e) {
             Log::error('YouTube channels fetch error', [
-                'error' => TokenRedactor::redact($e->getMessage()),
+                'error' => $e->getMessage(),
             ]);
 
             return [];

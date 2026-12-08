@@ -127,7 +127,7 @@ return [
     |
     */
 
-    'cookie' => env('SESSION_COOKIE', 'ai-ther-session'),
+    'cookie' => env('SESSION_COOKIE', 'trypost-session'),
 
     /*
     |--------------------------------------------------------------------------

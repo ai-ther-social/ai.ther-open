@@ -24,9 +24,7 @@ class PostPublished extends Mailable implements ShouldQueue
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: __('mail.post_published.subject', [
-                'workspace' => $this->post->workspace->name,
-            ], $this->locale),
+            subject: __('mail.post_published.subject', ['workspace' => $this->post->workspace->name]),
         );
     }
 
@@ -34,14 +32,11 @@ class PostPublished extends Mailable implements ShouldQueue
     {
         $this->post->loadMissing('socialAccount');
 
-        // One post is one destination, so the email shows exactly one channel:
-        // the network, and the account or page it belongs to.
         return new Content(
             view: 'mail.post-published',
             with: [
-                'title' => __('mail.post_published.title', [], $this->locale),
-                'previewText' => __('mail.post_published.preview', [], $this->locale),
-                'locale' => $this->locale,
+                'title' => __('mail.post_published.title'),
+                'previewText' => __('mail.post_published.preview'),
                 'workspaceName' => $this->post->workspace->name,
                 'publication' => [
                     'accountName' => $this->post->display_name,

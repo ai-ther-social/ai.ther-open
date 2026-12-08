@@ -3,56 +3,18 @@
 declare(strict_types=1);
 
 return [
-    'mentioned' => [
-        'subject' => ':name さんが ai.ther であなたにメンションしました',
-        'title' => ':name さんがあなたにメンションしました',
-        'intro' => ':name さんが投稿のコメントであなたにメンションしました。',
-        'cta' => 'コメントを表示',
-        'body' => ':name left a mention for you next to a post.',
+
+    'layout' => [
+        'tagline' => ':brandチームより送信',
+        'manage_notifications' => '通知設定',
+        'signoff' => 'よろしくお願いいたします。',
+        'team' => 'ai.ther チーム',
     ],
-    'workspace_connections_disconnected' => [
-        'subject' => '{1} :workspace で :count 件のアカウントを再接続する必要があります|[2,*] :workspace で :count 件のアカウントを再接続する必要があります',
-        'title' => 'アカウントの再接続が必要です',
-        'intro' => '<strong>:workspace</strong> ワークスペースの以下のソーシャルアカウントが接続解除されており、再接続が必要です:',
-        'reasons_title' => '次の理由が考えられます:',
-        'reason_expired' => 'アクセストークンの有効期限が切れた',
-        'reason_revoked' => 'プラットフォーム上で ai.ther へのアクセスを取り消した',
-        'reason_changed' => 'プラットフォームが認証要件を変更した',
-        'reconnect_cta' => '投稿のスケジュールと公開を続けるには、これらのアカウントを再接続してください。',
-        'button' => 'アカウントを再接続',
-        'heading' => 'アカウントの再接続が必要です',
-    ],
-    'brand' => [
-        'messenger' => 'message delivered',
-        'manage_notifications' => 'Manage notifications',
-        'footer' => '© :year ai.ther. Your social publishing flow, in one place.',
-    ],
-    'verification' => [
-        'subject' => 'Verify your email address',
-        'title' => 'Confirm your place in ai.ther',
-        'preview' => 'Verify your email to continue to your selected plan.',
-        'greeting' => 'Hi, :name.',
-        'body' => 'Confirm this email address so we can keep your account secure and take you to the next step.',
-        'button' => 'Verify email',
-        'ignore' => 'If you did not create an ai.ther account, you can ignore this message.',
-    ],
-    'password_reset' => [
-        'subject' => 'パスワードを再設定してください',
-        'title' => 'Create a new password',
-        'preview' => 'パスワードを再設定してください。',
-        'greeting' => ':name さん、こんにちは。',
-        'body' => 'パスワード再設定のリクエストを受け取りました。下のボタンから新しいパスワードを設定してください。',
-        'button' => 'パスワードを再設定',
-        'ignore' => 'If you did not request this change, no action is needed.',
-        'expiry' => 'このリンクは 60 分で無効になります。心当たりがない場合は、このメールを無視してください。',
-    ],
+
     'account_disconnected' => [
         'subject' => ':workspace の :platform アカウントの再接続が必要です',
         'title' => ':platform アカウントの再接続が必要です',
         'preview' => ':workspace の :platform アカウントを再接続すると、投稿の予約を続けられます。',
-        'body' => 'The :platform account :account was disconnected from the :workspace workspace.',
-        'note' => 'Scheduled posts for this account may not publish until the connection is restored.',
-        'button' => 'アカウントを再接続',
         'heading' => 'アカウントが切断されました',
         'intro' => '以下のアカウントがワークスペース :workspace から切断されました。',
         'reasons_title' => '考えられる原因:',
@@ -60,57 +22,9 @@ return [
         'reason_revoked' => 'ai.ther のアクセス権を取り消した',
         'reason_error' => '認証エラーが発生した',
         'reconnect_cta' => 'アカウントを再接続すると、投稿の予約と公開を続けられます。',
-    ],
-    'post_published' => [
-        'subject' => ':workspace で投稿が公開されました',
-        'title' => '投稿が公開されました',
-        'preview' => '投稿が正常に公開されました。',
-        'body' => 'ワークスペース :workspace の投稿が正常に公開されました。',
-        'view' => 'View post',
-        'button' => 'SNSで投稿を見る',
-        'heading' => '投稿が公開されました',
-        'open_in_app' => 'ai.therで開く',
-    ],
-    'post_publish_failed' => [
-        'subject' => ':workspace で投稿の公開に失敗しました',
-        'title' => '投稿の公開に失敗しました',
-        'preview' => '投稿の公開に失敗しました',
-        'body' => ':workspace の投稿を公開できませんでした。',
-        'button' => '投稿を見る',
-        'heading' => '投稿の公開に失敗しました',
-    ],
-    'post_at_risk' => [
-        'subject' => '{1} :workspace で :count 件の投稿が公開できない可能性があります|[0,*] :workspace で :count 件の投稿が公開できない可能性があります',
-        'title' => '投稿が公開できない可能性があります',
-        'intro' => '予約済みの投稿を公開するには、ワークスペース :workspace の次のアカウントを再接続する必要があります。',
-        'reconnect_cta' => '予約投稿を逃さないよう、今すぐこれらのアカウントを再接続してください。',
         'button' => 'アカウントを再接続',
-        'schedule' => '{1} :count post scheduled: :times UTC|[2,*] :count posts scheduled: :times UTC',
-        'heading' => '投稿が公開できない可能性があります',
-        'posts_label' => '{1} :count 件の予約投稿: :times (:timezone)|[0,*] :count 件の予約投稿: :times (:timezone)',
     ],
-    'workspace_invite' => [
-        'subject' => ':workspace への招待が届いています',
-        'title' => ':workspace への招待が届いています',
-        'body' => 'You were invited to collaborate in the :account workspace.',
-        'role' => '<strong>:role</strong> として招待されました。',
-        'button' => '招待を承認',
-        'preview' => ':workspace への招待が届いています',
-        'heading' => '招待が届いています',
-        'intro' => 'ワークスペース <strong>:workspace</strong> での共同作業に招待されました。',
-        'roles' => [
-            'admin' => '管理者',
-            'member' => 'メンバー',
-            'needs_approval' => 'メンバー（投稿は承認が必要）',
-        ],
-        'expiry' => 'この招待は 7 日間有効です。',
-    ],
-    'layout' => [
-        'tagline' => ':brandチームより送信',
-        'manage_notifications' => '通知設定',
-        'signoff' => 'よろしくお願いいたします。',
-        'team' => 'ai.ther チーム',
-    ],
+
     'email_verification' => [
         'subject' => 'メールアドレスを確認してください',
         'preview' => 'メールアドレスをご確認ください。',
@@ -119,6 +33,26 @@ return [
         'button' => 'メールアドレスを確認',
         'ignore' => 'アカウントを作成していない場合は、このメールを無視してください。',
     ],
+
+    'password_reset' => [
+        'subject' => 'パスワードを再設定してください',
+        'preview' => 'パスワードを再設定してください。',
+        'greeting' => ':name さん、こんにちは。',
+        'body' => 'パスワード再設定のリクエストを受け取りました。下のボタンから新しいパスワードを設定してください。',
+        'button' => 'パスワードを再設定',
+        'expiry' => 'このリンクは 60 分で無効になります。心当たりがない場合は、このメールを無視してください。',
+    ],
+
+    'post_at_risk' => [
+        'subject' => '{1} :workspace で :count 件の投稿が公開できない可能性があります|[0,*] :workspace で :count 件の投稿が公開できない可能性があります',
+        'title' => '投稿が公開できない可能性があります',
+        'heading' => '投稿が公開できない可能性があります',
+        'intro' => '予約済みの投稿を公開するには、ワークスペース :workspace の次のアカウントを再接続する必要があります。',
+        'posts_label' => '{1} :count 件の予約投稿: :times (:timezone)|[0,*] :count 件の予約投稿: :times (:timezone)',
+        'reconnect_cta' => '予約投稿を逃さないよう、今すぐこれらのアカウントを再接続してください。',
+        'button' => 'アカウントを再接続',
+    ],
+
     'post_note_added' => [
         'subject' => ':author さんが投稿にメモを追加しました',
         'title' => ':author さんからの新しいメモ',
@@ -127,6 +61,19 @@ return [
         'post_title' => '投稿',
         'post_without_text' => 'この投稿にはまだテキストがありません。',
         'button' => 'メモを見る',
+        'mention_everyone' => '全員',
+        'mention_unknown' => '不明',
+    ],
+    'post_note_mentioned' => [
+        'subject' => ':author さんがメモであなたをメンションしました',
+        'title' => ':author さんがあなたをメンションしました',
+        'heading' => 'メモであなたがメンションされました',
+        'body' => ':author さんがワークスペース :workspace の投稿のメモであなたをメンションしました。',
+        'post_title' => '投稿',
+        'post_without_text' => 'この投稿にはまだテキストがありません。',
+        'button' => 'メモを見る',
+        'mention_everyone' => '全員',
+        'mention_unknown' => '不明',
     ],
     'post_approval_requested' => [
         'subject' => ':nameさんが投稿の承認を依頼しました',
@@ -141,6 +88,7 @@ return [
         'post_without_text' => 'この投稿にはまだテキストがありません。',
         'button' => '承認待ちの投稿を見る',
     ],
+
     'post_approved' => [
         'subject' => ':nameさんがあなたの投稿を承認しました',
         'title' => '投稿が承認されました',
@@ -153,6 +101,7 @@ return [
         'publishing_now' => '今すぐ公開中',
         'button' => 'キューで見る',
     ],
+
     'post_rejected' => [
         'subject' => ':nameさんがあなたの投稿を承認しませんでした',
         'title' => '投稿は承認されませんでした',
@@ -162,10 +111,31 @@ return [
         'channel' => 'チャンネル',
         'button' => '下書きで見る',
     ],
+
     'post_preview' => [
         'no_text' => 'テキストのない投稿',
         'error' => 'エラーの詳細',
     ],
+
+    'post_publish_failed' => [
+        'subject' => ':workspace で投稿の公開に失敗しました',
+        'title' => '投稿の公開に失敗しました',
+        'preview' => '投稿の公開に失敗しました',
+        'heading' => '投稿の公開に失敗しました',
+        'body' => ':workspace の投稿を公開できませんでした。',
+        'button' => '投稿を見る',
+    ],
+
+    'post_published' => [
+        'subject' => ':workspace で投稿が公開されました',
+        'title' => '投稿が公開されました',
+        'preview' => '投稿が正常に公開されました。',
+        'heading' => '投稿が公開されました',
+        'body' => 'ワークスペース :workspace の投稿が正常に公開されました。',
+        'button' => 'SNSで投稿を見る',
+        'open_in_app' => 'ai.therで開く',
+    ],
+
     'webhook_paused' => [
         'subject' => 'Webhookを一時停止しました: :endpoint',
         'title' => '連続した失敗のためWebhookを一時停止しました',
@@ -175,4 +145,30 @@ return [
         'next_steps' => 'Endpointを確認し、Webhookの詳細ページから再度有効にしてください。',
         'button' => 'Webhookを見る',
     ],
+
+    'workspace_connections_disconnected' => [
+        'subject' => '{1} :workspace で :count 件のアカウントを再接続する必要があります|[0,*] :workspace で :count 件のアカウントを再接続する必要があります',
+        'title' => 'アカウントの再接続が必要です',
+        'heading' => 'アカウントの再接続が必要です',
+        'intro' => '<strong>:workspace</strong> ワークスペースの以下のソーシャルアカウントが接続解除されており、再接続が必要です:',
+        'reasons_title' => '次の理由が考えられます:',
+        'reason_expired' => 'アクセストークンの有効期限が切れた',
+        'reason_revoked' => 'プラットフォーム上で ai.ther へのアクセスを取り消した',
+        'reason_changed' => 'プラットフォームが認証要件を変更した',
+        'reconnect_cta' => '投稿のスケジュールと公開を続けるには、これらのアカウントを再接続してください。',
+        'button' => 'アカウントを再接続',
+    ],
+
+    'workspace_invite' => [
+        'subject' => ':workspace への招待が届いています',
+        'title' => ':workspace への招待が届いています',
+        'preview' => ':workspace への招待が届いています',
+        'heading' => '招待が届いています',
+        'intro' => 'ワークスペース <strong>:workspace</strong> での共同作業に招待されました。',
+        'role' => '<strong>:role</strong> として招待されました。',
+        'roles' => ['admin' => '管理者', 'member' => 'メンバー', 'needs_approval' => 'メンバー（投稿は承認が必要）'],
+        'button' => '招待を承認',
+        'expiry' => 'この招待は 7 日間有効です。',
+    ],
+
 ];

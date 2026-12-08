@@ -6,14 +6,12 @@ namespace App\Actions\User;
 
 use App\Actions\Workspace\CreateWorkspace;
 use App\Enums\Account\LifecycleStage;
-use App\Enums\Plan\Slug;
 use App\Enums\PostHog\UserEvent;
 use App\Enums\User\Locale;
 use App\Enums\User\TimeFormat;
 use App\Enums\User\WeekStart;
 use App\Jobs\PostHog\SyncUser;
 use App\Models\Account;
-use App\Models\Plan;
 use App\Models\User;
 use App\Services\PostHogService;
 use App\Support\Timezone;
@@ -22,7 +20,7 @@ use Illuminate\Support\Facades\DB;
 class CreateUser
 {
     /**
-     * @param  array{name: string, email: string, password?: string, google_id?: string, github_id?: string, email_verified_at?: \DateTimeInterface|null, is_invite?: bool, plan_slug?: string, registration_ip?: string|null, locale?: string}  $data
+     * @param  array{name: string, email: string, password?: string, google_id?: string, github_id?: string, email_verified_at?: \DateTimeInterface|null, is_invite?: bool, registration_ip?: string|null, locale?: string|null, timezone?: string|null, week_starts_on?: string|null, time_format?: string|null}  $data
      * @param  array<string, string>  $attributionParameters  UTM parameters and ad click IDs (gclid, fbclid, etc.) captured before signup
      */
     public static function execute(array $data, array $attributionParameters = []): User
@@ -30,9 +28,6 @@ class CreateUser
         $isInviteRegistration = (bool) data_get($data, 'is_invite', false);
 
         $user = DB::transaction(function () use ($data, $attributionParameters, $isInviteRegistration): User {
-            $requiresCardForTrial = (bool) config('trypost.billing.require_card_for_trial', true);
-            $selectedPlan = Slug::tryFrom((string) data_get($data, 'plan_slug'));
-            $selectedPlan = $selectedPlan?->isLaunchTier() === true ? $selectedPlan : Slug::default();
             $accountAttributes = [
                 'name' => data_get($data, 'name')."'s Account",
             ];
@@ -42,21 +37,9 @@ class CreateUser
                 $accountAttributes['lifecycle_stage_changed_at'] = now();
             }
 
-            if (! $isInviteRegistration) {
-                $accountAttributes['plan_id'] = Plan::where('slug', $selectedPlan)->value('id');
-            }
-
-            if (! $requiresCardForTrial && ! $isInviteRegistration) {
-                $accountAttributes['trial_ends_at'] = now()->addDays((int) config('cashier.trial_days'));
-            }
-
             $account = Account::query()->forceCreate($accountAttributes);
 
-            // Fall back to the language the signup form was rendered in, so the
-            // clock matches what the visitor actually saw.
-            $locale = Locale::tryFrom((string) data_get($data, 'locale'))
-                ?? Locale::tryFrom(app()->getLocale())
-                ?? Locale::DEFAULT;
+            $locale = Locale::tryFrom((string) data_get($data, 'locale')) ?? Locale::DEFAULT;
 
             $user = User::create(array_merge([
                 'name' => data_get($data, 'name'),

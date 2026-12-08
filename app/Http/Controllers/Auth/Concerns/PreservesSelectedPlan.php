@@ -9,38 +9,52 @@ use Illuminate\Http\Request;
 
 trait PreservesSelectedPlan
 {
-    private const SESSION_KEY = 'selected_plan_slug';
+    private const string SELECTED_PLAN_SESSION_KEY = 'selected_plan_slug';
 
-    private function storeSelectedPlan(Request $request): Slug
+    private function storeSelectedPlan(Request $request, bool $forgetWhenMissing = false): void
     {
-        $selectedPlan = $this->resolveSelectedPlan($request->string('plan')->toString());
+        if (! $request->filled('plan')) {
+            if ($forgetWhenMissing) {
+                $request->session()->forget(self::SELECTED_PLAN_SESSION_KEY);
+            }
 
-        $request->session()->put(self::SESSION_KEY, $selectedPlan->value);
+            return;
+        }
 
-        return $selectedPlan;
+        $slug = Slug::tryFrom((string) $request->input('plan'));
+
+        if ($slug !== null && $slug->isLaunchTier()) {
+            $request->session()->put(self::SELECTED_PLAN_SESSION_KEY, $slug->value);
+
+            return;
+        }
+
+        $request->session()->forget(self::SELECTED_PLAN_SESSION_KEY);
     }
 
-    private function selectedPlan(?Slug $default = null): Slug
+    private function selectedPlan(?Request $request = null): ?Slug
     {
-        return $this->resolveSelectedPlan((string) session(self::SESSION_KEY), $default);
+        if ($request !== null && $request->filled('plan')) {
+            $querySlug = Slug::tryFrom((string) $request->query('plan'));
+
+            if ($querySlug !== null && $querySlug->isLaunchTier()) {
+                return $querySlug;
+            }
+        }
+
+        $value = ($request?->session() ?? session())->get(self::SELECTED_PLAN_SESSION_KEY);
+
+        if (! is_string($value)) {
+            return null;
+        }
+
+        $slug = Slug::tryFrom($value);
+
+        return $slug !== null && $slug->isLaunchTier() ? $slug : null;
     }
 
-    private function hasSelectedPlan(): bool
+    private function forgetSelectedPlan(?Request $request = null): void
     {
-        return session()->has(self::SESSION_KEY);
-    }
-
-    private function forgetSelectedPlan(): void
-    {
-        session()->forget(self::SESSION_KEY);
-    }
-
-    private function resolveSelectedPlan(?string $value, ?Slug $default = null): Slug
-    {
-        $selectedPlan = Slug::tryFrom((string) $value);
-
-        return $selectedPlan?->isLaunchTier() === true
-            ? $selectedPlan
-            : ($default ?? Slug::default());
+        ($request?->session() ?? session())->forget(self::SELECTED_PLAN_SESSION_KEY);
     }
 }

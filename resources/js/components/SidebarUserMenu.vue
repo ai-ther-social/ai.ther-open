@@ -3,7 +3,9 @@ import { usePage } from '@inertiajs/vue3';
 import { IconAlertTriangle } from '@tabler/icons-vue';
 import { computed, ref } from 'vue';
 
-import SidebarCollapseToggle from '@/components/SidebarCollapseToggle.vue';
+import SidebarCollapseToggle from '@/components/app/SidebarCollapseToggle.vue';
+import WorkspaceMenuContent from '@/components/app/WorkspaceMenuContent.vue';
+import WorkspaceUpgradeDialog from '@/components/app/workspaces/WorkspaceUpgradeDialog.vue';
 import { Avatar } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import {
@@ -11,10 +13,8 @@ import {
     DropdownMenuContent,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import WorkspaceMenuContent from '@/components/WorkspaceMenuContent.vue';
-import WorkspaceUpgradeDialog from '@/components/workspaces/WorkspaceUpgradeDialog.vue';
-import { useWorkspaceAbilities } from '@/composables/useWorkspaceAbilities';
-import { useWorkspaceLimit } from '@/composables/useWorkspaceLimit';
+import { useWorkspaceAbilities } from '@/composables/app/useWorkspaceAbilities';
+import { useWorkspaceLimit } from '@/composables/app/useWorkspaceLimit';
 import { portal } from '@/routes/app/billing';
 import type { User } from '@/types';
 
@@ -42,6 +42,12 @@ const { createOrUpgrade } = useWorkspaceLimit(
 );
 
 const workspaceUpgradeDialogOpen = ref(false);
+
+const isMenuOpen = ref(false);
+
+const closeMenu = (): void => {
+    isMenuOpen.value = false;
+};
 
 const openWorkspaceUpgradeDialog = (): void => {
     workspaceUpgradeDialogOpen.value = true;
@@ -80,11 +86,11 @@ const handleCreateWorkspace = (): void => {
         <div
             class="flex items-center gap-2 border-t border-sidebar-border px-4 py-2.5 group-data-[collapsible=icon]:flex-col-reverse group-data-[collapsible=icon]:gap-1 group-data-[collapsible=icon]:px-2.5"
         >
-            <DropdownMenu>
+            <DropdownMenu v-model:open="isMenuOpen">
                 <DropdownMenuTrigger as-child>
                     <button
                         type="button"
-                        class="-ms-1.5 flex min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-lg py-1 ps-2 pe-0 text-start outline-hidden transition-control hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-sidebar-ring data-[state=open]:bg-sidebar-accent group-data-[collapsible=icon]:ms-0 group-data-[collapsible=icon]:flex-none group-data-[collapsible=icon]:py-0 group-data-[collapsible=icon]:ps-0"
+                        class="-ms-1.5 flex min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-lg py-1 ps-2 pe-0 text-start outline-hidden transition-control hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-sidebar-ring data-[state=open]:bg-sidebar-accent group-data-[collapsible=icon]:ms-0 group-data-[collapsible=icon]:size-8 group-data-[collapsible=icon]:flex-none group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:gap-0 group-data-[collapsible=icon]:p-0"
                         data-test="sidebar-menu-button"
                         data-testid="sidebar-workspace-menu"
                     >
@@ -125,6 +131,7 @@ const handleCreateWorkspace = (): void => {
                         :workspaces="workspaces"
                         :can-create-workspace="canCreateWorkspace"
                         @create-workspace="handleCreateWorkspace"
+                        @close="closeMenu"
                     />
                 </DropdownMenuContent>
             </DropdownMenu>

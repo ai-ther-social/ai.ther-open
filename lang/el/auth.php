@@ -3,152 +3,33 @@
 declare(strict_types=1);
 
 return [
+
+    /*
+    |--------------------------------------------------------------------------
+    | Authentication Language Lines
+    |--------------------------------------------------------------------------
+    |
+    | The following language lines are used during authentication for various
+    | messages that we need to display to the user. You are free to modify
+    | these language lines according to your application's requirements.
+    |
+    */
+
     'failed' => 'Αυτά τα στοιχεία δεν ταιριάζουν με τα αρχεία μας.',
     'password' => 'Ο κωδικός πρόσβασης που δώσατε είναι εσφαλμένος.',
     'throttle' => 'Πάρα πολλές προσπάθειες σύνδεσης. Παρακαλούμε δοκιμάστε ξανά σε :seconds δευτερόλεπτα.',
+    'blocked' => 'Αυτός ο λογαριασμός έχει ανασταλεί. Επικοινώνησε με την υποστήριξη αν πιστεύεις ότι πρόκειται για λάθος.',
+    'blocked_title' => 'Ο λογαριασμός σου έχει ανασταλεί',
+    'blocked_help' => 'Επικοινώνησε με την υποστήριξη αν πιστεύεις ότι πρόκειται για λάθος.',
+    'blocked_contact' => 'Επικοινώνησε με την υποστήριξη',
+
     'flash' => [
         'welcome' => 'Καλώς ήρθατε στο ai.ther!',
         'welcome_trial' => 'Καλώς ήρθατε στο ai.ther! Η δοκιμαστική σας περίοδος ξεκίνησε.',
     ],
+
     'legal' => 'Συνεχίζοντας, συμφωνείτε με τους <a href=":terms_url" target="_blank">Όρους Χρήσης</a> και την <a href=":privacy_url" target="_blank">Πολιτική Απορρήτου</a> μας.',
-    'slides' => [
-        'calendar' => [
-            'title' => 'Οπτικό ημερολόγιο',
-            'description' => 'Σχεδιάστε και προγραμματίστε το περιεχόμενό σας με ένα διαισθητικό ημερολόγιο drag-and-drop σε όλους τους λογαριασμούς κοινωνικών δικτύων σας.',
-        ],
-        'scheduling' => [
-            'title' => 'Έξυπνος προγραμματισμός',
-            'description' => 'Προγραμματίστε δημοσιεύσεις σε LinkedIn, X, Instagram, TikTok, YouTube και άλλα — όλα από ένα μέρος.',
-        ],
-        'media' => [
-            'title' => 'Πλούσια πολυμέσα',
-            'description' => 'Δημοσιεύστε εικόνες, carousels, stories και reels. Κάθε πλατφόρμα λαμβάνει αυτόματα τη σωστή μορφή.',
-        ],
-        'video' => [
-            'title' => 'Δημοσίευση βίντεο',
-            'description' => 'Μεταφορτώστε βίντεο μία φορά και δημοσιεύστε σε TikTok, YouTube Shorts, Instagram Reels και Facebook Reels.',
-        ],
-        'team' => [
-            'title' => 'Workspaces ομάδας',
-            'description' => 'Προσκαλέστε την ομάδα σας, αναθέστε ρόλους και διαχειριστείτε πολλές μάρκες από ξεχωριστά workspaces.',
-        ],
-        'signatures' => [
-            'title' => 'Υπογραφές',
-            'description' => 'Αποθηκεύστε επαναχρησιμοποιήσιμες υπογραφές (hashtags, συνδέσμους, κλεισίματα) και προσθέστε τις στις δημοσιεύσεις με ένα κλικ.',
-        ],
-    ],
-    'or_continue_with' => 'Ή συνεχίστε με',
-    'or_continue_with_email' => 'Ή συνεχίστε με email',
-    'google_login' => 'Σύνδεση με Google',
-    'google_signup' => 'Εγγραφή με Google',
-    'github_login' => 'Σύνδεση με GitHub',
-    'github_signup' => 'Εγγραφή με GitHub',
-    'github_email_unavailable' => 'Δεν ήταν δυνατή η ανάκτηση του email σας από το GitHub. Κάντε δημόσιο το email σας στο GitHub ή παραχωρήστε το scope email και δοκιμάστε ξανά.',
-    'login' => [
-        'title' => 'Σύνδεση στο ai.ther',
-        'page_title' => 'Σύνδεση',
-        'email' => 'Διεύθυνση email',
-        'password' => 'Κωδικός πρόσβασης',
-        'show_password' => 'Εμφάνιση κωδικού',
-        'hide_password' => 'Απόκρυψη κωδικού',
-        'forgot_password' => 'Ξεχάσατε τον κωδικό;',
-        'remember_me' => 'Να με θυμάσαι',
-        'submit' => 'Σύνδεση',
-        'no_account' => 'Δεν έχετε λογαριασμό;',
-        'sign_up' => 'Εγγραφή',
-        'description' => 'Εισάγετε το email και τον κωδικό πρόσβασής σας παρακάτω για να συνδεθείτε',
-    ],
-    'register' => [
-        'title' => 'Δημιουργία λογαριασμού ai.ther',
-        'page_title' => 'Εγγραφή',
-        'name' => 'Όνομα',
-        'name_placeholder' => 'Ονοματεπώνυμο',
-        'email' => 'Διεύθυνση email',
-        'password' => 'Κωδικός πρόσβασης',
-        'show_password' => 'Εμφάνιση κωδικού',
-        'hide_password' => 'Απόκρυψη κωδικού',
-        'submit' => 'Δημιουργία λογαριασμού',
-        'has_account' => 'Έχετε ήδη λογαριασμό;',
-        'log_in' => 'Σύνδεση',
-        'password_requirements' => [
-            'min' => 'Τουλάχιστον :count χαρακτήρες',
-            'mixed_case' => 'Κεφαλαία και πεζά γράμματα',
-            'number' => 'Τουλάχιστον 1 αριθμός',
-            'symbol' => 'Τουλάχιστον 1 σύμβολο',
-        ],
-        'description' => 'Δημιουργήστε τον λογαριασμό σας και ξεκινήστε να προγραμματίζετε δημοσιεύσεις σε κάθε δίκτυο.',
-        'confirm_password' => 'Confirm password',
-        'selected_plan' => 'Selected plan',
-        'month' => 'month',
-        'year' => 'year',
-        'trial_disclosure' => '7 days free. Cancel before the trial ends and you will not be charged. Card required in the next step.',
-        'annual_payment_disclosure' => 'After signup, choose card for a trial and yearly renewal, or Pix/boleto for one payment with 12 months of access after confirmation.',
-        'change_plan' => 'Change plan',
-        'already_signed_in' => 'Continue with this account?',
-        'already_signed_in_description' => 'You are signed in. Continue with this account and the selected plan, or switch accounts.',
-        'continue_as' => 'Continue as :name (:email)',
-        'sign_out_and_register' => 'Sign out and create another account',
-        'back_to_home' => 'Back to home',
-        'accept_terms' => 'I have read and accept the <a href=":terms_url" target="_blank" rel="noopener" class="font-semibold text-foreground underline underline-offset-4">Terms of Service</a> and the <a href=":privacy_url" target="_blank" rel="noopener" class="font-semibold text-foreground underline underline-offset-4">Privacy Policy</a>.',
-        'signup_with_email' => 'Εγγραφή με email',
-    ],
-    'forgot_password' => [
-        'title' => 'Ξεχάσατε τον κωδικό',
-        'description' => 'Εισάγετε το email σας για να λάβετε έναν σύνδεσμο επαναφοράς κωδικού',
-        'page_title' => 'Ξεχάσατε τον κωδικό',
-        'email' => 'Διεύθυνση email',
-        'submit' => 'Αποστολή συνδέσμου επαναφοράς μέσω email',
-        'return_to' => 'Ή, επιστρέψτε στη',
-        'log_in' => 'σύνδεση',
-    ],
-    'reset_password' => [
-        'title' => 'Επαναφορά κωδικού',
-        'description' => 'Παρακαλούμε εισάγετε τον νέο κωδικό πρόσβασής σας παρακάτω',
-        'page_title' => 'Επαναφορά κωδικού',
-        'email' => 'Email',
-        'password' => 'Κωδικός πρόσβασης',
-        'confirm_password' => 'Επιβεβαίωση κωδικού',
-        'confirm_placeholder' => 'Επιβεβαίωση κωδικού',
-        'submit' => 'Επαναφορά κωδικού',
-    ],
-    'verify_email' => [
-        'title' => 'Επαλήθευση email',
-        'description' => 'Παρακαλούμε επαληθεύστε τη διεύθυνση email σας κάνοντας κλικ στον σύνδεσμο που μόλις σας στείλαμε.',
-        'page_title' => 'Επαλήθευση email',
-        'link_sent' => 'Ένας νέος σύνδεσμος επαλήθευσης στάλθηκε στη διεύθυνση email που δώσατε κατά την εγγραφή.',
-        'resend' => 'Επαναποστολή email επαλήθευσης',
-        'log_out' => 'Αποσύνδεση',
-        'sent_to' => 'We sent a verification link to',
-        'change_email' => 'Change email',
-        'new_email' => 'New email',
-        'save_email' => 'Save email',
-    ],
-    'accept_invite' => [
-        'page_title' => 'Αποδοχή πρόσκλησης',
-        'title' => 'Λάβατε πρόσκληση!',
-        'description' => 'Λάβατε πρόσκληση να συμμετάσχετε στο workspace :workspace.',
-        'workspace' => 'Workspace',
-        'your_role' => 'Ο ρόλος σας',
-        'email' => 'Email',
-        'accept' => 'Αποδοχή πρόσκλησης',
-        'decline' => 'Απόρριψη πρόσκλησης',
-        'login_prompt' => 'Συνδεθείτε ή δημιουργήστε λογαριασμό για να αποδεχτείτε αυτή την πρόσκληση.',
-        'log_in' => 'Σύνδεση',
-        'create_account' => 'Δημιουργία λογαριασμού',
-        'expired_title' => 'Αυτή η πρόσκληση δεν ισχύει πλέον',
-        'expired_description' => 'Το workspace αυτής της πρόσκλησης διαγράφηκε. Ζητήστε νέα πρόσκληση από τον κάτοχο του λογαριασμού αν χρειάζεστε ακόμα πρόσβαση.',
-        'expired_action' => 'Αρχική σελίδα',
-    ],
-    'email_verified' => [
-        'title' => 'Email verified',
-        'description' => 'Your email address was verified successfully.',
-        'redirecting' => 'You will be redirected to checkout in :seconds seconds.',
-        'continue' => 'Continue to checkout',
-        'redirecting_to_app' => 'You will continue to the app in :seconds seconds.',
-        'continue_to_app' => 'Continue to the app',
-        'redirecting_to_pricing' => 'You can choose how to pay in :seconds seconds.',
-        'continue_to_pricing' => 'Choose payment method',
-    ],
+
     'reviews' => [
         'eyebrow' => '5/5 στο G2',
         'heading' => 'Αγαπημένο από δημιουργούς',
@@ -173,4 +54,94 @@ return [
             'quote' => 'Λατρεύω την ενσωμάτωση MCP, γιατί μου επιτρέπει να οργανώνω όλους τους λογαριασμούς μου στα κοινωνικά δίκτυα από το Claude ή το ChatGPT.',
         ],
     ],
+
+    'or_continue_with' => 'Ή συνεχίστε με',
+    'or_continue_with_email' => 'Ή συνεχίστε με email',
+    'google_login' => 'Σύνδεση με Google',
+    'google_signup' => 'Εγγραφή με Google',
+    'github_login' => 'Σύνδεση με GitHub',
+    'github_signup' => 'Εγγραφή με GitHub',
+    'github_email_unavailable' => 'Δεν ήταν δυνατή η ανάκτηση του email σας από το GitHub. Κάντε δημόσιο το email σας στο GitHub ή παραχωρήστε το scope email και δοκιμάστε ξανά.',
+
+    'login' => [
+        'title' => 'Σύνδεση στο ai.ther',
+        'page_title' => 'Σύνδεση',
+        'email' => 'Διεύθυνση email',
+        'password' => 'Κωδικός πρόσβασης',
+        'show_password' => 'Εμφάνιση κωδικού',
+        'hide_password' => 'Απόκρυψη κωδικού',
+        'forgot_password' => 'Ξεχάσατε τον κωδικό;',
+        'remember_me' => 'Να με θυμάσαι',
+        'submit' => 'Σύνδεση',
+        'no_account' => 'Δεν έχετε λογαριασμό;',
+        'sign_up' => 'Εγγραφή',
+    ],
+
+    'register' => [
+        'title' => 'Δημιουργία λογαριασμού ai.ther',
+        'page_title' => 'Εγγραφή',
+        'name' => 'Όνομα',
+        'name_placeholder' => 'Ονοματεπώνυμο',
+        'email' => 'Διεύθυνση email',
+        'password' => 'Κωδικός πρόσβασης',
+        'show_password' => 'Εμφάνιση κωδικού',
+        'hide_password' => 'Απόκρυψη κωδικού',
+        'submit' => 'Δημιουργία λογαριασμού',
+        'has_account' => 'Έχετε ήδη λογαριασμό;',
+        'log_in' => 'Σύνδεση',
+        'password_requirements' => [
+            'min' => 'Τουλάχιστον :count χαρακτήρες',
+            'mixed_case' => 'Κεφαλαία και πεζά γράμματα',
+            'number' => 'Τουλάχιστον 1 αριθμός',
+            'symbol' => 'Τουλάχιστον 1 σύμβολο',
+        ],
+    ],
+
+    'forgot_password' => [
+        'title' => 'Ξεχάσατε τον κωδικό',
+        'description' => 'Εισάγετε το email σας για να λάβετε έναν σύνδεσμο επαναφοράς κωδικού',
+        'page_title' => 'Ξεχάσατε τον κωδικό',
+        'email' => 'Διεύθυνση email',
+        'submit' => 'Αποστολή συνδέσμου επαναφοράς μέσω email',
+        'return_to' => 'Ή, επιστρέψτε στη',
+        'log_in' => 'σύνδεση',
+    ],
+
+    'reset_password' => [
+        'title' => 'Επαναφορά κωδικού',
+        'description' => 'Παρακαλούμε εισάγετε τον νέο κωδικό πρόσβασής σας παρακάτω',
+        'page_title' => 'Επαναφορά κωδικού',
+        'email' => 'Email',
+        'password' => 'Κωδικός πρόσβασης',
+        'confirm_password' => 'Επιβεβαίωση κωδικού',
+        'confirm_placeholder' => 'Επιβεβαίωση κωδικού',
+        'submit' => 'Επαναφορά κωδικού',
+    ],
+
+    'verify_email' => [
+        'title' => 'Επαλήθευση email',
+        'description' => 'Παρακαλούμε επαληθεύστε τη διεύθυνση email σας κάνοντας κλικ στον σύνδεσμο που μόλις σας στείλαμε.',
+        'page_title' => 'Επαλήθευση email',
+        'link_sent' => 'Ένας νέος σύνδεσμος επαλήθευσης στάλθηκε στη διεύθυνση email που δώσατε κατά την εγγραφή.',
+        'resend' => 'Επαναποστολή email επαλήθευσης',
+        'log_out' => 'Αποσύνδεση',
+    ],
+
+    'accept_invite' => [
+        'page_title' => 'Αποδοχή πρόσκλησης',
+        'title' => 'Λάβατε πρόσκληση!',
+        'description' => 'Λάβατε πρόσκληση να συμμετάσχετε στο workspace :workspace.',
+        'workspace' => 'Workspace',
+        'your_role' => 'Ο ρόλος σας',
+        'email' => 'Email',
+        'accept' => 'Αποδοχή πρόσκλησης',
+        'decline' => 'Απόρριψη πρόσκλησης',
+        'login_prompt' => 'Συνδεθείτε ή δημιουργήστε λογαριασμό για να αποδεχτείτε αυτή την πρόσκληση.',
+        'log_in' => 'Σύνδεση',
+        'create_account' => 'Δημιουργία λογαριασμού',
+        'expired_title' => 'Αυτή η πρόσκληση δεν ισχύει πλέον',
+        'expired_description' => 'Το workspace αυτής της πρόσκλησης διαγράφηκε. Ζητήστε νέα πρόσκληση από τον κάτοχο του λογαριασμού αν χρειάζεστε ακόμα πρόσβαση.',
+        'expired_action' => 'Αρχική σελίδα',
+    ],
+
 ];

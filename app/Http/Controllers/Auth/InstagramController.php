@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Auth;
 
 use App\Enums\SocialAccount\Platform as SocialPlatform;
-use App\Services\Social\TokenRedactor;
 use App\Support\Social\PendingConnection;
 use Exception;
 use Illuminate\Http\RedirectResponse;
@@ -21,12 +20,6 @@ class InstagramController extends SocialController
 
     protected SocialPlatform $platform = SocialPlatform::Instagram;
 
-    protected array $scopes = [
-        'instagram_business_basic',
-        'instagram_business_content_publish',
-        'instagram_business_manage_insights',
-    ];
-
     public function connect(Request $request): Response
     {
         $this->ensurePlatformEnabled();
@@ -38,7 +31,7 @@ class InstagramController extends SocialController
         $this->rememberConnectSession($request, $workspace);
 
         $url = Socialite::driver($this->driver)
-            ->scopes($this->scopes)
+            ->scopes($this->consentScopes())
             ->redirect()
             ->getTargetUrl();
 
@@ -52,7 +45,7 @@ class InstagramController extends SocialController
         try {
             $socialUser = Socialite::driver($this->driver)->user();
 
-            $scopes = $this->reportedScopes($socialUser->approvedScopes, $this->scopes);
+            $scopes = $this->reportedScopes($socialUser->approvedScopes);
 
             return $this->refusalForMissingPublishScopes($scopes) ?? $this->offerIdentities($workspace, [
                 PendingConnection::identity(
@@ -78,8 +71,8 @@ class InstagramController extends SocialController
             ], $this->reconnectAccount($workspace));
         } catch (Exception $e) {
             Log::error('Instagram OAuth Error', [
-                'error' => TokenRedactor::redact($e->getMessage()),
-                'trace' => TokenRedactor::redact($e->getTraceAsString()),
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
             ]);
 
             return $this->failConnection('error_connecting');

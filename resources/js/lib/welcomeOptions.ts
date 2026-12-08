@@ -14,14 +14,14 @@ export interface WelcomeOptionArt {
 }
 
 const TINTS = {
-    violet: 'bg-violet-100 dark:bg-violet-400/15',
-    rose: 'bg-rose-100 dark:bg-rose-400/15',
-    amber: 'bg-amber-100 dark:bg-amber-400/15',
-    emerald: 'bg-emerald-100 dark:bg-emerald-400/15',
-    sky: 'bg-sky-100 dark:bg-sky-400/15',
-    pink: 'bg-pink-100 dark:bg-pink-400/15',
-    orange: 'bg-orange-100 dark:bg-orange-400/15',
-    teal: 'bg-teal-100 dark:bg-teal-400/15',
+    violet: 'bg-candy-lavender text-foreground',
+    rose: 'bg-candy-blush text-foreground',
+    amber: 'bg-candy-butter text-foreground',
+    emerald: 'bg-candy-mint text-foreground',
+    sky: 'bg-candy-sky text-foreground',
+    pink: 'bg-candy-blush text-foreground',
+    orange: 'bg-candy-peach text-foreground',
+    teal: 'bg-candy-mint text-foreground',
     slate: 'bg-muted',
 } as const;
 

@@ -23,6 +23,7 @@ return [
         'recurring' => '반복',
         'publishing' => '게시 중',
         'published' => '게시됨',
+        'deleted' => '삭제됨',
         'failed' => '실패',
     ],
     'status' => [
@@ -77,5 +78,4 @@ return [
             'unqueued_suffix' => '대기열 시간이 다시 비었습니다.',
         ],
     ],
-    'day' => '일',
 ];

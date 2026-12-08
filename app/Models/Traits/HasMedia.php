@@ -90,7 +90,7 @@ trait HasMedia
             $file->getPathname(),
             $mimeType,
             $type,
-            $this->extensionForMimeType($mimeType),
+            $file->getClientOriginalExtension(),
         );
 
         $filename = Str::uuid().'.'.$normalizedExt;
@@ -132,7 +132,7 @@ trait HasMedia
         }
 
         $type = $this->getMediaType($mimeType);
-        $extension = $this->extensionForMimeType($mimeType);
+        $extension = File::extension($originalFilename);
         $meta = $this->withVideoDuration($meta, $type, $filePath);
 
         $stored = $type === Type::Image
@@ -277,27 +277,6 @@ trait HasMedia
         if (is_array($size) && (int) config('trypost.media.image_max_pixels') < $size[0] * $size[1]) {
             throw ValidationException::withMessages(['media' => __('posts.composer.upload_errors.image_too_large')]);
         }
-    }
-
-    /**
-     * Extension derived from the validated MIME type — never from the
-     * client-supplied filename. Media is written under the public storage disk,
-     * so a `.php`/`.html` name kept from the request would turn an uploaded
-     * polyglot (e.g. a GIF header plus PHP code) into an executable file on
-     * local-disk installs.
-     */
-    private function extensionForMimeType(string $mimeType): string
-    {
-        return match ($mimeType) {
-            'image/jpeg', 'image/jpg' => 'jpg',
-            'image/png' => 'png',
-            'image/gif' => 'gif',
-            'image/webp' => 'webp',
-            'video/mp4' => 'mp4',
-            'video/quicktime' => 'mov',
-            'application/pdf' => 'pdf',
-            default => 'bin',
-        };
     }
 
     /**

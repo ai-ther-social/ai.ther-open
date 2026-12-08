@@ -2,8 +2,6 @@
 
 declare(strict_types=1);
 
-$redirectDomains = trim((string) env('MCP_REDIRECT_DOMAINS', ''));
-
 return [
 
     /*
@@ -15,19 +13,13 @@ return [
     | for redirect URIs. Each domain should be specified with its scheme
     | and host. Domains not in this list will raise validation errors.
     |
-    | An "*" may be used to allow all domains, but never ship it: any client
-    | could then register a callback on a host it controls and receive the
-    | authorization code. This list defaults to the application's own URL, so
-    | set MCP_REDIRECT_DOMAINS to a comma-separated list (for example
-    | "https://app.example.com,http://localhost") to allow other callbacks.
-    | Desktop MCP clients (Cursor, VS Code, ...) need a localhost entry.
+    | An "*" may be used to allow all domains.
     |
     */
 
-    'redirect_domains' => array_values(array_filter(array_map(
-        'trim',
-        explode(',', $redirectDomains !== '' ? $redirectDomains : (string) env('APP_URL', 'http://localhost')),
-    ))),
+    'redirect_domains' => [
+        '*',
+    ],
 
     /*
     |--------------------------------------------------------------------------
@@ -41,9 +33,33 @@ return [
     */
 
     'custom_schemes' => [
-        // 'claude',
-        // 'cursor',
-        // 'vscode',
+        'antigravity',
+        'chatgpt',
+        'claude',
+        'claude-cli',
+        'claude-code',
+        'claude-desktop',
+        'claudeai',
+        'codex',
+        'codium',
+        'continue',
+        'cursor',
+        'devin',
+        'goose',
+        'grok',
+        'hermes',
+        'jetbrains',
+        'kiro',
+        'lmstudio',
+        'opencode',
+        'raycast',
+        'trae',
+        'vscode',
+        'vscode-insiders',
+        'warp',
+        'windsurf',
+        'xai',
+        'zed',
     ],
 
     /*
@@ -58,5 +74,21 @@ return [
     */
 
     'authorization_server' => null,
+
+    /*
+    |--------------------------------------------------------------------------
+    | Tool Search
+    |--------------------------------------------------------------------------
+    |
+    | Here you may configure the limits enforced during tool search. The maximum
+    | number of tool calls limits how many tools each search request can run
+    | while the maximum output bytes value caps the size of every result.
+    |
+    */
+
+    'tool_search' => [
+        'max_tool_calls' => 10,
+        'max_output_bytes' => 65_536,
+    ],
 
 ];

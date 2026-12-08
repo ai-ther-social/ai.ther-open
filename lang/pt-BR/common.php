@@ -3,15 +3,27 @@
 declare(strict_types=1);
 
 return [
-    'back' => 'Voltar',
     'beta' => 'Beta',
+
+    'back' => 'Voltar',
+
+    'unsaved_changes' => [
+
+        'title' => 'Descartar alterações?',
+
+        'description' => 'Suas alterações neste post não foram salvas. Se sair agora, elas serão perdidas.',
+
+        'discard' => 'Descartar',
+
+    ],
+
     'confirm_modal' => [
         'type' => 'Digite',
         'to_confirm' => 'para confirmar.',
         'copy_to_clipboard' => 'Copiar para a área de transferência',
         'delete_keyword' => 'EXCLUIR',
-        'cannot_be_undone' => 'Esta ação não pode ser desfeita.',
     ],
+
     'photo_upload' => [
         'upload' => 'Enviar',
         'uploading' => 'Enviando...',
@@ -24,16 +36,20 @@ return [
         'crop_cancel' => 'Cancelar',
         'crop_error' => 'Não foi possível carregar esta imagem. Tente outro arquivo.',
     ],
+
     'timezone' => [
         'select' => 'Selecionar fuso horário',
         'search' => 'Buscar fuso horário...',
         'empty' => 'Fuso horário não encontrado',
     ],
+
     'just_now' => 'Agora mesmo',
+
     'date_picker' => [
         'label' => 'Seletor de data',
         'select' => 'Selecionar data',
     ],
+
     'date_range_picker' => [
         'placeholder' => 'Escolha um período',
         'today' => 'Hoje',
@@ -48,6 +64,7 @@ return [
         'year_to_date' => 'Desde o início do ano',
         'last_year' => 'Ano passado',
     ],
+
     'cancel' => 'Cancelar',
     'clear' => 'Limpar',
     'close' => 'Fechar',
@@ -56,11 +73,13 @@ return [
     'play' => 'Reproduzir',
     'loading' => 'Carregando...',
     'loading_more' => 'Carregando mais...',
+
     'actions' => [
         'copy' => 'Copiar',
         'copied' => 'Copiado',
         'copy_failed' => 'Falha ao copiar para a área de transferência',
     ],
+
     'media_lightbox' => [
         'title' => 'Visualização de mídia',
         'previous' => 'Anterior',
@@ -70,10 +89,5 @@ return [
         'counter' => ':current / :total',
         'go_to' => 'Mostrar item :number',
         'open' => 'Abrir visualização',
-    ],
-    'unsaved_changes' => [
-        'title' => 'Descartar alterações?',
-        'description' => 'Suas alterações neste post não foram salvas. Se sair agora, elas serão perdidas.',
-        'discard' => 'Descartar',
     ],
 ];

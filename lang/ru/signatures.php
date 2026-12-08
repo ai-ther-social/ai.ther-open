@@ -17,44 +17,39 @@ return [
         'content' => 'Содержимое',
         'created_at' => 'Создана',
     ],
-    'row_actions' => 'Действия с подписью',
+
     'actions' => [
         'edit' => 'Изменить подпись',
-        'delete' => 'Удалить подпись',
+        'delete' => 'Удалить',
+        'settings' => 'Настройки',
     ],
+
     'create' => [
         'title' => 'Создать подпись',
         'description' => 'Сохраните текст, который часто добавляете к постам: хэштеги, ссылки или подпись.',
         'name' => 'Название',
         'name_placeholder' => 'например, Маркетинг, Путешествия, Подпись бренда',
         'content' => 'Содержимое',
-        'content_placeholder' => '#marketing #socialmedia
-Подробнее: https://yourbrand.com',
+        'content_placeholder' => "#marketing #socialmedia\nПодробнее: https://yourbrand.com",
         'submit' => 'Создать подпись',
         'submitting' => 'Создание...',
-        'content_hint' => 'Хэштеги, ссылки, вступления, завершающие фразы — всё, что вы добавляете к постам.',
     ],
+
     'edit' => [
         'title' => 'Изменить подпись',
         'description' => 'Измените название или текст, который эта подпись добавляет к постам.',
         'name' => 'Название',
         'name_placeholder' => 'например, Маркетинг, Путешествия, Подпись бренда',
         'content' => 'Содержимое',
-        'content_placeholder' => '#marketing #socialmedia
-Подробнее: https://yourbrand.com',
+        'content_placeholder' => "#marketing #socialmedia\nПодробнее: https://yourbrand.com",
         'submit' => 'Сохранить изменения',
         'submitting' => 'Сохранение...',
-        'content_hint' => 'Хэштеги, ссылки, вступления, завершающие фразы — всё, что вы добавляете к постам.',
     ],
+
     'delete' => [
         'title' => 'Удалить подпись',
         'description' => 'Вы уверены, что хотите удалить эту подпись? Это действие нельзя отменить.',
         'confirm' => 'Удалить',
         'cancel' => 'Отмена',
-    ],
-    'flash' => [
-        'created' => 'Подпись создана.',
-        'updated' => 'Подпись обновлена.',
-        'deleted' => 'Подпись удалена.',
     ],
 ];

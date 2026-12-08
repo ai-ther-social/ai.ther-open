@@ -1,6 +1,6 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "ai-ther-social/ai-ther",
+    "name": "trypost-it/trypost",
     "type": "project",
     "description": "Open-source social media scheduling for creators and teams",
     "keywords": [
@@ -21,10 +21,10 @@
         "pinterest"
     ],
     "license": "AGPL-3.0-only",
-    "homepage": "https://ai.ther.social",
+    "homepage": "https://trypost.it",
     "support": {
-        "issues": "https://github.com/ai-ther-social/ai.ther/issues",
-        "source": "https://github.com/ai-ther-social/ai.ther"
+        "issues": "https://github.com/trypost-it/trypost/issues",
+        "source": "https://github.com/trypost-it/trypost"
     },
     "authors": [
         {
@@ -34,7 +34,6 @@
     ],
     "require": {
         "php": "^8.2",
-        "bacon/bacon-qr-code": "^3.1",
         "google/apiclient": "^2.19",
         "inertiajs/inertia-laravel": "^3.5.1",
         "intervention/image": "^4.0",
@@ -44,23 +43,24 @@
         "laravel/framework": "^13.0",
         "laravel/horizon": "^5.45",
         "laravel/mcp": "^1.1",
-        "laravel/nightwatch": "^1.22",
+        "laravel/nightwatch": "^1.30.6",
         "laravel/passport": "^13.7",
         "laravel/reverb": "^1.0",
         "laravel/socialite": "^5.24",
         "laravel/tinker": "^3.0",
         "laravel/wayfinder": "^0.1.9",
         "league/flysystem-aws-s3-v3": "^3.0",
+        "paulocastellano/laravel-database-backup": "^1.0",
         "posthog/posthog-php": "^4.1",
         "predis/predis": "^3.3",
         "sendkit/sendkit-laravel": "^1.1",
-        "simplepie/simplepie": "^1.9",
         "socialiteproviders/facebook": "^4.1",
         "socialiteproviders/instagram": "^5.1",
         "socialiteproviders/linkedin": "^5.0",
         "socialiteproviders/pinterest": "^4.3",
         "socialiteproviders/tiktok": "^5.2",
         "socialiteproviders/twitter": "^4.1",
+        "spatie/laravel-activitylog": "^5.1",
         "symfony/css-selector": "^8.0",
         "symfony/dom-crawler": "^8.0"
     },

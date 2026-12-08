@@ -29,7 +29,7 @@ class AccountDisconnected extends Mailable implements ShouldQueue
             subject: __('mail.account_disconnected.subject', [
                 'platform' => $platformName,
                 'workspace' => $workspaceName,
-            ], $this->locale),
+            ]),
         );
     }
 
@@ -42,12 +42,11 @@ class AccountDisconnected extends Mailable implements ShouldQueue
         return new Content(
             view: 'mail.account-disconnected',
             with: [
-                'title' => __('mail.account_disconnected.title', ['platform' => $platformName], $this->locale),
+                'title' => __('mail.account_disconnected.title', ['platform' => $platformName]),
                 'previewText' => __('mail.account_disconnected.preview', [
                     'platform' => $platformName,
                     'workspace' => $workspaceName,
-                ], $this->locale),
-                'locale' => $this->locale,
+                ]),
                 'account' => $this->account,
                 'platformName' => $platformName,
                 'accountName' => $accountName,

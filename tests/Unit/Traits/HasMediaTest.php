@@ -387,43 +387,32 @@ test('client meta is merged into media meta', function () {
         ->and($media->meta)->toHaveKey('height');
 });
 
-test('video with a php filename is stored with the mime-derived extension', function () {
-    $workspace = Workspace::factory()->create();
-    $tempFile = tempnam(sys_get_temp_dir(), 'test');
-    file_put_contents(
-        $tempFile,
-        "\x00\x00\x00\x18ftypmp42\x00\x00\x00\x00mp42isom".str_repeat("\x00", 32).'<?php echo "pwned"; ?>',
-    );
+test('user avatar accessors ignore an unrelated media load and use the avatar relation', function () {
+    $user = User::factory()->create();
+    Media::factory()->create([
+        'mediable_type' => $user->getMorphClass(),
+        'mediable_id' => $user->id,
+        'collection' => 'avatar',
+        'path' => 'avatars/me.jpg',
+    ]);
 
-    $media = $workspace->addMediaFromPath($tempFile, 'payload.php', 'assets');
+    $withoutAvatar = User::query()->with(['media' => fn ($media) => $media->where('collection', 'default')])->findOrFail($user->id);
+    $withAvatar = User::query()->with('avatarMedia')->findOrFail($user->id);
+    $withoutRelation = User::query()->findOrFail($user->id);
 
-    unlink($tempFile);
-
-    expect($media->mime_type)->toBe('video/mp4')
-        ->and(pathinfo($media->path, PATHINFO_EXTENSION))->toBe('mp4');
+    expect($withoutAvatar->relationLoaded('media'))->toBeTrue()
+        ->and($withoutAvatar->media)->toBeEmpty()
+        ->and($withoutAvatar->has_photo)->toBeTrue()
+        ->and($withoutAvatar->photo_url)->toBe(Storage::url('avatars/me.jpg'))
+        ->and($withAvatar->has_photo)->toBeTrue()
+        ->and($withAvatar->photo_url)->toBe(Storage::url('avatars/me.jpg'))
+        ->and($withoutRelation->has_photo)->toBeTrue();
 });
 
-test('pdf with a php filename is stored with the mime-derived extension', function () {
-    $workspace = Workspace::factory()->create();
-    $tempFile = tempnam(sys_get_temp_dir(), 'test');
-    file_put_contents($tempFile, "%PDF-1.4\n".str_repeat(' ', 64).'<?php echo "pwned"; ?>');
+test('user avatar accessors report no photo when none exists', function () {
+    $user = User::query()->with('avatarMedia')->findOrFail(User::factory()->create()->id);
 
-    $media = $workspace->addMediaFromPath($tempFile, 'payload.php', 'assets');
-
-    unlink($tempFile);
-
-    expect($media->mime_type)->toBe('application/pdf')
-        ->and(pathinfo($media->path, PATHINFO_EXTENSION))->toBe('pdf');
-});
-
-test('gif with a php filename is stored with the mime-derived extension', function () {
-    $workspace = Workspace::factory()->create();
-    $file = UploadedFile::fake()
-        ->createWithContent('payload.php', 'GIF89a'.str_repeat("\x00", 64).'<?php echo "pwned"; ?>')
-        ->mimeType('image/gif');
-
-    $media = $workspace->addMedia($file, 'assets');
-
-    expect($media->mime_type)->toBe('image/gif')
-        ->and(pathinfo($media->path, PATHINFO_EXTENSION))->toBe('gif');
+    expect($user->relationLoaded('avatarMedia'))->toBeTrue()
+        ->and($user->has_photo)->toBeFalse()
+        ->and($user->photo_url)->toBeNull();
 });

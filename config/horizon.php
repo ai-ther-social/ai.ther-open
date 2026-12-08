@@ -35,18 +35,6 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Horizon Allowed Emails
-    |--------------------------------------------------------------------------
-    |
-    | This is a comma-separated list of email addresses that are allowed to
-    | access Horizon in non-local environments. Leave empty to deny all.
-    |
-    */
-
-    'allowed_emails' => env('HORIZON_ALLOWED_EMAILS', ''),
-
-    /*
-    |--------------------------------------------------------------------------
     | Horizon Path
     |--------------------------------------------------------------------------
     |
@@ -98,9 +86,7 @@ return [
     |
     */
 
-    'middleware' => [
-        'web',
-    ],
+    'middleware' => ['web'],
 
     /*
     |--------------------------------------------------------------------------
@@ -230,59 +216,12 @@ return [
 
         'social-publishing' => [
             'connection' => 'redis',
-            // Every network queue is consumed; a disabled platform simply
-            // never receives a job, and enabling it needs no config change.
-            'queue' => Platform::allQueues(),
+            'queue' => Platform::enabledQueues(),
             'balance' => 'auto',
             'autoScalingStrategy' => 'time',
             'minProcesses' => 1,
             'maxProcesses' => 3,
             'timeout' => 930,
-            'maxTime' => 0,
-            'maxJobs' => 0,
-            'memory' => 256,
-            'tries' => 1,
-            'nice' => 0,
-        ],
-
-        'ai-assistant' => [
-            'connection' => 'redis',
-            'queue' => ['ai'],
-            'balance' => 'auto',
-            'autoScalingStrategy' => 'time',
-            'minProcesses' => 1,
-            'maxProcesses' => 2,
-            'timeout' => 930,
-            'maxTime' => 0,
-            'maxJobs' => 0,
-            'memory' => 512,
-            'tries' => 1,
-            'nice' => 0,
-        ],
-
-        'automations' => [
-            'connection' => 'redis',
-            'queue' => ['automations'],
-            'balance' => 'auto',
-            'autoScalingStrategy' => 'time',
-            'minProcesses' => 1,
-            'maxProcesses' => 3,
-            'timeout' => 630,
-            'maxTime' => 0,
-            'maxJobs' => 0,
-            'memory' => 256,
-            'tries' => 1,
-            'nice' => 0,
-        ],
-
-        'analytics' => [
-            'connection' => 'redis',
-            'queue' => ['analytics'],
-            'balance' => 'auto',
-            'autoScalingStrategy' => 'time',
-            'minProcesses' => 1,
-            'maxProcesses' => 2,
-            'timeout' => 630,
             'maxTime' => 0,
             'maxJobs' => 0,
             'memory' => 256,
@@ -298,6 +237,21 @@ return [
             'minProcesses' => 1,
             'maxProcesses' => 2,
             'timeout' => 60,
+            'maxTime' => 0,
+            'maxJobs' => 0,
+            'memory' => 256,
+            'tries' => 1,
+            'nice' => 0,
+        ],
+
+        'analytics' => [
+            'connection' => 'redis',
+            'queue' => ['analytics'],
+            'balance' => 'auto',
+            'autoScalingStrategy' => 'time',
+            'minProcesses' => 1,
+            'maxProcesses' => 2,
+            'timeout' => 630,
             'maxTime' => 0,
             'maxJobs' => 0,
             'memory' => 256,
@@ -377,36 +331,20 @@ return [
                 'balanceCooldown' => 3,
             ],
 
-            'ai-assistant' => [
-                'maxProcesses' => 5,
-                'balanceMaxShift' => 1,
-                'balanceCooldown' => 3,
-            ],
-
-            'automations' => [
-                'maxProcesses' => 5,
-                'balanceMaxShift' => 1,
-                'balanceCooldown' => 3,
-            ],
-
-            // The takeover dropped these three from production while the code
-            // kept dispatching to their queues, so imports, library adoption
-            // and RSS fetches sat forever. Every queue the app dispatches to
-            // needs a consumer here.
             'media-imports' => [
-                'maxProcesses' => 2,
+                'maxProcesses' => 4,
                 'balanceMaxShift' => 1,
                 'balanceCooldown' => 3,
             ],
 
             'media-adoption' => [
-                'maxProcesses' => 2,
-                'balanceMaxShift' => 1,
-                'balanceCooldown' => 3,
+                'maxProcesses' => (int) env('HORIZON_MEDIA_ADOPTION_PROCESSES', 20),
+                'balanceMaxShift' => 5,
+                'balanceCooldown' => 1,
             ],
 
             'rss-feeds' => [
-                'maxProcesses' => 2,
+                'maxProcesses' => 3,
                 'balanceMaxShift' => 1,
                 'balanceCooldown' => 3,
             ],
@@ -437,42 +375,8 @@ return [
                 'maxProcesses' => 2,
             ],
 
-            'ai-assistant' => [
+            'rss-feeds' => [
                 'maxProcesses' => 1,
-            ],
-
-            'automations' => [
-                'maxProcesses' => 2,
-            ],
-        ],
-
-        // Every environment that runs Horizon needs a block here, and staging
-        // is not one of the two Horizon ships with. Without a match Horizon
-        // starts with no supervisors at all: `horizon:status` still reports
-        // "running", the queues silently back up, and delayed retries never
-        // fire — which stalled a real TikTok publish for half an hour in
-        // `PROCESSING_DOWNLOAD` while the queue held exactly one job. The
-        // wildcard is the documented fallback, so a new environment cannot
-        // reintroduce the stall.
-        '*' => [
-            'supervisor-1' => [
-                'maxProcesses' => 3,
-            ],
-
-            'social-publishing' => [
-                'maxProcesses' => 3,
-            ],
-
-            'analytics' => [
-                'maxProcesses' => 2,
-            ],
-
-            'ai-assistant' => [
-                'maxProcesses' => 2,
-            ],
-
-            'automations' => [
-                'maxProcesses' => 2,
             ],
         ],
     ],

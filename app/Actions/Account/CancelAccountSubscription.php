@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Actions\Account;
 
 use App\Models\Account;
-use App\Services\Social\TokenRedactor;
 use Illuminate\Support\Facades\Log;
 use Throwable;
 
@@ -30,7 +29,7 @@ class CancelAccountSubscription
         } catch (Throwable $e) {
             Log::warning('Failed to cancel Stripe subscription during account delete', [
                 'account_id' => $account->id,
-                'error' => TokenRedactor::redact($e->getMessage()),
+                'error' => $e->getMessage(),
             ]);
 
             return false;

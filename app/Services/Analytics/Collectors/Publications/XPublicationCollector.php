@@ -7,16 +7,38 @@ namespace App\Services\Analytics\Collectors\Publications;
 use App\Dto\Analytics\DiscoveredPublication;
 use App\Dto\Analytics\PublicationPage;
 use App\Enums\Analytics\PublicationContentType;
+use App\Enums\SocialAccount\GatedFeature;
 use App\Models\SocialAccount;
+use App\Support\ChannelPermissions;
+use App\Support\Social\XPoll;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Collection;
 
 class XPublicationCollector extends AbstractPublicationHistoryCollector
 {
     private const PAGE_SIZE = 100;
 
+    private const MIN_PAGE_SIZE = 5;
+
+    public static function backfillPageSize(int $readsSoFar): int
+    {
+        $remaining = config()->integer('trypost.analytics.x_backfill_limit') - $readsSoFar;
+        if ($remaining < self::MIN_PAGE_SIZE) {
+            return 0;
+        }
+
+        return min($remaining, self::PAGE_SIZE);
+    }
+
     public function page(SocialAccount $account, ?string $cursor, CarbonImmutable $cutoff): PublicationPage
     {
-        if ($account->missingScope('tweet.read', 'users.read') !== null) {
+        return $this->pageOfSize($account, $cursor, $cutoff, self::PAGE_SIZE);
+    }
+
+    public function pageOfSize(SocialAccount $account, ?string $cursor, CarbonImmutable $cutoff, int $pageSize): PublicationPage
+    {
+        if (! ChannelPermissions::permits($account, GatedFeature::PostHistory)) {
             return PublicationPage::scopeMissing();
         }
 
@@ -24,22 +46,24 @@ class XPublicationCollector extends AbstractPublicationHistoryCollector
             $account,
             config('trypost.platforms.x.api')."/users/{$account->platform_user_id}/tweets",
             [
-                'max_results' => self::PAGE_SIZE,
+                'max_results' => $pageSize,
                 'start_time' => $cutoff->toIso8601ZuluString(),
                 'pagination_token' => $cursor,
                 'exclude' => 'retweets,replies',
                 'tweet.fields' => 'created_at,attachments,note_tweet,referenced_tweets',
-                'expansions' => 'attachments.media_keys',
+                'expansions' => 'attachments.media_keys,attachments.poll_ids',
                 'media.fields' => 'media_key,type,preview_image_url,url,variants',
+                'poll.fields' => XPoll::LOOKUP_FIELDS,
             ],
         );
+        $polls = $response->collect('includes.polls')->keyBy('id');
         $media = collect((array) $response->json('includes.media', []))->keyBy('media_key');
         $publications = [];
         $crossedCutoff = false;
-        $walkedRows = 0;
+        $rows = $response->collect('data');
         $providerLimited = false;
 
-        foreach ((array) $response->json('data', []) as $row) {
+        foreach ($rows as $row) {
             $publishedAt = $this->publishedAt(data_get($row, 'created_at'));
 
             if ($publishedAt?->lessThan($cutoff)) {
@@ -47,8 +71,6 @@ class XPublicationCollector extends AbstractPublicationHistoryCollector
 
                 break;
             }
-
-            $walkedRows++;
 
             if (! $publishedAt) {
                 $providerLimited = true;
@@ -70,41 +92,60 @@ class XPublicationCollector extends AbstractPublicationHistoryCollector
                 fn (array $item): bool => filled(data_get($item, 'preview_image_url')) || filled(data_get($item, 'url')),
             );
 
+            $poll = XPoll::resultOf($polls->get((string) data_get($row, 'attachments.poll_ids.0')));
+
             $publications[] = new DiscoveredPublication(
                 providerPostId: $postId,
                 publishedAt: $publishedAt,
-                contentType: $this->contentType($types->all(), $attachedMedia->count()),
+                contentType: $this->contentType($types->all(), $attachedMedia->count(), filled($poll)),
                 providerContentType: $types->implode(','),
                 permalink: filled($account->username) ? "https://x.com/{$account->username}/status/{$postId}" : null,
                 excerpt: data_get($row, 'note_tweet.text') ?: data_get($row, 'text'),
                 previewMetadata: is_array($preview)
                     ? ['thumbnail_url' => data_get($preview, 'preview_image_url') ?: data_get($preview, 'url')]
                     : null,
-                providerMetadata: $attachedMedia->isEmpty() ? null : ['media' => $attachedMedia
-                    ->map(fn (array $item): array => array_filter([
-                        'type' => data_get($item, 'type'),
-                        'url' => data_get($item, 'url'),
-                        'variants' => data_get($item, 'variants'),
-                    ], fn (mixed $value): bool => $value !== null))
-                    ->all()],
+                providerMetadata: $this->providerMetadata($attachedMedia, $poll),
             );
         }
 
-        $nextCursor = data_get($response->json(), 'meta.next_token');
-        $hasNext = is_string($nextCursor) && $nextCursor !== '' && ! $crossedCutoff;
+        $nextCursor = $response->json('meta.next_token');
+        if ($crossedCutoff || blank($nextCursor)) {
+            $nextCursor = null;
+        }
 
         return new PublicationPage(
             $publications,
-            $hasNext ? $nextCursor : null,
-            ! $hasNext,
+            $nextCursor,
+            blank($nextCursor),
             $providerLimited,
-            providerRowCount: $walkedRows,
+            providerRowCount: $rows->count(),
         );
     }
 
-    /** @param list<mixed> $types */
-    private function contentType(array $types, int $mediaCount): PublicationContentType
+    /**
+     * What discovery keeps of a post: its media and its poll's result.
+     *
+     * @param  Collection<int, array<string, mixed>>  $media
+     * @param  array<string, mixed>|null  $poll
+     * @return array<string, mixed>|null
+     */
+    private function providerMetadata(Collection $media, ?array $poll): ?array
     {
+        $metadata = collect([
+            'media' => $media->map(fn (array $item): array => Arr::whereNotNull(Arr::only($item, ['type', 'url', 'variants'])))->all(),
+            'poll' => $poll,
+        ])->filter(fn (mixed $value): bool => filled($value));
+
+        return $metadata->isNotEmpty() ? $metadata->all() : null;
+    }
+
+    /** @param list<mixed> $types */
+    private function contentType(array $types, int $mediaCount, bool $hasPoll): PublicationContentType
+    {
+        if ($hasPoll) {
+            return PublicationContentType::Poll;
+        }
+
         if (in_array('video', $types, true) || in_array('animated_gif', $types, true)) {
             return PublicationContentType::Video;
         }

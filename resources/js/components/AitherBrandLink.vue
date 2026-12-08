@@ -1,9 +1,6 @@
 <script setup lang="ts">
-import { Link, usePage } from '@inertiajs/vue3';
-import { computed } from 'vue';
+import { Link } from '@inertiajs/vue3';
 
-import { home as appHome } from '@/routes/app';
-import { login } from '@/routes';
 
 
 withDefaults(
@@ -17,10 +14,7 @@ withDefaults(
     },
 );
 
-const page = usePage();
-const destination = computed(() =>
-    page.props.auth.user ? appHome() : login(),
-);
+const destination = marketingHome();
 </script>
 
 <template>
@@ -49,7 +43,7 @@ const destination = computed(() =>
                 src="/favicon-gradient-20261007.png"
                 alt=""
                 aria-hidden="true"
-                class="h-[2.3em] w-auto shrink-0"
+                class="h-[1.62em] w-auto shrink-0"
             />
             <span
                 class="font-display leading-none font-bold tracking-[-0.045em]"

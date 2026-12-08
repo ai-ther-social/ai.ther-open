@@ -3,56 +3,18 @@
 declare(strict_types=1);
 
 return [
-    'mentioned' => [
-        'subject' => 'Ο/Η :name σας ανέφερε στο ai.ther',
-        'title' => 'Ο/Η :name σας ανέφερε',
-        'intro' => 'Ο/Η :name σας ανέφερε σε σχόλιο μιας δημοσίευσης.',
-        'cta' => 'Προβολή σχολίου',
-        'body' => ':name left a mention for you next to a post.',
+
+    'layout' => [
+        'tagline' => 'Στάλθηκε από την ομάδα :brand',
+        'manage_notifications' => 'Διαχείριση ειδοποιήσεων',
+        'signoff' => 'Με εκτίμηση,',
+        'team' => 'Η ομάδα του ai.ther',
     ],
-    'workspace_connections_disconnected' => [
-        'subject' => '{1} :count λογαριασμός χρειάζεται επανασύνδεση στο :workspace|[2,*] :count λογαριασμοί χρειάζονται επανασύνδεση στο :workspace',
-        'title' => 'Λογαριασμοί που χρειάζονται επανασύνδεση',
-        'intro' => 'Οι παρακάτω λογαριασμοί κοινωνικών δικτύων στο workspace <strong>:workspace</strong> αποσυνδέθηκαν και χρειάζονται επανασύνδεση:',
-        'reasons_title' => 'Αυτό μπορεί να συνέβη επειδή:',
-        'reason_expired' => 'Τα tokens πρόσβασης έληξαν',
-        'reason_revoked' => 'Ανακαλέσατε την πρόσβαση του ai.ther στην πλατφόρμα',
-        'reason_changed' => 'Η πλατφόρμα άλλαξε τις απαιτήσεις ταυτοποίησής της',
-        'reconnect_cta' => 'Παρακαλούμε επανασυνδέστε αυτούς τους λογαριασμούς για να συνεχίσετε τον προγραμματισμό και τη δημοσίευση.',
-        'button' => 'Επανασύνδεση λογαριασμών',
-        'heading' => 'Λογαριασμοί που χρειάζονται επανασύνδεση',
-    ],
-    'brand' => [
-        'messenger' => 'message delivered',
-        'manage_notifications' => 'Manage notifications',
-        'footer' => '© :year ai.ther. Your social publishing flow, in one place.',
-    ],
-    'verification' => [
-        'subject' => 'Verify your email address',
-        'title' => 'Confirm your place in ai.ther',
-        'preview' => 'Verify your email to continue to your selected plan.',
-        'greeting' => 'Hi, :name.',
-        'body' => 'Confirm this email address so we can keep your account secure and take you to the next step.',
-        'button' => 'Verify email',
-        'ignore' => 'If you did not create an ai.ther account, you can ignore this message.',
-    ],
-    'password_reset' => [
-        'subject' => 'Επαναφέρετε τον κωδικό σας',
-        'title' => 'Create a new password',
-        'preview' => 'Επαναφέρετε τον κωδικό σας.',
-        'greeting' => 'Γεια σου :name,',
-        'body' => 'Λάβαμε αίτημα επαναφοράς του κωδικού σας. Πατήστε το κουμπί για να ορίσετε νέο:',
-        'button' => 'Επαναφορά κωδικού',
-        'ignore' => 'If you did not request this change, no action is needed.',
-        'expiry' => 'Ο σύνδεσμος λήγει σε 60 λεπτά. Αν δεν ζητήσατε επαναφορά, μπορείτε να αγνοήσετε αυτό το email.',
-    ],
+
     'account_disconnected' => [
         'subject' => 'Ο λογαριασμός :platform στο :workspace χρειάζεται επανασύνδεση',
         'title' => 'Ο λογαριασμός :platform χρειάζεται επανασύνδεση',
         'preview' => 'Επανασυνδέστε τον λογαριασμό :platform στο :workspace για να συνεχίσετε να προγραμματίζετε δημοσιεύσεις.',
-        'body' => 'The :platform account :account was disconnected from the :workspace workspace.',
-        'note' => 'Scheduled posts for this account may not publish until the connection is restored.',
-        'button' => 'Επανασύνδεση λογαριασμού',
         'heading' => 'Ο λογαριασμός αποσυνδέθηκε',
         'intro' => 'Ο παρακάτω λογαριασμός αποσυνδέθηκε από τον χώρο εργασίας :workspace.',
         'reasons_title' => 'Αυτό μπορεί να συνέβη επειδή:',
@@ -60,57 +22,9 @@ return [
         'reason_revoked' => 'Ανακαλέσατε την πρόσβαση του ai.ther',
         'reason_error' => 'Παρουσιάστηκε σφάλμα ταυτοποίησης',
         'reconnect_cta' => 'Επανασυνδέστε τον λογαριασμό σας για να συνεχίσετε να προγραμματίζετε και να δημοσιεύετε.',
+        'button' => 'Επανασύνδεση λογαριασμού',
     ],
-    'post_published' => [
-        'subject' => 'Η δημοσίευσή σας δημοσιεύτηκε στο :workspace',
-        'title' => 'Η δημοσίευσή σας δημοσιεύτηκε',
-        'preview' => 'Η δημοσίευσή σας ολοκληρώθηκε με επιτυχία.',
-        'body' => 'Η δημοσίευσή σας στον χώρο εργασίας :workspace ολοκληρώθηκε με επιτυχία.',
-        'view' => 'View post',
-        'button' => 'Προβολή στο δίκτυο',
-        'heading' => 'Η δημοσίευσή σας δημοσιεύτηκε',
-        'open_in_app' => 'Άνοιγμα στο ai.ther',
-    ],
-    'post_publish_failed' => [
-        'subject' => 'Η δημοσίευσή σας απέτυχε στο :workspace',
-        'title' => 'Η δημοσίευσή σας απέτυχε',
-        'preview' => 'Η δημοσίευσή σας απέτυχε',
-        'body' => 'Δεν ήταν δυνατή η δημοσίευση της ανάρτησής σας στο :workspace.',
-        'button' => 'Προβολή δημοσίευσης',
-        'heading' => 'Η δημοσίευσή σας απέτυχε',
-    ],
-    'post_at_risk' => [
-        'subject' => '{1} :count δημοσίευση σε κίνδυνο στο :workspace|[0,*] :count δημοσιεύσεις σε κίνδυνο στο :workspace',
-        'title' => 'Οι δημοσιεύσεις μπορεί να αποτύχουν',
-        'intro' => 'Οι παρακάτω λογαριασμοί στον χώρο εργασίας :workspace χρειάζονται επανασύνδεση για να δημοσιευτούν αυτές οι προγραμματισμένες δημοσιεύσεις:',
-        'reconnect_cta' => 'Επανασυνδέστε τώρα αυτούς τους λογαριασμούς για να μη χάσετε τις προγραμματισμένες δημοσιεύσεις σας.',
-        'button' => 'Επανασύνδεση λογαριασμών',
-        'schedule' => '{1} :count post scheduled: :times UTC|[2,*] :count posts scheduled: :times UTC',
-        'heading' => 'Οι δημοσιεύσεις μπορεί να αποτύχουν',
-        'posts_label' => '{1} :count προγραμματισμένη δημοσίευση: :times (:timezone)|[0,*] :count προγραμματισμένες δημοσιεύσεις: :times (:timezone)',
-    ],
-    'workspace_invite' => [
-        'subject' => 'Προσκληθήκατε να συμμετάσχετε στο :workspace',
-        'title' => 'Προσκληθήκατε να συμμετάσχετε στο :workspace',
-        'body' => 'You were invited to collaborate in the :account workspace.',
-        'role' => 'Προσκληθήκατε ως <strong>:role</strong>.',
-        'button' => 'Αποδοχή πρόσκλησης',
-        'preview' => 'Προσκληθήκατε να συμμετάσχετε στο :workspace',
-        'heading' => 'Έχετε πρόσκληση!',
-        'intro' => 'Προσκληθήκατε να συνεργαστείτε στον χώρο εργασίας <strong>:workspace</strong>.',
-        'roles' => [
-            'admin' => 'Διαχειριστής',
-            'member' => 'Μέλος',
-            'needs_approval' => 'Μέλος (οι αναρτήσεις χρειάζονται έγκριση)',
-        ],
-        'expiry' => 'Αυτή η πρόσκληση λήγει σε 7 ημέρες.',
-    ],
-    'layout' => [
-        'tagline' => 'Στάλθηκε από την ομάδα :brand',
-        'manage_notifications' => 'Διαχείριση ειδοποιήσεων',
-        'signoff' => 'Με εκτίμηση,',
-        'team' => 'Η ομάδα του ai.ther',
-    ],
+
     'email_verification' => [
         'subject' => 'Επιβεβαιώστε τη διεύθυνση email σας',
         'preview' => 'Επιβεβαιώστε τη διεύθυνση email σας.',
@@ -119,6 +33,26 @@ return [
         'button' => 'Επιβεβαίωση email',
         'ignore' => 'Αν δεν δημιουργήσατε λογαριασμό, μπορείτε να αγνοήσετε αυτό το email.',
     ],
+
+    'password_reset' => [
+        'subject' => 'Επαναφέρετε τον κωδικό σας',
+        'preview' => 'Επαναφέρετε τον κωδικό σας.',
+        'greeting' => 'Γεια σου :name,',
+        'body' => 'Λάβαμε αίτημα επαναφοράς του κωδικού σας. Πατήστε το κουμπί για να ορίσετε νέο:',
+        'button' => 'Επαναφορά κωδικού',
+        'expiry' => 'Ο σύνδεσμος λήγει σε 60 λεπτά. Αν δεν ζητήσατε επαναφορά, μπορείτε να αγνοήσετε αυτό το email.',
+    ],
+
+    'post_at_risk' => [
+        'subject' => '{1} :count δημοσίευση σε κίνδυνο στο :workspace|[0,*] :count δημοσιεύσεις σε κίνδυνο στο :workspace',
+        'title' => 'Οι δημοσιεύσεις μπορεί να αποτύχουν',
+        'heading' => 'Οι δημοσιεύσεις μπορεί να αποτύχουν',
+        'intro' => 'Οι παρακάτω λογαριασμοί στον χώρο εργασίας :workspace χρειάζονται επανασύνδεση για να δημοσιευτούν αυτές οι προγραμματισμένες δημοσιεύσεις:',
+        'posts_label' => '{1} :count προγραμματισμένη δημοσίευση: :times (:timezone)|[0,*] :count προγραμματισμένες δημοσιεύσεις: :times (:timezone)',
+        'reconnect_cta' => 'Επανασυνδέστε τώρα αυτούς τους λογαριασμούς για να μη χάσετε τις προγραμματισμένες δημοσιεύσεις σας.',
+        'button' => 'Επανασύνδεση λογαριασμών',
+    ],
+
     'post_note_added' => [
         'subject' => 'Ο/Η :author πρόσθεσε μια σημείωση σε μια δημοσίευση',
         'title' => 'Νέα σημείωση από :author',
@@ -127,6 +61,19 @@ return [
         'post_title' => 'Δημοσίευση',
         'post_without_text' => 'Αυτή η δημοσίευση δεν έχει ακόμη κείμενο.',
         'button' => 'Προβολή σημείωσης',
+        'mention_everyone' => 'όλοι',
+        'mention_unknown' => 'άγνωστος',
+    ],
+    'post_note_mentioned' => [
+        'subject' => 'Ο/Η :author σας ανέφερε σε μια σημείωση',
+        'title' => 'Ο/Η :author σας ανέφερε',
+        'heading' => 'Σας ανέφεραν σε μια σημείωση',
+        'body' => 'Ο/Η :author σας ανέφερε σε μια σημείωση δημοσίευσης στο workspace :workspace.',
+        'post_title' => 'Δημοσίευση',
+        'post_without_text' => 'Αυτή η δημοσίευση δεν έχει ακόμη κείμενο.',
+        'button' => 'Προβολή σημείωσης',
+        'mention_everyone' => 'όλοι',
+        'mention_unknown' => 'άγνωστος',
     ],
     'post_approval_requested' => [
         'subject' => 'Ο/Η :name σας ζήτησε να εγκρίνετε μια ανάρτηση',
@@ -141,6 +88,7 @@ return [
         'post_without_text' => 'Αυτή η ανάρτηση δεν έχει ακόμη κείμενο.',
         'button' => 'Προβολή αναρτήσεων προς έγκριση',
     ],
+
     'post_approved' => [
         'subject' => 'Ο/Η :name ενέκρινε την ανάρτησή σας',
         'title' => 'Η ανάρτησή σας εγκρίθηκε',
@@ -153,6 +101,7 @@ return [
         'publishing_now' => 'Δημοσιεύεται τώρα',
         'button' => 'Προβολή στην ουρά',
     ],
+
     'post_rejected' => [
         'subject' => 'Ο/Η :name δεν ενέκρινε την ανάρτησή σας',
         'title' => 'Η ανάρτησή σας δεν εγκρίθηκε',
@@ -162,10 +111,31 @@ return [
         'channel' => 'Κανάλι',
         'button' => 'Προβολή στα πρόχειρα',
     ],
+
     'post_preview' => [
         'no_text' => 'Δημοσίευση χωρίς κείμενο',
         'error' => 'Τι συνέβη',
     ],
+
+    'post_publish_failed' => [
+        'subject' => 'Η δημοσίευσή σας απέτυχε στο :workspace',
+        'title' => 'Η δημοσίευσή σας απέτυχε',
+        'preview' => 'Η δημοσίευσή σας απέτυχε',
+        'heading' => 'Η δημοσίευσή σας απέτυχε',
+        'body' => 'Δεν ήταν δυνατή η δημοσίευση της ανάρτησής σας στο :workspace.',
+        'button' => 'Προβολή δημοσίευσης',
+    ],
+
+    'post_published' => [
+        'subject' => 'Η δημοσίευσή σας δημοσιεύτηκε στο :workspace',
+        'title' => 'Η δημοσίευσή σας δημοσιεύτηκε',
+        'preview' => 'Η δημοσίευσή σας ολοκληρώθηκε με επιτυχία.',
+        'heading' => 'Η δημοσίευσή σας δημοσιεύτηκε',
+        'body' => 'Η δημοσίευσή σας στον χώρο εργασίας :workspace ολοκληρώθηκε με επιτυχία.',
+        'button' => 'Προβολή στο δίκτυο',
+        'open_in_app' => 'Άνοιγμα στο ai.ther',
+    ],
+
     'webhook_paused' => [
         'subject' => 'Το webhook τέθηκε σε παύση: :endpoint',
         'title' => 'Το webhook τέθηκε σε παύση μετά από επαναλαμβανόμενες αποτυχίες',
@@ -175,4 +145,30 @@ return [
         'next_steps' => 'Ελέγξτε το endpoint και ενεργοποιήστε το ξανά από τη σελίδα λεπτομερειών του webhook.',
         'button' => 'Προβολή webhook',
     ],
+
+    'workspace_connections_disconnected' => [
+        'subject' => '{1} :count λογαριασμός χρειάζεται επανασύνδεση στο :workspace|[0,*] :count λογαριασμοί χρειάζονται επανασύνδεση στο :workspace',
+        'title' => 'Λογαριασμοί που χρειάζονται επανασύνδεση',
+        'heading' => 'Λογαριασμοί που χρειάζονται επανασύνδεση',
+        'intro' => 'Οι παρακάτω λογαριασμοί κοινωνικών δικτύων στο workspace <strong>:workspace</strong> αποσυνδέθηκαν και χρειάζονται επανασύνδεση:',
+        'reasons_title' => 'Αυτό μπορεί να συνέβη επειδή:',
+        'reason_expired' => 'Τα tokens πρόσβασης έληξαν',
+        'reason_revoked' => 'Ανακαλέσατε την πρόσβαση του ai.ther στην πλατφόρμα',
+        'reason_changed' => 'Η πλατφόρμα άλλαξε τις απαιτήσεις ταυτοποίησής της',
+        'reconnect_cta' => 'Παρακαλούμε επανασυνδέστε αυτούς τους λογαριασμούς για να συνεχίσετε τον προγραμματισμό και τη δημοσίευση.',
+        'button' => 'Επανασύνδεση λογαριασμών',
+    ],
+
+    'workspace_invite' => [
+        'subject' => 'Προσκληθήκατε να συμμετάσχετε στο :workspace',
+        'title' => 'Προσκληθήκατε να συμμετάσχετε στο :workspace',
+        'preview' => 'Προσκληθήκατε να συμμετάσχετε στο :workspace',
+        'heading' => 'Έχετε πρόσκληση!',
+        'intro' => 'Προσκληθήκατε να συνεργαστείτε στον χώρο εργασίας <strong>:workspace</strong>.',
+        'role' => 'Προσκληθήκατε ως <strong>:role</strong>.',
+        'roles' => ['admin' => 'Διαχειριστής', 'member' => 'Μέλος', 'needs_approval' => 'Μέλος (οι αναρτήσεις χρειάζονται έγκριση)'],
+        'button' => 'Αποδοχή πρόσκλησης',
+        'expiry' => 'Αυτή η πρόσκληση λήγει σε 7 ημέρες.',
+    ],
+
 ];

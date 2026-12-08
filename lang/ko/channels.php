@@ -7,6 +7,8 @@ return [
     'description' => '이 워크스페이스의 채널을 관리하세요.',
     'connect' => '채널 연결',
     'settings' => '채널 설정',
+    'manage' => '채널 관리',
+    'set_goal' => '게시 목표 설정',
     'publish' => '게시',
     'insights' => 'Insights',
     'new_post' => '이 채널에 새 게시물 작성',
@@ -69,7 +71,7 @@ return [
         'help_media' => ':network 미디어 요구 사항',
         'help_docs' => 'ai.ther 문서',
         'connect' => ':network 연결',
-        'signature' => 'ai.ther의 Paulo',
+        'signature' => 'ai.ther의 Luis',
         'features' => [
             'text' => '텍스트',
             'image' => '이미지',
@@ -170,6 +172,26 @@ return [
         'cancel' => '취소',
     ],
 
+    'list' => [
+        'search' => '이름, @사용자 이름 또는 네트워크로 검색',
+        'networks' => '네트워크',
+        'networks_search' => '네트워크 검색',
+        'no_networks' => '네트워크를 찾을 수 없습니다',
+        'columns' => [
+            'channel' => '채널',
+            'timezone' => '시간대',
+            'posting_times' => '게시 시간',
+            'this_week' => '이번 주',
+        ],
+        'posting_times_per_week' => '주 :count회',
+        'no_posting_times' => '게시 시간 없음',
+        'no_results' => '검색과 일치하는 채널이 없습니다.',
+        'connection_lost' => '이 채널의 연결이 끊어졌습니다',
+        'permissions_missing' => '이 채널에 새 권한이 필요합니다',
+        'settings' => '설정',
+        'more_actions' => '추가 작업',
+    ],
+
     'settings_page' => [
         'subtitle' => '채널 설정',
         'back' => '채널로 돌아가기',
@@ -268,5 +290,25 @@ return [
         'blue' => '인증됨',
         'business' => '인증된 조직',
         'government' => '정부 계정',
+    ],
+
+    'permissions' => [
+        'on_channel' => ':channel: :message',
+        'publish' => [
+            'message' => 'ai.ther는 아직 이 채널에서 :network에 게시할 수 없습니다. 다시 연결하고 ai.ther가 게시하도록 허용하세요.',
+            'member_message' => 'ai.ther는 아직 이 채널에서 :network에 게시할 수 없습니다. 워크스페이스 관리자가 다시 연결해야 합니다.',
+        ],
+        'insights' => [
+            'message' => '이 채널의 인사이트를 보려면 다시 연결하고 ai.ther가 :network의 인사이트를 읽도록 허용하세요.',
+            'member_message' => '이 채널의 인사이트를 보려면 워크스페이스 관리자가 다시 연결해야 합니다.',
+        ],
+        'thread_replies' => [
+            'message' => ':network에 답글을 게시하려면 이 채널을 다시 연결하고 ai.ther가 게시하도록 허용하세요.',
+            'member_message' => ':network에 답글을 게시하려면 워크스페이스 관리자가 이 채널을 다시 연결해야 합니다.',
+        ],
+        'facebook_reel_cover' => [
+            'message' => ':network 릴스에 커버를 추가하려면 이 채널을 다시 연결하고 ai.ther가 커버를 설정하도록 허용하세요.',
+            'member_message' => ':network 릴스에 커버를 추가하려면 워크스페이스 관리자가 이 채널을 다시 연결해야 합니다.',
+        ],
     ],
 ];

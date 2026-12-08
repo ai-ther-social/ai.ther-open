@@ -23,6 +23,7 @@ return [
         'recurring' => 'Récurrent',
         'publishing' => 'Publication en cours',
         'published' => 'Publiée',
+        'deleted' => 'Supprimée',
         'failed' => 'Échec',
     ],
     'status' => [
@@ -77,5 +78,4 @@ return [
             'unqueued_suffix' => 'Son horaire dans la file d\'attente est de nouveau libre.',
         ],
     ],
-    'day' => 'Jour',
 ];

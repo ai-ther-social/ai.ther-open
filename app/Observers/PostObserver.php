@@ -5,21 +5,20 @@ declare(strict_types=1);
 namespace App\Observers;
 
 use App\Actions\Analytics\ResolveAnalyticsAccountKey;
+use App\Actions\Analytics\ShowPostingStreak;
 use App\Dto\Analytics\TryPostPublicationIdentity;
-use App\Enums\Automation\Trigger\Type as TriggerType;
 use App\Enums\Post\PublishStatus;
 use App\Enums\Post\Status as PostStatus;
-use App\Events\OnboardingStatusUpdated;
+use App\Enums\Webhook\EventType;
 use App\Events\PostCreated;
+use App\Events\PostNetworkPresenceChanged;
 use App\Events\PostStatusChanged;
+use App\Events\PostStatusUpdated;
 use App\Jobs\Analytics\SyncTryPostPublication;
-use App\Jobs\Automation\DispatchPostTriggerAutomationsJob;
 use App\Jobs\PostHog\SyncAccountPublishingActivity;
-use App\Models\Account;
 use App\Models\Post;
 use App\Services\Analytics\Collectors\Followers\FollowerCollectorFactory;
 use App\Services\PostHogService;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 
 class PostObserver
@@ -27,13 +26,6 @@ class PostObserver
     public function created(Post $post): void
     {
         DB::afterCommit(fn () => PostCreated::dispatch($post));
-
-        $this->notifyOnboarding($post);
-    }
-
-    public function deleted(Post $post): void
-    {
-        $this->notifyOnboarding($post);
     }
 
     public function saving(Post $post): void
@@ -45,72 +37,47 @@ class PostObserver
 
     public function saved(Post $post): void
     {
-        if (! $post->wasChanged('status')) {
-            return;
+        if ($post->wasChanged('status')) {
+            $previousStatus = $post->getOriginal('status');
+
+            DB::afterCommit(fn () => PostStatusChanged::dispatch($post, $previousStatus));
         }
-
-        $previousStatus = $post->getOriginal('status');
-
-        DB::afterCommit(fn () => PostStatusChanged::dispatch($post, $previousStatus));
-
-        $this->dispatchAutomationTriggers($post);
     }
 
+    /**
+     * The network side of the post moved: the network deleted it or listed it
+     * again, or it just went live.
+     */
     public function updated(Post $post): void
     {
-        if (! $this->wasJustPublished($post)) {
+        if (! $post->wasChanged('publish_status')) {
             return;
         }
 
-        $this->syncPublicationAnalytics($post);
-        $this->syncPublishingActivity($post);
-    }
+        if ($this->movesPostingStreak($post)) {
+            ShowPostingStreak::forget($post->workspace_id);
+        }
 
-    /**
-     * Automation triggers are fork-only: the upstream removed the module, so
-     * this block is not part of the upstream observer.
-     */
-    private function dispatchAutomationTriggers(Post $post): void
-    {
-        $triggerType = match ($post->status) {
-            PostStatus::Published => TriggerType::PostPublished,
-            PostStatus::Scheduled => TriggerType::PostScheduled,
-            default => null,
-        };
+        $networkEvent = EventType::fromPublishStatus($post->publish_status, $post->getOriginal('publish_status'));
 
-        if ($triggerType !== null) {
-            DispatchPostTriggerAutomationsJob::dispatch($post, $triggerType)->afterCommit();
+        if (filled($networkEvent)) {
+            $this->announceNetworkPresence($post, $networkEvent);
+
+            return;
+        }
+
+        if ($post->publish_status === PublishStatus::Published && filled($post->platform_post_id)) {
+            $this->syncPublicationAnalytics($post);
+            $this->syncPublishingActivity($post);
         }
     }
 
-    /**
-     * Notify only on the account's first post create or last post delete —
-     * later creates / partial deletes would spam Echo while activation is open.
-     */
-    private function notifyOnboarding(Post $post): void
+    private function announceNetworkPresence(Post $post, EventType $event): void
     {
-        $account = $post->workspace?->account;
-
-        if ($account?->isOnboardingOpen() && $this->otherPosts($account, $post)->doesntExist()) {
-            OnboardingStatusUpdated::dispatchForWorkspace($post->workspace_id, $post->user);
-        }
-    }
-
-    /**
-     * @return Builder<Post>
-     */
-    private function otherPosts(Account $account, Post $post): Builder
-    {
-        return Post::query()
-            ->whereIn('workspace_id', $account->workspaces()->select('id'))
-            ->whereKeyNot($post->id);
-    }
-
-    private function wasJustPublished(Post $post): bool
-    {
-        return $post->wasChanged('publish_status')
-            && $post->publish_status === PublishStatus::Published
-            && filled($post->platform_post_id);
+        DB::afterCommit(function () use ($post, $event): void {
+            PostNetworkPresenceChanged::dispatch($post, $event);
+            PostStatusUpdated::dispatch($post);
+        });
     }
 
     /**
@@ -147,5 +114,11 @@ class PostObserver
         SyncAccountPublishingActivity::dispatch((string) $accountId)
             ->delay(now()->addSeconds(SyncAccountPublishingActivity::DEBOUNCE_SECONDS))
             ->afterCommit();
+    }
+
+    /** Whether the post started or stopped counting as sent, the only change the posting streak sees. */
+    private function movesPostingStreak(Post $post): bool
+    {
+        return $post->publish_status->wentOut() !== $post->getOriginal('publish_status')->wentOut();
     }
 }

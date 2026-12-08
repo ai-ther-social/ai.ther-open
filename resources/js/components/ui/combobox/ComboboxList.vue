@@ -32,7 +32,7 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits)
       v-bind="forwarded"
       :class="
         cn(
-          'motion-overlay z-50 rounded-lg border-2 border-foreground bg-card text-popover-foreground origin-(--reka-combobox-content-transform-origin) overflow-hidden shadow-md outline-none min-w-[var(--reka-combobox-trigger-width)] w-auto max-w-[var(--reka-combobox-trigger-width)]',
+          'motion-overlay z-50 rounded-xl border-2 border-brand-border bg-popover text-popover-foreground origin-(--reka-combobox-content-transform-origin) overflow-hidden shadow-md outline-none min-w-[var(--reka-combobox-trigger-width)] w-auto max-w-[var(--reka-combobox-trigger-width)]',
           props.class,
         )
       "

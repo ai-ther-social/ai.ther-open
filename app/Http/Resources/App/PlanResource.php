@@ -23,6 +23,11 @@ class PlanResource extends JsonResource
             'slug' => $this->slug->value,
             'name' => $this->name,
             'workspace_limit' => $this->workspace_limit,
+            'monthly_price_cents' => $this->monthly_price_cents,
+            'annual_price_cents' => $this->annual_price_cents,
+            'annual_discount_percent' => (float) $this->annual_discount_percent,
+            'annual_available' => $this->annual_available,
+            'is_recommended' => $this->is_recommended,
         ];
     }
 }

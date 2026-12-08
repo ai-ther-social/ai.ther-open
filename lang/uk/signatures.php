@@ -17,44 +17,39 @@ return [
         'content' => 'Вміст',
         'created_at' => 'Створено',
     ],
-    'row_actions' => 'Дії з підписом',
+
     'actions' => [
         'edit' => 'Редагувати підпис',
-        'delete' => 'Видалити підпис',
+        'delete' => 'Видалити',
+        'settings' => 'Налаштування',
     ],
+
     'create' => [
         'title' => 'Створити підпис',
         'description' => 'Збережіть текст, який часто додаєте до дописів: хештеги, посилання чи підпис.',
         'name' => 'Назва',
         'name_placeholder' => 'напр. Маркетинг, Подорожі, Підпис бренду',
         'content' => 'Вміст',
-        'content_placeholder' => '#marketing #socialmedia
-Дізнайтеся більше: https://yourbrand.com',
+        'content_placeholder' => "#marketing #socialmedia\nДізнайтеся більше: https://yourbrand.com",
         'submit' => 'Створити підпис',
         'submitting' => 'Створення...',
-        'content_hint' => 'Хештеги, посилання, вступи, підписи — усе, що ви додаєте до постів.',
     ],
+
     'edit' => [
         'title' => 'Редагувати підпис',
         'description' => 'Змініть назву або текст, який цей підпис додає до дописів.',
         'name' => 'Назва',
         'name_placeholder' => 'напр. Маркетинг, Подорожі, Підпис бренду',
         'content' => 'Вміст',
-        'content_placeholder' => '#marketing #socialmedia
-Дізнайтеся більше: https://yourbrand.com',
+        'content_placeholder' => "#marketing #socialmedia\nДізнайтеся більше: https://yourbrand.com",
         'submit' => 'Зберегти зміни',
         'submitting' => 'Збереження...',
-        'content_hint' => 'Хештеги, посилання, вступи, підписи — усе, що ви додаєте до постів.',
     ],
+
     'delete' => [
         'title' => 'Видалити підпис',
         'description' => 'Ви впевнені, що хочете видалити цей підпис? Цю дію не можна скасувати.',
         'confirm' => 'Видалити',
         'cancel' => 'Скасувати',
-    ],
-    'flash' => [
-        'created' => 'Підпис створено.',
-        'updated' => 'Підпис оновлено.',
-        'deleted' => 'Підпис видалено.',
     ],
 ];

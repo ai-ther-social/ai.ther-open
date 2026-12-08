@@ -24,9 +24,7 @@ class WorkspaceInvite extends Mailable implements ShouldQueue
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: __('mail.workspace_invite.subject', [
-                'workspace' => $this->workspaceName(),
-            ], $this->locale),
+            subject: __('mail.workspace_invite.subject', ['workspace' => $this->workspaceName()]),
         );
     }
 
@@ -37,27 +35,14 @@ class WorkspaceInvite extends Mailable implements ShouldQueue
         return new Content(
             view: 'mail.workspace-invite',
             with: [
-                'title' => __('mail.workspace_invite.title', ['workspace' => $workspaceName], $this->locale),
-                'previewText' => __('mail.workspace_invite.preview', ['workspace' => $workspaceName], $this->locale),
-                'locale' => $this->locale,
-                'accountName' => $workspaceName,
-                'roleLabel' => $this->roleLabel(),
+                'title' => __('mail.workspace_invite.title', ['workspace' => $workspaceName]),
+                'previewText' => __('mail.workspace_invite.preview', ['workspace' => $workspaceName]),
+                'workspaceName' => $workspaceName,
+                'isAdmin' => (bool) $this->invite->is_admin,
+                'requiresApproval' => (bool) $this->invite->requires_approval,
                 'url' => route('app.invites.show', $this->invite),
             ],
         );
-    }
-
-    /**
-     * The invite no longer stores a role row: it says whether the invitee
-     * becomes an admin, or a member whose posts wait for approval.
-     */
-    private function roleLabel(): string
-    {
-        return match (true) {
-            (bool) $this->invite->is_admin => __('mail.workspace_invite.roles.admin', [], $this->locale),
-            (bool) $this->invite->requires_approval => __('mail.workspace_invite.roles.needs_approval', [], $this->locale),
-            default => __('mail.workspace_invite.roles.member', [], $this->locale),
-        };
     }
 
     public function attachments(): array

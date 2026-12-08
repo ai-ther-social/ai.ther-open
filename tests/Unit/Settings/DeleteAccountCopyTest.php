@@ -28,28 +28,30 @@ $accountDeleteInvitedMemberMarkers = [
     'ru' => 'приглашённые участники',
     'tr' => 'davet edilen üyeler',
     'ar' => 'الأعضاء المدعوون',
+    'id' => 'anggota yang diundang',
 ];
 
 /**
  * @var array<string, string>
  */
 $workspaceDeleteConditionalMemberMarkers = [
-    'en' => 'without another ai.ther workspace',
-    'uk' => 'без іншого workspace у ai.ther',
-    'pt-BR' => 'sem outro workspace no ai.ther',
-    'es' => 'sin otro workspace en ai.ther',
-    'fr' => 'sans autre workspace ai.ther',
-    'de' => 'ohne anderen ai.ther-Workspace',
-    'it' => 'senza un altro workspace ai.ther',
-    'nl' => 'zonder andere ai.ther-workspace',
-    'pl' => 'bez innego workspace w ai.ther',
-    'el' => 'χωρίς άλλο workspace στο ai.ther',
-    'ja' => '別のai.therワークスペースがない',
-    'ko' => '다른 ai.ther 워크스페이스가 없는',
-    'zh' => '没有其他 ai.ther 工作区',
-    'ru' => 'без другого workspace в ai.ther',
-    'tr' => 'Başka bir ai.ther workspace',
-    'ar' => 'مساحة عمل أخرى في ai.ther',
+    'en' => 'without another TryPost workspace',
+    'uk' => 'без іншого workspace у TryPost',
+    'pt-BR' => 'sem outro workspace no TryPost',
+    'es' => 'sin otro workspace en TryPost',
+    'fr' => 'sans autre workspace TryPost',
+    'de' => 'ohne anderen TryPost-Workspace',
+    'it' => 'senza un altro workspace TryPost',
+    'nl' => 'zonder andere TryPost-workspace',
+    'pl' => 'bez innego workspace w TryPost',
+    'el' => 'χωρίς άλλο workspace στο TryPost',
+    'ja' => '別のTryPostワークスペースがない',
+    'ko' => '다른 TryPost 워크스페이스가 없는',
+    'zh' => '没有其他 TryPost 工作区',
+    'ru' => 'без другого workspace в TryPost',
+    'tr' => 'Başka bir TryPost workspace',
+    'ar' => 'مساحة عمل أخرى في TryPost',
+    'id' => 'tanpa workspace TryPost lain',
 ];
 
 test('workspace delete members warning describes conditional permanent deletion', function () {
@@ -57,7 +59,7 @@ test('workspace delete members warning describes conditional permanent deletion'
 
     expect($warning)
         ->toContain('lose access')
-        ->toContain('without another ai.ther workspace')
+        ->toContain('without another TryPost workspace')
         ->toContain('permanently deleted')
         ->not->toContain('personal account');
 });

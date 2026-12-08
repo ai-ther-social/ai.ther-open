@@ -1,9 +1,21 @@
 import { InertiaLinkProps } from '@inertiajs/vue3';
 import type { Component } from 'vue';
 
-import type { ContentTypeMediaRule } from '@/lib/contentTypeMediaRules';
+import type { ContentTypeMediaRule } from '@/lib/app/contentTypeMediaRules';
+import type {
+    DefaultPostAction,
+    Theme,
+    TimeFormat,
+    WeekStart,
+} from '@/preferences';
+import type { CropPresetValue } from '@/types/app/crop-preset';
+import type { AuthPlan, Features, PlanOption } from '@/types/app/plan';
+import type { PostingStreak } from '@/types/app/posting-streak';
+import type { ScrollChangelogEntries, SharedChangelog } from '@/types/changelog';
 
-export type WorkspaceRole = 'owner' | 'admin' | 'member' | 'viewer';
+export type { AuthPlan, Features, PlanOption } from '@/types/app/plan';
+export type { BillingInterval } from '@/types/billing';
+export type { WelcomeStep } from '@/types/app/welcome';
 
 export interface Workspace {
     id: string;
@@ -15,22 +27,10 @@ export interface Workspace {
     [key: string]: unknown;
 }
 
-export interface AuthPlan {
-    id: string;
-    slug: string;
-    name: string;
-    interval: 'monthly' | 'yearly';
-    next: {
-        slug: string;
-        name: string;
-    } | null;
-}
-
 export interface AuthAccount {
     id: string;
     name: string;
     created_at: string | null;
-    has_billing_address: boolean;
 }
 
 export interface Auth {
@@ -40,10 +40,9 @@ export interface Auth {
     account: AuthAccount | null;
     plan: AuthPlan | null;
     hasActiveSubscription: boolean;
-    subscriptionPaymentIssue: boolean;
-    paymentGraceEndsAt: string | null;
-    paymentGraceDays: number;
-    canManageBilling: boolean;
+    subscriptionPastDue: boolean;
+    canUseApiKeys: boolean;
+    canUseWebhooks: boolean;
 }
 
 export interface Usage {
@@ -52,23 +51,17 @@ export interface Usage {
     memberCount: number;
     pendingInviteCount: number;
     postCount: number;
-    creditsUsed: number;
-    contentUsed: number;
-    publicationCreditsUsed: number;
-}
-
-export interface FeatureLimits {
-    workspaceLimit: number;
-    editorLimit: number;
-    monthlyContentLimit: number;
-    monthlyCreditsLimit: number;
-    monthlyPublicationCreditsLimit: number;
 }
 
 export interface FlashData {
     banner?: string;
     bannerStyle?: 'success' | 'danger' | 'info' | 'warning';
+    success?: string;
+    error?: string;
+    warning?: string;
+    info?: string;
     plainToken?: string;
+    conversion_event?: string;
     createdLabel?: { id: string; name: string; color: string };
     [key: string]: unknown;
 }
@@ -86,17 +79,11 @@ export interface NavItem {
     countTestId?: string;
 }
 
-export interface OnboardingProgress {
-    completed: number;
-    total: number;
-}
-
 export interface LegalLinks {
     terms: string;
     privacy: string;
-    source: string;
-    license: string;
 }
+
 export interface CanvaPresetOption {
     value: string;
     width: number;
@@ -105,7 +92,7 @@ export interface CanvaPresetOption {
 }
 
 export interface MediaSourceOption {
-    source: 'google_drive' | 'google_photos' | 'canva' | 'unsplash';
+    source: 'google_drive' | 'google_photos' | 'canva' | 'giphy' | 'unsplash';
     label: string;
     config: Record<string, string>;
     presets?: CanvaPresetOption[];
@@ -122,17 +109,29 @@ export interface SharedData {
     name: string;
     auth: Auth;
     flash: FlashData;
-    onboardingProgress?: OnboardingProgress | false;
-    sidebarOpen: boolean;
     selfHosted: boolean;
-    usage: Usage | null;
-    features: FeatureLimits | null;
-    allowMultipleSocialAccounts: boolean;
-    publicationCreditPlatforms: string[];
+    sourceUrl?: string;
     legal: LegalLinks;
-    sourceUrl: string;
-    botToken: string;
     contentTypeMediaRules?: Record<string, ContentTypeMediaRule>;
+    defaultCropPresets?: CropPresetValue[];
+    features?: Features | null;
+    usage?: Usage | null;
+    plans?: PlanOption[];
+    mediaSources?: { menu: MediaSourceOption[] } | null;
+    referralSources?: string[] | null;
+    mcpPrompt?: { mcp_url: string } | null;
+    postingStreak?: PostingStreak | null;
+    changelog?: SharedChangelog | null;
+    changelogEntries?: ScrollChangelogEntries;
+    mediaUploadLimits?: MediaUploadLimits | null;
+    toursEnabled?: boolean;
+    locale?: string;
+    botToken?: string;
+    languages?: Language[];
+    applicationUrl: string;
+    env: string;
+    impersonating: boolean;
+    tracking: boolean;
     [key: string]: unknown;
 }
 
@@ -156,6 +155,7 @@ export interface User {
     week_starts_on: WeekStart;
     default_post_action: DefaultPostAction;
     email_verified_at: string | null;
+    can_access_admin: boolean;
     created_at: string;
     updated_at: string;
     [key: string]: unknown;
@@ -178,23 +178,9 @@ export interface PinterestBoardsPayload {
     truncated: boolean;
 }
 
-export interface ContentLanguageOption {
-    value: string;
-    label: string;
-    englishName?: string;
-}
-
-/**
- * An AI content template, as serialized by PostController::create from an
- * AiContentTemplate. Shared by the post-creation screen and the AI wizard —
- * declaring it in both places is what let them drift apart before.
- */
-export interface AiTemplate {
-    key: string;
+export interface Language {
+    code: string;
     name: string;
-    description: string;
-    preview: string;
-    needs_account: boolean;
-    supported_formats: string[];
-    applies_brand_visuals: boolean;
+    dir: string;
+    flag: string;
 }

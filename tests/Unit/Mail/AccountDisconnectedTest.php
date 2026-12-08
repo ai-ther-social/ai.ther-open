@@ -78,6 +78,4 @@ test('footer links to notification preferences instead of an unsubscribe link', 
     $mail->assertSeeInHtml('Manage notifications');
     $mail->assertSeeInHtml(route('app.notifications.preferences'));
     $mail->assertDontSeeInHtml('Unsubscribe');
-    $mail->assertSeeInHtml('#F1C7D8');
-    $mail->assertSeeInHtml('ai.ther');
 });

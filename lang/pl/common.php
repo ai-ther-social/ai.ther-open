@@ -3,15 +3,27 @@
 declare(strict_types=1);
 
 return [
-    'back' => 'Wstecz',
     'beta' => 'Beta',
+
+    'back' => 'Wstecz',
+
+    'unsaved_changes' => [
+
+        'title' => 'Odrzucić zmiany?',
+
+        'description' => 'Zmiany w tym poście nie zostały zapisane. Jeśli teraz wyjdziesz, zostaną utracone.',
+
+        'discard' => 'Odrzuć',
+
+    ],
+
     'confirm_modal' => [
         'type' => 'Wpisz',
         'to_confirm' => 'aby potwierdzić.',
         'copy_to_clipboard' => 'Kopiuj do schowka',
         'delete_keyword' => 'USUŃ',
-        'cannot_be_undone' => 'Tej operacji nie można cofnąć.',
     ],
+
     'photo_upload' => [
         'upload' => 'Prześlij',
         'uploading' => 'Przesyłanie...',
@@ -24,16 +36,20 @@ return [
         'crop_cancel' => 'Anuluj',
         'crop_error' => 'Nie można załadować tego obrazu. Spróbuj innego pliku.',
     ],
+
     'timezone' => [
         'select' => 'Wybierz strefę czasową',
         'search' => 'Szukaj strefy czasowej...',
         'empty' => 'Nie znaleziono strefy czasowej',
     ],
+
     'just_now' => 'Właśnie teraz',
+
     'date_picker' => [
         'label' => 'Wybór daty',
         'select' => 'Wybierz datę',
     ],
+
     'date_range_picker' => [
         'placeholder' => 'Wybierz zakres dat',
         'today' => 'Dziś',
@@ -48,6 +64,7 @@ return [
         'year_to_date' => 'Od początku roku',
         'last_year' => 'Poprzedni rok',
     ],
+
     'cancel' => 'Anuluj',
     'clear' => 'Wyczyść',
     'close' => 'Zamknij',
@@ -56,11 +73,13 @@ return [
     'play' => 'Odtwórz',
     'loading' => 'Wczytywanie...',
     'loading_more' => 'Wczytywanie kolejnych...',
+
     'actions' => [
         'copy' => 'Kopiuj',
         'copied' => 'Skopiowano',
         'copy_failed' => 'Nie udało się skopiować do schowka',
     ],
+
     'media_lightbox' => [
         'title' => 'Podgląd multimediów',
         'previous' => 'Poprzedni',
@@ -70,10 +89,5 @@ return [
         'counter' => ':current / :total',
         'go_to' => 'Pokaż element :number',
         'open' => 'Otwórz podgląd',
-    ],
-    'unsaved_changes' => [
-        'title' => 'Odrzucić zmiany?',
-        'description' => 'Zmiany w tym poście nie zostały zapisane. Jeśli teraz wyjdziesz, zostaną utracone.',
-        'discard' => 'Odrzuć',
     ],
 ];

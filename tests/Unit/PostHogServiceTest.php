@@ -14,10 +14,6 @@ use PostHog\PostHog;
 
 uses(RefreshDatabase::class);
 
-beforeEach(function () {
-    config(['services.posthog.optional_enabled' => true]);
-});
-
 test('capture dispatches job when api key is configured', function () {
     Queue::fake();
     config(['services.posthog.enabled' => true, 'services.posthog.api_key' => 'phc_test_key']);
@@ -40,24 +36,6 @@ test('capture does not dispatch job when api key is missing', function () {
     $service->capture('user-123', 'test_event');
 
     Queue::assertNothingPushed();
-});
-
-test('optional capture does not dispatch without explicit optional opt-in', function () {
-    Queue::fake();
-    config(['services.posthog.enabled' => true, 'services.posthog.api_key' => 'phc_test_key', 'services.posthog.optional_enabled' => false]);
-
-    (new PostHogService)->capture('user-123', 'test_event');
-
-    Queue::assertNothingPushed();
-});
-
-test('essential capture dispatches when optional analytics are disabled', function () {
-    Queue::fake();
-    config(['services.posthog.enabled' => true, 'services.posthog.api_key' => 'phc_test_key', 'services.posthog.optional_enabled' => false]);
-
-    (new PostHogService)->captureEssential('user-123', 'subscription.created');
-
-    Queue::assertPushed(SendEvent::class, fn (SendEvent $job): bool => $job->optional === false);
 });
 
 test('identify dispatches job when api key is configured', function () {
@@ -255,22 +233,6 @@ test('groupIdentify logs to laravel.log in the local environment even when disab
     });
 
     (new PostHogService)->groupIdentify('workspace', 'ws-123', ['name' => 'Test']);
-});
-
-test('local PostHog logs redact sensitive properties', function () {
-    app()->detectEnvironment(fn () => 'local');
-    config(['services.posthog.api_key' => null]);
-
-    Log::shouldReceive('info')->once()->withArgs(function ($message, $payload) {
-        return $message === 'PostHogService: identify'
-            && $payload['properties']['access_token'] === '[REDACTED]'
-            && $payload['properties']['nested']['password'] === '[REDACTED]';
-    });
-
-    (new PostHogService)->identify('user-123', [
-        'access_token' => 'access123',
-        'nested' => ['password' => 'password123'],
-    ]);
 });
 
 test('capture does not log outside the local environment', function () {

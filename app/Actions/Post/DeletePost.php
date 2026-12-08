@@ -10,7 +10,6 @@ use App\Enums\SocialAccount\Platform;
 use App\Events\PostDeleted;
 use App\Models\AnalyticsPublication;
 use App\Models\Post;
-use App\Support\Billing\PublicationQuota;
 use App\Support\PostStatusRules;
 use App\Support\Social\GoogleBusinessDerivativeCleaner;
 use Illuminate\Support\Facades\DB;
@@ -19,6 +18,9 @@ use Illuminate\Validation\ValidationException;
 class DeletePost
 {
     /**
+     * Locks the publication rows before the post, the same order the analytics
+     * writers use, so a delete overlapping a metrics write cannot deadlock.
+     *
      * @throws ValidationException
      */
     public static function execute(Post $post, bool $respectStatus = false): void
@@ -28,6 +30,12 @@ class DeletePost
         $isImported = $post->origin === Origin::Network;
 
         $deleted = DB::transaction(function () use ($post, $postId, $respectStatus): bool {
+            AnalyticsPublication::query()
+                ->where('post_id', $postId)
+                ->orderBy('id')
+                ->lockForUpdate()
+                ->pluck('id');
+
             $locked = Post::query()->whereKey($postId)->lockForUpdate()->first();
 
             if ($locked === null) {
@@ -43,7 +51,6 @@ class DeletePost
                 ->update(['post_dismissed_at' => now()]);
 
             DeleteOwnedMedia::forPosts([$postId]);
-            app(PublicationQuota::class)->releaseReserved($post);
             $post->delete();
 
             if ($post->platform === Platform::GoogleBusiness) {

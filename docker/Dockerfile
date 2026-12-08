@@ -7,13 +7,13 @@
 #   docker build --target production -t trypost:prod -f docker/Dockerfile .
 # ----------------------------------------------------------------------------
 
-ARG PHP_IMAGE=php:8.5.12-fpm-alpine@sha256:4c2818074ec49f6abe46620f3965e0cb75bc3a5f2b417edd1aacaba6f091c40e
+ARG PHP_VERSION=8.5.12
 ARG NODE_VERSION=22
 
 # ----------------------------------------------------------------------------
 # Stage 1: system-base — PHP-FPM + system packages + extensions
 # ----------------------------------------------------------------------------
-FROM ${PHP_IMAGE} AS system-base
+FROM php:${PHP_VERSION}-fpm-alpine AS system-base
 
 RUN apk add --no-cache \
         nginx \
@@ -38,7 +38,6 @@ RUN apk add --no-cache \
         libzip-dev \
         oniguruma-dev \
         icu-dev \
-        icu-data-full \
         linux-headers \
         $PHPIZE_DEPS \
     && docker-php-ext-configure gd --with-freetype --with-jpeg --with-webp --with-avif \
@@ -59,7 +58,7 @@ RUN apk add --no-cache \
     && apk del $PHPIZE_DEPS \
     && rm -rf /tmp/* /var/cache/apk/*
 
-COPY --from=composer:2@sha256:8fa35f42911ff8bbee92aa37d781de6799168d4a0535ac6991f1b250bc2e0245 /usr/bin/composer /usr/bin/composer
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
 WORKDIR /var/www/html
 
@@ -110,10 +109,10 @@ ARG VITE_REVERB_APP_KEY=
 ARG VITE_REVERB_HOST=localhost
 ARG VITE_REVERB_PORT=8080
 ARG VITE_REVERB_SCHEME=http
-ARG VITE_REVERB_PATH=/reverb
 ARG VITE_POSTHOG_ENABLED=false
 ARG VITE_POSTHOG_API_KEY=
 ARG VITE_POSTHOG_HOST=https://us.i.posthog.com
+ARG BUILD_COMMIT=
 
 # Stub PHP envs so artisan can boot (overridden at runtime).
 ENV APP_KEY=base64:c3R1Yi13YXlmaW5kZXItZ2VuLWtleS1mb3ItYnVpbGRpbmctYXNzZXRzMA== \
@@ -125,19 +124,12 @@ ENV APP_KEY=base64:c3R1Yi13YXlmaW5kZXItZ2VuLWtleS1mb3ItYnVpbGRpbmctYXNzZXRzMA== 
     VITE_REVERB_HOST=${VITE_REVERB_HOST} \
     VITE_REVERB_PORT=${VITE_REVERB_PORT} \
     VITE_REVERB_SCHEME=${VITE_REVERB_SCHEME} \
-    VITE_REVERB_PATH=${VITE_REVERB_PATH} \
     VITE_POSTHOG_ENABLED=${VITE_POSTHOG_ENABLED} \
     VITE_POSTHOG_API_KEY=${VITE_POSTHOG_API_KEY} \
-    VITE_POSTHOG_HOST=${VITE_POSTHOG_HOST}
+    VITE_POSTHOG_HOST=${VITE_POSTHOG_HOST} \
+    BUILD_COMMIT=${BUILD_COMMIT}
 
 COPY --from=composer-deps /var/www/html/vendor ./vendor
-
-# Keep the npm dependency layer valid when application source changes. The
-# package lock rarely changes, while the application source changes often.
-COPY package.json package-lock.json ./
-RUN --mount=type=cache,target=/root/.npm,sharing=locked \
-    npm ci --no-audit --no-fund
-
 COPY . .
 
 # Ensure Laravel runtime dirs exist — .dockerignore strips their contents
@@ -150,8 +142,8 @@ RUN mkdir -p storage/framework/cache/data \
 
 RUN composer dump-autoload --no-scripts --optimize \
     && php artisan wayfinder:generate --with-form \
-    && npm run build \
-    && npm run build:ssr
+    && npm ci --no-audit --no-fund \
+    && npm run build
 
 # ----------------------------------------------------------------------------
 # Stage 6: dev — local development image (bind-mount the source at runtime)
@@ -196,14 +188,13 @@ FROM system-base AS production
 
 COPY docker/nginx.conf /etc/nginx/http.d/default.conf
 COPY docker/php.prod.ini /usr/local/etc/php/conf.d/99-trypost.ini
-COPY docker/php-fpm.prod.conf /usr/local/etc/php-fpm.d/zz-trypost.conf
 COPY docker/supervisord.prod.conf /etc/supervisor/conf.d/supervisord.conf
 COPY docker/entrypoint.sh /usr/local/bin/entrypoint.sh
 RUN chmod +x /usr/local/bin/entrypoint.sh
 
 # Application source + generated wayfinder TS + built assets — all from
-# asset-build (the merged stage that ran php artisan wayfinder:generate,
-# npm run build, and npm run build:ssr).
+# asset-build (the merged stage that ran php artisan wayfinder:generate
+# and npm run build).
 COPY --from=asset-build /var/www/html /var/www/html
 
 # Replace the dev-equipped vendor/ with production-only deps. composer-deps-prod
@@ -217,10 +208,7 @@ COPY --from=composer-deps-prod /var/www/html/vendor /var/www/html/vendor
 RUN composer dump-autoload --optimize --classmap-authoritative --no-scripts \
     && chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache
 
-ENV TRYPOST_TARGET=production \
-    TRYPOST_SUPERVISOR_REVERB=true \
-    TRYPOST_SUPERVISOR_HORIZON=true \
-    TRYPOST_SUPERVISOR_SCHEDULER=true
+ENV TRYPOST_TARGET=production
 
 EXPOSE 80 8080
 

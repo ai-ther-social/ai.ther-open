@@ -199,6 +199,4 @@ return [
 
     'attributes' => [],
 
-    'human_submission' => 'This submission looks automated. Please reload the page and try again.',
-
 ];

@@ -64,7 +64,6 @@ test('purge workspace prunes google business jpegs before the cascade', function
 });
 
 test('purge workspace does not track its channels as disconnected', function () {
-    config()->set('trypost.allow_multiple_social_accounts', true);
     enablePostHog();
     $owner = User::factory()->create();
     $workspace = Workspace::factory()->create([

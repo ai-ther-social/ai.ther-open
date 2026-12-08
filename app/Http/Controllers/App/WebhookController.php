@@ -11,6 +11,7 @@ use App\Actions\Webhook\ReplayWebhookLog;
 use App\Actions\Webhook\RotateWebhookSecret;
 use App\Actions\Webhook\SendWebhookTest;
 use App\Actions\Webhook\UpdateWebhook;
+use App\Enums\Plan\Slug;
 use App\Http\Requests\App\Webhook\StoreWebhookRequest;
 use App\Http\Requests\App\Webhook\UpdateWebhookRequest;
 use App\Models\Webhook;
@@ -35,8 +36,11 @@ class WebhookController extends Controller
             ->orderByDesc('created_at')
             ->get();
 
-        return Inertia::render('webhooks/Index', [
+        return Inertia::render('app/webhooks/Index', [
             'webhooks' => $webhooks,
+            'canManageWebhooks' => $workspace->account?->canUseWebhooks() ?? (bool) config('trypost.self_hosted'),
+            'minimumPlan' => Slug::Querubim->label(),
+            'upgradeUrl' => route('app.billing.index', ['upgrade' => 1]),
         ]);
     }
 
@@ -44,11 +48,14 @@ class WebhookController extends Controller
     {
         $this->authorize('view', $webhook);
 
-        return Inertia::render('webhooks/Show', [
+        return Inertia::render('app/webhooks/Show', [
             'webhook' => $webhook->makeVisible('signing_secret'),
             'logs' => Inertia::scroll(
                 fn () => ListWebhookLogs::execute($webhook)->paginate((int) config('app.pagination.default')),
             )->matchOn('data.id'),
+            'canManageWebhooks' => $webhook->workspace?->account?->canUseWebhooks() ?? (bool) config('trypost.self_hosted'),
+            'minimumPlan' => Slug::Querubim->label(),
+            'upgradeUrl' => route('app.billing.index', ['upgrade' => 1]),
         ]);
     }
 

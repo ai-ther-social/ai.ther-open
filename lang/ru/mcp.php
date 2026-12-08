@@ -4,10 +4,8 @@ declare(strict_types=1);
 
 return [
     'title' => 'MCP',
-    'subtitle' => 'Подключите ИИ-ассистентов, чтобы они создавали и управляли постами в вашем аккаунте ai.ther.',
-    'copy_step' => 'Скопируйте URL сервера ai.ther',
-    'open_step' => 'Откройте ИИ-ассистента',
-    'copy' => 'Копировать URL',
+    'subtitle' => 'Подключите ИИ-ассистентов к пространству.',
+    'copy' => 'Копировать',
     'connect' => 'Подключить :client',
     'name_label' => 'Имя',
     'url_label' => 'URL сервера',
@@ -29,12 +27,10 @@ return [
     'copied' => 'Скопировано',
     'last_used' => 'Последнее использование',
     'never' => 'Никогда',
-    'documentation_title' => 'Документация',
-    'documentation_description' => 'Гайды по клиентам, доступные tools и решение проблем.',
-    'view_docs' => 'Открыть документацию',
     'connector_name' => 'ai.ther',
+
     'authorize' => [
-        'page_title' => 'Авторизовать приложение - ai.ther',
+        'page_title' => 'Авторизация приложения - ai.ther',
         'app_title' => 'Авторизация MCP',
         'heading' => 'Авторизовать :client',
         'intro' => 'Это приложение сможет:',
@@ -54,28 +50,10 @@ return [
         'error_title' => 'Не удалось подключиться',
         'error_body' => 'Этот запрос авторизации недействителен или истек. Закройте окно и повторите подключение из клиента MCP.',
         'error_code' => 'Ошибка: :error',
-        'redirect_label' => 'Назначение кода авторизации',
-        'redirect_destination' => 'Код авторизации будет отправлен на :host',
-        'redirect_warning' => 'Авторизуйте, только если вам известен этот адрес.',
     ],
+
     'other_clients_title' => 'Другие приложения',
-    'clients' => [
-        'claude' => 'Откройте Settings → Connectors, добавьте свой connector и вставьте URL выше.',
-        'chatgpt' => 'Откройте Settings → Apps & Connectors, создайте свой connector и вставьте URL выше.',
-        'cursor' => 'Добавьте ai.ther как удалённый MCP-сервер в Cursor.',
-        'cursor_name' => 'Cursor',
-        'vscode' => 'Вставьте конфиг ниже в настройки MCP VS Code.',
-        'vscode_name' => 'VS Code',
-        'claude_code' => 'Вставьте конфиг ниже в настройки MCP Claude Code.',
-        'claude_code_name' => 'Claude Code',
-        'other' => 'Работает с любым клиентом, который читает config mcpServers.',
-        'other_name' => 'Другие',
-    ],
-    'prompt' => [
-        'title' => 'ИИ ещё не подключён',
-        'body' => 'Подключите Claude или ChatGPT, чтобы создавать, планировать и анализировать посты простой просьбой.',
-        'not_now' => 'Не сейчас',
-    ],
+
     'dialog' => [
         'title' => 'Подключите ai.ther к :client',
         'description' => 'Это займёт около минуты. Страница обновится, как только вы подключитесь.',
@@ -98,7 +76,4 @@ return [
         ],
         'waiting' => 'Ждём подключения вашего ИИ…',
     ],
-    'step_add' => 'Вставьте имя, URL или config ниже в своё приложение. Вход откроется в браузере при первом подключении.',
-    'connected_title' => 'Подключённые приложения',
-    'other_clients_description' => 'Cursor, VS Code, Claude Code и всё, что говорит на MCP.',
 ];

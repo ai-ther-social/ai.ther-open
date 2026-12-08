@@ -3,37 +3,18 @@
 declare(strict_types=1);
 
 return [
-    'brand' => [
-        'messenger' => 'mensaje entregado',
+
+    'layout' => [
+        'tagline' => 'Enviado por el equipo de :brand',
         'manage_notifications' => 'Gestionar notificaciones',
-        'footer' => '© :year ai.ther. Tu flujo de publicación en un solo lugar.',
+        'signoff' => 'Un saludo,',
+        'team' => 'El equipo de ai.ther',
     ],
-    'verification' => [
-        'subject' => 'Verifica tu correo electrónico',
-        'title' => 'Confirma tu lugar en ai.ther',
-        'preview' => 'Verifica tu correo para continuar al plan elegido.',
-        'greeting' => 'Hola, :name.',
-        'body' => 'Confirma este correo electrónico para mantener tu cuenta segura y continuar al siguiente paso.',
-        'button' => 'Verificar correo',
-        'ignore' => 'Si no creaste una cuenta en ai.ther, puedes ignorar este mensaje.',
-    ],
-    'password_reset' => [
-        'subject' => 'Restablece tu contraseña de ai.ther',
-        'title' => 'Crea una nueva contraseña',
-        'preview' => 'Usa este enlace seguro para restablecer tu contraseña de ai.ther.',
-        'greeting' => 'Hola, :name.',
-        'body' => 'Recibimos una solicitud para restablecer tu contraseña. Usa el botón para elegir una nueva.',
-        'button' => 'Restablecer contraseña',
-        'ignore' => 'Si no solicitaste este cambio, no necesitas hacer nada.',
-        'expiry' => 'Este enlace caduca en 60 minutos. Si no solicitaste el cambio, puedes ignorar este correo sin problema.',
-    ],
+
     'account_disconnected' => [
-        'subject' => ':platform en :workspace necesita reconexión',
-        'title' => 'Reconecta tu cuenta de :platform',
-        'preview' => 'Reconecta :platform en :workspace para mantener tus publicaciones programadas.',
-        'body' => 'La cuenta :account de :platform se desconectó del workspace :workspace.',
-        'note' => 'Las publicaciones programadas para esta cuenta podrían no publicarse hasta restaurar la conexión.',
-        'button' => 'Reconectar cuenta',
+        'subject' => 'Tu cuenta de :platform en :workspace necesita reconectarse',
+        'title' => 'Tu cuenta de :platform necesita reconectarse',
+        'preview' => 'Reconecta tu cuenta de :platform en :workspace para seguir programando publicaciones.',
         'heading' => 'Cuenta desconectada',
         'intro' => 'La siguiente cuenta se desconectó del espacio de trabajo :workspace.',
         'reasons_title' => 'Esto puede haber ocurrido porque:',
@@ -41,76 +22,9 @@ return [
         'reason_revoked' => 'Revocaste el acceso a ai.ther',
         'reason_error' => 'Hubo un error de autenticación',
         'reconnect_cta' => 'Reconecta tu cuenta para seguir programando y publicando.',
+        'button' => 'Reconectar cuenta',
     ],
-    'mentioned' => [
-        'subject' => ':name te mencionó en ai.ther',
-        'title' => ':name te mencionó',
-        'intro' => ':name te mencionó en un comentario.',
-        'body' => ':name dejó una mención para ti junto a una publicación.',
-        'cta' => 'Ver comentario',
-    ],
-    'post_published' => [
-        'subject' => 'Tu publicación salió en :workspace',
-        'title' => 'Tu publicación ya está en línea',
-        'preview' => 'Tu publicación se publicó correctamente.',
-        'body' => 'Tu publicación en el workspace :workspace se publicó correctamente.',
-        'view' => 'Ver publicación',
-        'button' => 'Abrir publicación',
-        'heading' => 'Tu publicación salió',
-        'open_in_app' => 'Abrir en ai.ther',
-    ],
-    'post_publish_failed' => [
-        'subject' => 'Tu publicación falló en :workspace',
-        'title' => 'Tu publicación necesita atención',
-        'preview' => 'Una o más redes no pudieron publicar tu contenido.',
-        'body' => 'Tu publicación programada en el workspace :workspace no pudo publicarse en una o más redes.',
-        'button' => 'Revisar publicación',
-        'heading' => 'Tu publicación falló',
-    ],
-    'post_at_risk' => [
-        'subject' => '{0} 0 publicaciones están en riesgo en :workspace|{1} :count publicación está en riesgo en :workspace|[2,*] :count publicaciones están en riesgo en :workspace',
-        'title' => 'Publicaciones programadas necesitan atención',
-        'intro' => 'Reconecta las cuentas de abajo antes de la hora de publicación en el workspace :workspace.',
-        'reconnect_cta' => 'Restaura estas conexiones ahora para no perder la hora de publicación.',
-        'button' => 'Reconectar cuentas',
-        'schedule' => '{1} :count publicación programada: :times UTC|[2,*] :count publicaciones programadas: :times UTC',
-        'heading' => 'Tus publicaciones podrían fallar',
-        'posts_label' => '{1} :count publicación programada: :times (:timezone)|[0,*] :count publicaciones programadas: :times (:timezone)',
-    ],
-    'workspace_invite' => [
-        'subject' => 'Te invitaron a :account',
-        'title' => 'Hay un workspace esperándote',
-        'body' => 'Te invitaron a colaborar en el workspace :account.',
-        'role' => 'Tu rol: :role',
-        'button' => 'Ver invitación',
-        'preview' => 'Te han invitado a unirte a :workspace',
-        'heading' => '¡Te han invitado!',
-        'intro' => 'Te han invitado a colaborar en el espacio de trabajo <strong>:workspace</strong>.',
-        'roles' => [
-            'admin' => 'Administrador',
-            'member' => 'Miembro',
-            'needs_approval' => 'Miembro (sus publicaciones necesitan aprobación)',
-        ],
-        'expiry' => 'Esta invitación caduca en 7 días.',
-    ],
-    'workspace_connections_disconnected' => [
-        'subject' => '{1} :count cuenta necesita ser reconectada en :workspace|[2,*] :count cuentas necesitan ser reconectadas en :workspace',
-        'title' => 'Cuentas necesitan reconexión',
-        'intro' => 'Las siguientes cuentas sociales en el workspace :workspace se desconectaron y necesitan reconexión:',
-        'reasons_title' => 'Esto puede haber ocurrido porque:',
-        'reason_expired' => 'Los tokens de acceso expiraron',
-        'reason_revoked' => 'Revocaste el acceso a ai.ther en la plataforma',
-        'reason_changed' => 'La plataforma cambió sus requisitos de autenticación',
-        'reconnect_cta' => 'Reconecta estas cuentas para seguir programando y publicando posts.',
-        'button' => 'Reconectar cuentas',
-        'heading' => 'Cuentas necesitan reconexión',
-    ],
-    'layout' => [
-        'tagline' => 'Enviado por el equipo de :brand',
-        'manage_notifications' => 'Gestionar notificaciones',
-        'signoff' => 'Un saludo,',
-        'team' => 'El equipo de ai.ther',
-    ],
+
     'email_verification' => [
         'subject' => 'Verifica tu dirección de correo',
         'preview' => 'Verifica tu dirección de correo.',
@@ -119,6 +33,26 @@ return [
         'button' => 'Verificar correo',
         'ignore' => 'Si no creaste una cuenta, puedes ignorar este correo sin problema.',
     ],
+
+    'password_reset' => [
+        'subject' => 'Restablece tu contraseña',
+        'preview' => 'Restablece tu contraseña.',
+        'greeting' => 'Hola :name:',
+        'body' => 'Recibimos una solicitud para restablecer tu contraseña. Haz clic en el botón para crear una nueva:',
+        'button' => 'Restablecer contraseña',
+        'expiry' => 'Este enlace caduca en 60 minutos. Si no solicitaste el cambio, puedes ignorar este correo sin problema.',
+    ],
+
+    'post_at_risk' => [
+        'subject' => '{1} :count publicación en riesgo en :workspace|[0,*] :count publicaciones en riesgo en :workspace',
+        'title' => 'Tus publicaciones podrían fallar',
+        'heading' => 'Tus publicaciones podrían fallar',
+        'intro' => 'Las siguientes cuentas del espacio de trabajo :workspace necesitan reconectarse antes de que estas publicaciones programadas puedan salir:',
+        'posts_label' => '{1} :count publicación programada: :times (:timezone)|[0,*] :count publicaciones programadas: :times (:timezone)',
+        'reconnect_cta' => 'Reconecta estas cuentas ahora para no perder tus publicaciones programadas.',
+        'button' => 'Reconectar cuentas',
+    ],
+
     'post_note_added' => [
         'subject' => ':author añadió una nota a una publicación',
         'title' => 'Nueva nota de :author',
@@ -127,6 +61,19 @@ return [
         'post_title' => 'Publicación',
         'post_without_text' => 'Esta publicación aún no tiene texto.',
         'button' => 'Ver nota',
+        'mention_everyone' => 'todos',
+        'mention_unknown' => 'desconocido',
+    ],
+    'post_note_mentioned' => [
+        'subject' => ':author te mencionó en una nota',
+        'title' => ':author te mencionó',
+        'heading' => 'Te mencionaron en una nota',
+        'body' => ':author te mencionó en una nota de una publicación en el workspace :workspace.',
+        'post_title' => 'Publicación',
+        'post_without_text' => 'Esta publicación aún no tiene texto.',
+        'button' => 'Ver nota',
+        'mention_everyone' => 'todos',
+        'mention_unknown' => 'desconocido',
     ],
     'post_approval_requested' => [
         'subject' => ':name te pidió aprobar una publicación',
@@ -141,6 +88,7 @@ return [
         'post_without_text' => 'Esta publicación aún no tiene texto.',
         'button' => 'Ver publicaciones pendientes de aprobación',
     ],
+
     'post_approved' => [
         'subject' => ':name aprobó tu publicación',
         'title' => 'Tu publicación fue aprobada',
@@ -153,6 +101,7 @@ return [
         'publishing_now' => 'Publicando ahora',
         'button' => 'Ver en la cola',
     ],
+
     'post_rejected' => [
         'subject' => ':name no aprobó tu publicación',
         'title' => 'Tu publicación no fue aprobada',
@@ -162,10 +111,31 @@ return [
         'channel' => 'Canal',
         'button' => 'Ver en borradores',
     ],
+
     'post_preview' => [
         'no_text' => 'Publicación sin texto',
         'error' => 'Qué ocurrió',
     ],
+
+    'post_publish_failed' => [
+        'subject' => 'Tu publicación falló en :workspace',
+        'title' => 'Tu publicación falló',
+        'preview' => 'Tu publicación falló',
+        'heading' => 'Tu publicación falló',
+        'body' => 'No pudimos publicar tu post en :workspace.',
+        'button' => 'Ver publicación',
+    ],
+
+    'post_published' => [
+        'subject' => 'Tu publicación salió en :workspace',
+        'title' => 'Tu publicación salió',
+        'preview' => 'Tu publicación se publicó correctamente.',
+        'heading' => 'Tu publicación salió',
+        'body' => 'Tu publicación en el espacio de trabajo :workspace se publicó correctamente.',
+        'button' => 'Ver en la red social',
+        'open_in_app' => 'Abrir en ai.ther',
+    ],
+
     'webhook_paused' => [
         'subject' => 'Webhook pausado: :endpoint',
         'title' => 'Webhook pausado tras fallos repetidos',
@@ -175,4 +145,30 @@ return [
         'next_steps' => 'Revisa el endpoint y actívalo de nuevo en la página de detalles del webhook.',
         'button' => 'Ver webhook',
     ],
+
+    'workspace_connections_disconnected' => [
+        'subject' => '{1} :count cuenta necesita ser reconectada en :workspace|[0,*] :count cuentas necesitan ser reconectadas en :workspace',
+        'title' => 'Cuentas necesitan reconexión',
+        'heading' => 'Cuentas necesitan reconexión',
+        'intro' => 'Las siguientes cuentas sociales en tu workspace <strong>:workspace</strong> se han desconectado y necesitan ser reconectadas:',
+        'reasons_title' => 'Esto puede haber ocurrido porque:',
+        'reason_expired' => 'Los tokens de acceso expiraron',
+        'reason_revoked' => 'Revocaste el acceso a ai.ther en la plataforma',
+        'reason_changed' => 'La plataforma cambió sus requisitos de autenticación',
+        'reconnect_cta' => 'Reconecta estas cuentas para seguir programando y publicando posts.',
+        'button' => 'Reconectar cuentas',
+    ],
+
+    'workspace_invite' => [
+        'subject' => 'Te han invitado a unirte a :workspace',
+        'title' => 'Te han invitado a unirte a :workspace',
+        'preview' => 'Te han invitado a unirte a :workspace',
+        'heading' => '¡Te han invitado!',
+        'intro' => 'Te han invitado a colaborar en el espacio de trabajo <strong>:workspace</strong>.',
+        'role' => 'Te han invitado como <strong>:role</strong>.',
+        'roles' => ['admin' => 'Administrador', 'member' => 'Miembro', 'needs_approval' => 'Miembro (sus publicaciones necesitan aprobación)'],
+        'button' => 'Aceptar invitación',
+        'expiry' => 'Esta invitación caduca en 7 días.',
+    ],
+
 ];

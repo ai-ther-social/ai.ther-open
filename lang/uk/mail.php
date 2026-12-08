@@ -3,56 +3,18 @@
 declare(strict_types=1);
 
 return [
-    'mentioned' => [
-        'subject' => ':name згадав(ла) вас у ai.ther',
-        'title' => ':name згадав(ла) вас',
-        'intro' => ':name згадав(ла) вас у коментарі до поста.',
-        'cta' => 'Переглянути коментар',
-        'body' => ':name left a mention for you next to a post.',
+
+    'layout' => [
+        'tagline' => 'Надіслано командою :brand',
+        'manage_notifications' => 'Керувати сповіщеннями',
+        'signoff' => 'З повагою,',
+        'team' => 'Команда ai.ther',
     ],
-    'workspace_connections_disconnected' => [
-        'subject' => '{1} :count акаунт потрібно перепідключити в :workspace|[2,*] :count акаунтів потрібно перепідключити в :workspace',
-        'title' => 'Акаунти потребують перепідключення',
-        'intro' => 'Наступні соціальні акаунти у вашому робочому просторі <strong>:workspace</strong> було від’єднано, і їх потрібно перепідключити:',
-        'reasons_title' => 'Це могло статися через:',
-        'reason_expired' => 'Термін дії токенів доступу минув',
-        'reason_revoked' => 'Ви відкликали доступ ai.ther на платформі',
-        'reason_changed' => 'Платформа змінила вимоги до автентифікації',
-        'reconnect_cta' => 'Перепідключіть ці акаунти, щоб продовжити планування та публікацію постів.',
-        'button' => 'Перепідключити акаунти',
-        'heading' => 'Акаунти потребують перепідключення',
-    ],
-    'brand' => [
-        'messenger' => 'message delivered',
-        'manage_notifications' => 'Manage notifications',
-        'footer' => '© :year ai.ther. Your social publishing flow, in one place.',
-    ],
-    'verification' => [
-        'subject' => 'Verify your email address',
-        'title' => 'Confirm your place in ai.ther',
-        'preview' => 'Verify your email to continue to your selected plan.',
-        'greeting' => 'Hi, :name.',
-        'body' => 'Confirm this email address so we can keep your account secure and take you to the next step.',
-        'button' => 'Verify email',
-        'ignore' => 'If you did not create an ai.ther account, you can ignore this message.',
-    ],
-    'password_reset' => [
-        'subject' => 'Скиньте свій пароль',
-        'title' => 'Create a new password',
-        'preview' => 'Скиньте свій пароль.',
-        'greeting' => 'Привіт, :name!',
-        'body' => 'Ми отримали запит на скидання пароля. Натисніть кнопку, щоб створити новий:',
-        'button' => 'Скинути пароль',
-        'ignore' => 'If you did not request this change, no action is needed.',
-        'expiry' => 'Це посилання діє 60 хвилин. Якщо ви не надсилали запит, просто проігноруйте цей лист.',
-    ],
+
     'account_disconnected' => [
         'subject' => 'Обліковий запис :platform у :workspace потребує повторного підключення',
         'title' => 'Обліковий запис :platform потребує повторного підключення',
         'preview' => 'Підключіть обліковий запис :platform у :workspace повторно, щоб далі планувати дописи.',
-        'body' => 'The :platform account :account was disconnected from the :workspace workspace.',
-        'note' => 'Scheduled posts for this account may not publish until the connection is restored.',
-        'button' => 'Підключити повторно',
         'heading' => 'Обліковий запис відключено',
         'intro' => 'Наведений нижче обліковий запис від’єднано від робочого простору :workspace.',
         'reasons_title' => 'Це могло статися, тому що:',
@@ -60,57 +22,9 @@ return [
         'reason_revoked' => 'Ви скасували доступ для ai.ther',
         'reason_error' => 'Сталася помилка автентифікації',
         'reconnect_cta' => 'Підключіть обліковий запис повторно, щоб далі планувати й публікувати дописи.',
-    ],
-    'post_published' => [
-        'subject' => 'Ваш допис опубліковано в :workspace',
-        'title' => 'Ваш допис опубліковано',
-        'preview' => 'Ваш допис успішно опубліковано.',
-        'body' => 'Ваш допис у робочому просторі :workspace успішно опубліковано.',
-        'view' => 'View post',
-        'button' => 'Відкрити в соцмережі',
-        'heading' => 'Ваш допис опубліковано',
-        'open_in_app' => 'Відкрити в ai.ther',
-    ],
-    'post_publish_failed' => [
-        'subject' => 'Не вдалося опублікувати допис у :workspace',
-        'title' => 'Не вдалося опублікувати допис',
-        'preview' => 'Не вдалося опублікувати допис',
-        'body' => 'Не вдалося опублікувати ваш допис у :workspace.',
-        'button' => 'Переглянути допис',
-        'heading' => 'Не вдалося опублікувати допис',
-    ],
-    'post_at_risk' => [
-        'subject' => ':count допис під загрозою в :workspace|:count дописи під загрозою в :workspace|:count дописів під загрозою в :workspace',
-        'title' => 'Дописи можуть не опублікуватися',
-        'intro' => 'Наведені облікові записи в робочому просторі :workspace потрібно підключити повторно, щоб ці заплановані дописи опублікувалися:',
-        'reconnect_cta' => 'Підключіть ці облікові записи зараз, щоб не пропустити заплановані дописи.',
         'button' => 'Підключити повторно',
-        'schedule' => '{1} :count post scheduled: :times UTC|[2,*] :count posts scheduled: :times UTC',
-        'heading' => 'Дописи можуть не опублікуватися',
-        'posts_label' => ':count запланований допис: :times (:timezone)|:count заплановані дописи: :times (:timezone)|:count запланованих дописів: :times (:timezone)',
     ],
-    'workspace_invite' => [
-        'subject' => 'Вас запросили приєднатися до :workspace',
-        'title' => 'Вас запросили приєднатися до :workspace',
-        'body' => 'You were invited to collaborate in the :account workspace.',
-        'role' => 'Вас запросили як <strong>:role</strong>.',
-        'button' => 'Прийняти запрошення',
-        'preview' => 'Вас запросили приєднатися до :workspace',
-        'heading' => 'Вас запрошено!',
-        'intro' => 'Вас запросили до співпраці в робочому просторі <strong>:workspace</strong>.',
-        'roles' => [
-            'admin' => 'Адміністратор',
-            'member' => 'Учасник',
-            'needs_approval' => 'Учасник (публікації потребують схвалення)',
-        ],
-        'expiry' => 'Це запрошення діє 7 днів.',
-    ],
-    'layout' => [
-        'tagline' => 'Надіслано командою :brand',
-        'manage_notifications' => 'Керувати сповіщеннями',
-        'signoff' => 'З повагою,',
-        'team' => 'Команда ai.ther',
-    ],
+
     'email_verification' => [
         'subject' => 'Підтвердьте свою електронну адресу',
         'preview' => 'Підтвердьте свою електронну адресу.',
@@ -119,6 +33,26 @@ return [
         'button' => 'Підтвердити адресу',
         'ignore' => 'Якщо ви не створювали обліковий запис, просто проігноруйте цей лист.',
     ],
+
+    'password_reset' => [
+        'subject' => 'Скиньте свій пароль',
+        'preview' => 'Скиньте свій пароль.',
+        'greeting' => 'Привіт, :name!',
+        'body' => 'Ми отримали запит на скидання пароля. Натисніть кнопку, щоб створити новий:',
+        'button' => 'Скинути пароль',
+        'expiry' => 'Це посилання діє 60 хвилин. Якщо ви не надсилали запит, просто проігноруйте цей лист.',
+    ],
+
+    'post_at_risk' => [
+        'subject' => ':count допис під загрозою в :workspace|:count дописи під загрозою в :workspace|:count дописів під загрозою в :workspace',
+        'title' => 'Дописи можуть не опублікуватися',
+        'heading' => 'Дописи можуть не опублікуватися',
+        'intro' => 'Наведені облікові записи в робочому просторі :workspace потрібно підключити повторно, щоб ці заплановані дописи опублікувалися:',
+        'posts_label' => ':count запланований допис: :times (:timezone)|:count заплановані дописи: :times (:timezone)|:count запланованих дописів: :times (:timezone)',
+        'reconnect_cta' => 'Підключіть ці облікові записи зараз, щоб не пропустити заплановані дописи.',
+        'button' => 'Підключити повторно',
+    ],
+
     'post_note_added' => [
         'subject' => ':author додав(ла) нотатку до публікації',
         'title' => 'Нова нотатка від :author',
@@ -127,6 +61,19 @@ return [
         'post_title' => 'Публікація',
         'post_without_text' => 'У цій публікації ще немає тексту.',
         'button' => 'Переглянути нотатку',
+        'mention_everyone' => 'всі',
+        'mention_unknown' => 'невідомий',
+    ],
+    'post_note_mentioned' => [
+        'subject' => ':author згадав(ла) вас у нотатці',
+        'title' => ':author згадав(ла) вас',
+        'heading' => 'Вас згадали в нотатці',
+        'body' => ':author згадав(ла) вас у нотатці до публікації в робочому просторі :workspace.',
+        'post_title' => 'Публікація',
+        'post_without_text' => 'У цій публікації ще немає тексту.',
+        'button' => 'Переглянути нотатку',
+        'mention_everyone' => 'всі',
+        'mention_unknown' => 'невідомий',
     ],
     'post_approval_requested' => [
         'subject' => ':name просить схвалити публікацію',
@@ -141,6 +88,7 @@ return [
         'post_without_text' => 'У цієї публікації ще немає тексту.',
         'button' => 'Переглянути публікації на схваленні',
     ],
+
     'post_approved' => [
         'subject' => ':name схвалив(-ла) вашу публікацію',
         'title' => 'Вашу публікацію схвалено',
@@ -153,6 +101,7 @@ return [
         'publishing_now' => 'Публікується зараз',
         'button' => 'Переглянути в черзі',
     ],
+
     'post_rejected' => [
         'subject' => ':name не схвалив(-ла) вашу публікацію',
         'title' => 'Вашу публікацію не схвалено',
@@ -162,10 +111,31 @@ return [
         'channel' => 'Канал',
         'button' => 'Переглянути в чернетках',
     ],
+
     'post_preview' => [
         'no_text' => 'Публікація без тексту',
         'error' => 'Що сталося',
     ],
+
+    'post_publish_failed' => [
+        'subject' => 'Не вдалося опублікувати допис у :workspace',
+        'title' => 'Не вдалося опублікувати допис',
+        'preview' => 'Не вдалося опублікувати допис',
+        'heading' => 'Не вдалося опублікувати допис',
+        'body' => 'Не вдалося опублікувати ваш допис у :workspace.',
+        'button' => 'Переглянути допис',
+    ],
+
+    'post_published' => [
+        'subject' => 'Ваш допис опубліковано в :workspace',
+        'title' => 'Ваш допис опубліковано',
+        'preview' => 'Ваш допис успішно опубліковано.',
+        'heading' => 'Ваш допис опубліковано',
+        'body' => 'Ваш допис у робочому просторі :workspace успішно опубліковано.',
+        'button' => 'Відкрити в соцмережі',
+        'open_in_app' => 'Відкрити в ai.ther',
+    ],
+
     'webhook_paused' => [
         'subject' => 'Вебхук призупинено: :endpoint',
         'title' => 'Вебхук призупинено після повторних помилок',
@@ -175,4 +145,30 @@ return [
         'next_steps' => 'Перевірте endpoint і ввімкніть його знову на сторінці вебхука.',
         'button' => 'Відкрити вебхук',
     ],
+
+    'workspace_connections_disconnected' => [
+        'subject' => '{1} :count акаунт потрібно перепідключити в :workspace|[0,*] :count акаунтів потрібно перепідключити в :workspace',
+        'title' => 'Акаунти потребують перепідключення',
+        'heading' => 'Акаунти потребують перепідключення',
+        'intro' => 'Наступні соціальні акаунти у вашому робочому просторі <strong>:workspace</strong> було від’єднано, і їх потрібно перепідключити:',
+        'reasons_title' => 'Це могло статися через:',
+        'reason_expired' => 'Термін дії токенів доступу минув',
+        'reason_revoked' => 'Ви відкликали доступ ai.ther на платформі',
+        'reason_changed' => 'Платформа змінила вимоги до автентифікації',
+        'reconnect_cta' => 'Перепідключіть ці акаунти, щоб продовжити планування та публікацію постів.',
+        'button' => 'Перепідключити акаунти',
+    ],
+
+    'workspace_invite' => [
+        'subject' => 'Вас запросили приєднатися до :workspace',
+        'title' => 'Вас запросили приєднатися до :workspace',
+        'preview' => 'Вас запросили приєднатися до :workspace',
+        'heading' => 'Вас запрошено!',
+        'intro' => 'Вас запросили до співпраці в робочому просторі <strong>:workspace</strong>.',
+        'role' => 'Вас запросили як <strong>:role</strong>.',
+        'roles' => ['admin' => 'Адміністратор', 'member' => 'Учасник', 'needs_approval' => 'Учасник (публікації потребують схвалення)'],
+        'button' => 'Прийняти запрошення',
+        'expiry' => 'Це запрошення діє 7 днів.',
+    ],
+
 ];

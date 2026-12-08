@@ -8,6 +8,9 @@ use App\Enums\Media\Type as MediaType;
 use App\Enums\TikTok\PrivacyLevel;
 use App\Enums\YouTube\Category;
 use App\Support\Hashtags;
+use App\Support\Social\MastodonPoll;
+use App\Support\Social\ThreadsPoll;
+use App\Support\Social\XPoll;
 use Illuminate\Support\Str;
 
 enum Platform: string
@@ -28,12 +31,6 @@ enum Platform: string
     case Discord = 'discord';
     case GoogleBusiness = 'google_business';
 
-    /**
-     * The social network this platform belongs to. Variants that represent the
-     * same network (LinkedIn profile vs. company page, Instagram standalone vs.
-     * Facebook-linked) collapse to one key so a workspace may connect only one
-     * account per network.
-     */
     public function network(): string
     {
         return match ($this) {
@@ -76,9 +73,6 @@ enum Platform: string
     }
 
     /**
-     * All platform values that share this platform's network, used to enforce
-     * the one-account-per-network rule across variants.
-     *
      * @return array<int, string>
      */
     public function networkPlatformValues(): array
@@ -208,9 +202,20 @@ enum Platform: string
      * Whether the platform's API accepts image alt text (accessibility
      * description) on published media.
      */
-    public function supportsAltText(): bool
+    public function supportsImageAltText(): bool
     {
         return $this->altTextMaxLength() !== null;
+    }
+
+    /**
+     * Whether the platform's API also takes alt text on a video: Bluesky
+     * (`alt` on `app.bsky.embed.video`), Mastodon (`description` on the media
+     * upload), Threads (`alt_text` on a video container) and Discord
+     * (`description` on the attachment).
+     */
+    public function supportsVideoAltText(): bool
+    {
+        return in_array($this, [self::Bluesky, self::Mastodon, self::Threads, self::Discord], true);
     }
 
     /**
@@ -252,17 +257,6 @@ enum Platform: string
             self::Discord => 2000,
             self::GoogleBusiness => 1500,
         };
-    }
-
-    /**
-     * Number of characters by which the given content exceeds this platform's
-     * hard cap. Returns 0 when it fits. Single source of truth for content-
-     * length checks — used both at schedule-validation time and at publish
-     * time itself so the two paths can never drift apart.
-     */
-    public function contentOverflow(string $content, int $reserved = 0): int
-    {
-        return max(0, mb_strlen($content) + $reserved - $this->maxContentLength());
     }
 
     /**
@@ -330,30 +324,6 @@ enum Platform: string
             // Google Business Profile — image does most of the work, keep the
             // summary tight and scannable
             self::GoogleBusiness => 300,
-        };
-    }
-
-    /**
-     * @return array<string>
-     */
-    public function requiredPublishScopes(): array
-    {
-        return match ($this) {
-            self::Instagram => ['instagram_business_content_publish'],
-            self::InstagramFacebook => ['instagram_content_publish'],
-            self::Facebook => ['pages_manage_posts'],
-            self::TikTok => ['video.publish'],
-            self::YouTube => ['https://www.googleapis.com/auth/youtube.upload'],
-            self::LinkedIn => ['w_member_social'],
-            self::LinkedInPage => ['w_organization_social'],
-            self::X => ['tweet.write'],
-            self::Threads => ['threads_content_publish'],
-            self::Pinterest => ['pins:write'],
-            self::Bluesky => [],
-            self::Mastodon => ['write:statuses'],
-            self::Telegram => [],
-            self::Discord => [],
-            self::GoogleBusiness => ['https://www.googleapis.com/auth/business.manage'],
         };
     }
 
@@ -486,19 +456,53 @@ enum Platform: string
      */
     public static function enabledQueues(): array
     {
+        return collect(self::enabled())
+            ->map(fn (self $platform): string => $platform->queue())
+            ->all();
+    }
+
+    /**
+     * The Graph API a Meta platform reads and publishes through.
+     */
+    public function graphApiUrl(): string
+    {
+        return match ($this) {
+            self::Facebook => config('trypost.platforms.facebook.graph_api'),
+            self::Instagram => config('trypost.platforms.instagram.graph_api'),
+            self::InstagramFacebook => config('trypost.platforms.instagram-facebook.graph_api'),
+            self::Threads => config('trypost.platforms.threads.graph_api'),
+        };
+    }
+
+    /** @return list<self> */
+    public static function enabled(): array
+    {
         return collect(self::cases())
             ->filter(fn (self $platform): bool => $platform->isEnabled())
-            ->map(fn (self $platform): string => $platform->queue())
             ->values()
             ->all();
     }
 
-    public function instagramGraphBaseUrl(): string
+    /** @return list<string> */
+    public static function enabledNetworks(): array
     {
-        return match ($this) {
-            self::InstagramFacebook => (string) config('trypost.platforms.instagram-facebook.graph_api'),
-            default => (string) config('trypost.platforms.instagram.graph_api'),
-        };
+        return collect(self::enabled())
+            ->map(fn (self $platform): string => $platform->network())
+            ->unique()
+            ->values()
+            ->all();
+    }
+
+    /**
+     * @param  list<string>  $networks
+     * @return list<self>
+     */
+    public static function forNetworks(array $networks): array
+    {
+        return collect(self::cases())
+            ->filter(fn (self $platform): bool => collect($networks)->contains($platform->network()))
+            ->values()
+            ->all();
     }
 
     public function isEnabled(): bool
@@ -521,13 +525,19 @@ enum Platform: string
                 self::Telegram => 'TELEGRAM_ENABLED',
                 self::Discord => 'DISCORD_ENABLED',
                 self::GoogleBusiness => 'GOOGLE_BUSINESS_ENABLED',
-            }, match ($this) {
-                self::LinkedInPage => false,
-                self::Bluesky, self::Mastodon, self::Discord => (bool) env('SELF_HOSTED', false),
-                default => true,
-            }),
+            }, true),
         );
     }
+
+    /**
+     * Platforms hidden from the Cloud connect grid (available in self-hosted mode).
+     */
+    private const array CLOUD_HIDDEN_PLATFORMS = [
+        self::Bluesky,
+        self::Mastodon,
+        self::Discord,
+        self::GoogleBusiness,
+    ];
 
     /**
      * Whether this platform gets its own "Connect" card in the accounts grid.
@@ -538,6 +548,10 @@ enum Platform: string
      */
     public function isConnectable(): bool
     {
+        if (! config('trypost.self_hosted') && in_array($this, self::CLOUD_HIDDEN_PLATFORMS, true)) {
+            return false;
+        }
+
         return match ($this) {
             self::LinkedInPage, self::InstagramFacebook => false,
             self::LinkedIn => self::LinkedIn->isEnabled() || self::LinkedInPage->isEnabled(),
@@ -561,13 +575,7 @@ enum Platform: string
     }
 
     /**
-     * Connectable platforms shaped for Inertia account/onboarding grids.
-     * Sorted alphabetically by label (ASC, case-insensitive).
-     *
-     * Instagram includes `connect_methods` so the connect dialog only lists
-     * OAuth entry points that are actually enabled (self-hosters may disable one).
-     *
-     * @return list<array{value: string, label: string, network: string, connect_methods?: list<string>}>
+     * @return list<array{value: string, label: string, network: string, analytics: bool, text_only: bool, media_types: list<string>, connect_methods?: list<string>}>
      */
     public static function connectableOptions(): array
     {
@@ -595,39 +603,6 @@ enum Platform: string
     }
 
     /**
-     * Platforms presented in guided connection surfaces.
-     *
-     * The integrations remain available internally, but these networks are not
-     * currently promoted while their product experience is being revisited.
-     *
-     * @return list<string>
-     */
-    public static function hiddenConnectionPlatformValues(): array
-    {
-        return array_map(
-            fn (self $platform): string => $platform->value,
-            [self::Bluesky, self::Discord, self::Mastodon],
-        );
-    }
-
-    /**
-     * @return list<array{value: string, label: string, network: string, connect_methods?: list<string>}>
-     */
-    public static function connectionSetupOptions(): array
-    {
-        $hiddenPlatforms = self::hiddenConnectionPlatformValues();
-
-        return collect(self::connectableOptions())
-            ->reject(fn (array $platform): bool => in_array(
-                $platform['value'],
-                $hiddenPlatforms,
-                true,
-            ))
-            ->values()
-            ->all();
-    }
-
-    /**
      * Static, platform-specific data exposed to the frontend (e.g. TikTok privacy options,
      * compliance URLs). Returns an empty array for platforms with no extra config.
      *
@@ -645,6 +620,9 @@ enum Platform: string
                 'categoryOptions' => Category::options(),
                 'defaultCategoryId' => Category::DEFAULT->value,
             ],
+            self::X => ['poll' => XPoll::limits()],
+            self::Mastodon => ['poll' => MastodonPoll::limits()],
+            self::Threads => ['poll' => ThreadsPoll::limits()],
             default => [],
         };
     }

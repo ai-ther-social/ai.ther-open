@@ -43,7 +43,7 @@ test('deletes a stranded invitee', function () {
     expect(User::find($member->id))->toBeNull();
 });
 
-test('deletes stranded invitee and removes their passport tokens', function () {
+test('deletes stranded invitee and revokes their passport tokens', function () {
     ['owner' => $owner, 'member' => $member] = strandedMemberOnSharedAccount();
 
     $token = $member->createToken('API Key')->token;
@@ -52,13 +52,7 @@ test('deletes stranded invitee and removes their passport tokens', function () {
     SettleStrandedMember::execute($member->fresh(), $owner->account);
 
     expect(User::find($member->id))->toBeNull();
-
-    // PurgeUserAccess revokes the token and keeps the row for the audit trail,
-    // so a purged user can no longer use it but the history stays readable.
-    $revoked = AccessToken::find($token->id);
-
-    expect($revoked)->not->toBeNull()
-        ->and($revoked->revoked)->toBeTrue();
+    expect(AccessToken::find($token->id)->revoked)->toBeTrue();
 });
 
 test('deletes stranded invitee avatar media files from storage', function () {

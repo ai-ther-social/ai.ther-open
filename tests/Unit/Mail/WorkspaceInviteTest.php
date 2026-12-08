@@ -34,8 +34,10 @@ test('workspace invite mail has correct content', function () {
     expect($content->view)->toBe('mail.workspace-invite');
     expect($content->with['title'])->toBe("You've been invited to join My Team");
     expect($content->with['previewText'])->toBe("You've been invited to join My Team");
-    expect($content->with['accountName'])->toBe('My Team');
-    expect($content->with['roleLabel'])->toBeString();
+    expect($content->with['workspaceName'])->toBe('My Team');
+    expect($content->with)->not->toHaveKey('accountName');
+    expect($content->with['isAdmin'])->toBeFalse();
+    expect($content->with['requiresApproval'])->toBeFalse();
     expect($content->with['url'])->toBe(route('app.invites.show', $invite->id));
 });
 

@@ -1,11 +1,8 @@
 <script setup lang="ts">
-import { reactiveOmit } from "@vueuse/core"
-import { onBeforeUnmount, ref, watch } from "vue"
 import type { Component } from "vue"
-
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
-
 import type { SidebarMenuButtonProps } from "./SidebarMenuButtonChild.vue"
+import { reactiveOmit } from "@vueuse/core"
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import SidebarMenuButtonChild from "./SidebarMenuButtonChild.vue"
 import { useSidebar } from "./utils"
 
@@ -24,37 +21,10 @@ const props = withDefaults(defineProps<SidebarMenuButtonProps & {
 const { isMobile, state } = useSidebar()
 
 const delegatedProps = reactiveOmit(props, "tooltip")
-const hasMountedTooltip = ref(
-  Boolean(props.tooltip) && state.value === "collapsed" && !isMobile.value,
-)
-
-let tooltipTimer: ReturnType<typeof setTimeout> | undefined
-
-watch([state, isMobile, () => props.tooltip], ([sidebarState, mobile, tooltip]) => {
-  clearTimeout(tooltipTimer)
-
-  if (
-    hasMountedTooltip.value ||
-    !tooltip ||
-    sidebarState !== "collapsed" ||
-    mobile
-  ) {
-    return
-  }
-
-  tooltipTimer = setTimeout(() => {
-    hasMountedTooltip.value = true
-  }, 225)
-})
-
-onBeforeUnmount(() => clearTimeout(tooltipTimer))
 </script>
 
 <template>
-  <SidebarMenuButtonChild
-    v-if="!tooltip || !hasMountedTooltip"
-    v-bind="{ ...delegatedProps, ...$attrs }"
-  >
+  <SidebarMenuButtonChild v-if="!tooltip" v-bind="{ ...delegatedProps, ...$attrs }">
     <slot />
   </SidebarMenuButtonChild>
 

@@ -5,14 +5,12 @@ declare(strict_types=1);
 namespace App\Policies;
 
 use App\Models\Account;
+use App\Models\Plan;
 use App\Models\User;
-use App\Support\Billing\AiCreditQuota;
 use Illuminate\Auth\Access\Response;
 
 class AccountPolicy
 {
-    public function __construct(private AiCreditQuota $aiCreditQuota) {}
-
     public function update(User $user, Account $account): bool
     {
         return $user->id === $account->owner_id;
@@ -23,24 +21,37 @@ class AccountPolicy
         return $user->id === $account->owner_id;
     }
 
-    /**
-     * Authorize using AI features. Requires an active subscription (or trial)
-     * and remaining monthly credits. Manual post creation is unaffected — only
-     * AI calls are gated by this check.
-     */
     public function useAi(User $user, Account $account): Response
     {
-        return $this->aiCreditQuota->inspect($account);
+        if (config('trypost.self_hosted')) {
+            return Response::allow();
+        }
+
+        if (! $account->hasAppAccess()) {
+            return Response::deny(__('billing.flash.subscription_required'));
+        }
+
+        return Response::allow();
     }
 
-    /**
-     * Only the account owner may change subscription tier or billing interval.
-     * Tier compatibility is validated by the billing action.
-     */
-    public function swapPlan(User $user, Account $account): Response
+    public function swapPlan(User $user, Account $account, Plan $target): Response
     {
         if ($user->id !== $account->owner_id) {
             return Response::deny(__('billing.flash.cannot_manage'));
+        }
+
+        if (! $account->subscribed(Account::SUBSCRIPTION_NAME) && ! $account->onGenericTrial()) {
+            return Response::deny(__('billing.flash.subscription_required'));
+        }
+
+        $limit = $target->workspace_limit;
+        $count = $account->workspaces()->count();
+
+        if ($limit !== null && $count > $limit) {
+            return Response::deny(__('billing.flash.too_many_workspaces', [
+                'count' => $count,
+                'limit' => $limit,
+            ]));
         }
 
         return Response::allow();

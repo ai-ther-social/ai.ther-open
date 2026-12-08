@@ -1,5 +1,5 @@
-import type { MediaItem } from '@/types/media';
-import type { VerifiedBadge } from '@/types/social-account';
+import type { MediaItem } from '@/types/app/media';
+import type { VerifiedBadge } from '@/types/app/social-account';
 import type { SocialAccountStatusValue } from '@/types/social-account-status';
 
 export interface Comparison {
@@ -161,6 +161,8 @@ export interface WorkspaceAnalyticsReport extends AnalyticsReport {
 export type AnalyticsRangePreset =
     | '7d'
     | '30d'
+    | '60d'
+    | '90d'
     | 'mtd'
     | 'custom';
 
@@ -172,6 +174,8 @@ export interface AnalyticsFilters {
 
 export interface WorkspaceAnalyticsFilters extends AnalyticsFilters {
     channels: string[];
+    labels: string[];
+    untagged: boolean;
 }
 
 export interface AnalyticsChannelOption {
@@ -275,6 +279,37 @@ export interface PublicationMetricFact {
     provider_metric?: string | null;
 }
 
+export interface PublicationPoll {
+    options: { label: string; votes: number }[];
+    voting_status: 'open' | 'closed' | null;
+    end_datetime: string | null;
+    duration_minutes: number | null;
+    /** Mastodon, multiple choice: how many people voted, which each share is of. */
+    voters?: number | null;
+    /** Mastodon: the votes stay hidden until the poll ends. */
+    totals_hidden?: boolean;
+}
+
+/** The poll of one thread reply; `reply` is its position among the replies, from 0. */
+export interface PublicationThreadPoll extends PublicationPoll {
+    reply: number;
+}
+
+export const PublicationAvailability = {
+    Available: 'available',
+    Deleted: 'deleted',
+    Unavailable: 'unavailable',
+} as const;
+
+export type PublicationAvailabilityValue =
+    (typeof PublicationAvailability)[keyof typeof PublicationAvailability];
+
+export type MetricsUnavailableReason =
+    | 'not_published'
+    | 'deleted_on_network'
+    | 'platform_not_supported'
+    | 'not_collected';
+
 export interface PublicationAnalyticsDetail {
     available: true;
     reason: null;
@@ -285,11 +320,13 @@ export interface PublicationAnalyticsDetail {
         platform: string;
         origin: string;
         content_type: string;
-        availability: string;
+        availability: PublicationAvailabilityValue;
         provider_published_at: string | null;
         permalink: string | null;
         excerpt: string | null;
         preview_metadata: Record<string, unknown> | null;
+        poll: PublicationPoll | null;
+        thread_polls: PublicationThreadPoll[];
         account_display_name: string | null;
         account_username: string | null;
         account_avatar_url: string | null;
@@ -305,4 +342,20 @@ export interface PublicationAnalyticsDetail {
 export interface UnsupportedPublicationAnalytics {
     unsupported: true;
     reason: string;
+}
+
+/** Posts that went out per day over the last 365 days (`BuildPostingActivity`). */
+export interface PostingActivityDay {
+    date: string;
+    count: number;
+}
+
+export interface PostingActivity {
+    start: string;
+    end: string;
+    days: PostingActivityDay[];
+    total: number;
+    max_count: number;
+    current_streak: number;
+    best_streak: number;
 }

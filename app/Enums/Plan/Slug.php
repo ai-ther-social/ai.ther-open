@@ -11,10 +11,12 @@ enum Slug: string
     case Serafim = 'serafim';
 
     /**
-     * Kept so older databases can still hydrate an account while the launch
-     * tier data migration is being deployed.
+     * Upstream plans, kept archived so existing accounts and subscriptions
+     * still resolve to a row.
      */
     case Workspace = 'workspace';
+    case Socials = 'socials';
+    case Workspaces = 'workspaces';
 
     public function label(): string
     {
@@ -23,16 +25,18 @@ enum Slug: string
             self::Querubim => 'Querubim',
             self::Serafim => 'Serafim',
             self::Workspace => 'Workspace',
+            self::Socials => 'Socials',
+            self::Workspaces => 'Workspaces',
         };
-    }
-
-    public static function default(): self
-    {
-        return self::Querubim;
     }
 
     public function isLaunchTier(): bool
     {
-        return $this !== self::Workspace;
+        return in_array($this, [self::Anjo, self::Querubim, self::Serafim], true);
+    }
+
+    public function includesDeveloperIntegrations(): bool
+    {
+        return in_array($this, [self::Querubim, self::Serafim, self::Workspaces], true);
     }
 }

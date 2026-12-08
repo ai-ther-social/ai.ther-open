@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Auth;
 
 use App\Enums\SocialAccount\Platform as SocialPlatform;
-use App\Services\Social\TokenRedactor;
 use App\Support\Social\PendingConnection;
 use Exception;
 use Illuminate\Http\RedirectResponse;
@@ -20,17 +19,6 @@ class TikTokController extends SocialController
 
     protected SocialPlatform $platform = SocialPlatform::TikTok;
 
-    /**
-     * Requested scopes come from config so self-hosters whose TikTok app lacks
-     * a product (Display API is no longer offered to new apps, taking
-     * user.info.profile/stats and video.list with it) can trim the list via
-     * TIKTOK_SCOPES instead of hitting a "scope" error on the consent screen.
-     */
-    private function scopes(): array
-    {
-        return (array) config('trypost.platforms.tiktok.scopes');
-    }
-
     public function connect(Request $request): Response
     {
         $this->ensurePlatformEnabled();
@@ -39,9 +27,7 @@ class TikTokController extends SocialController
 
         $this->authorize('manageAccounts', $workspace);
 
-        // Without it TikTok re-authorizes silently, so the consent the scopes
-        // were requested for is never shown.
-        return $this->redirectToProvider($request, $this->driver, $this->scopes(), [
+        return $this->redirectToProvider($request, $this->driver, [
             'disable_auto_auth' => 1,
         ]);
     }
@@ -52,10 +38,10 @@ class TikTokController extends SocialController
 
         try {
             $socialUser = Socialite::driver($this->driver)
-                ->scopes($this->scopes())
+                ->scopes($this->consentScopes())
                 ->user();
 
-            $scopes = $this->reportedScopes($socialUser->approvedScopes, $this->scopes());
+            $scopes = $this->reportedScopes($socialUser->approvedScopes);
 
             return $this->refusalForMissingPublishScopes($scopes) ?? $this->offerIdentities($workspace, [
                 PendingConnection::identity(
@@ -77,7 +63,7 @@ class TikTokController extends SocialController
             ], $this->reconnectAccount($workspace));
         } catch (Exception $e) {
             Log::error('TikTok OAuth Error', [
-                'error' => TokenRedactor::redact($e->getMessage()),
+                'error' => $e->getMessage(),
             ]);
 
             return $this->failConnection('error_connecting');

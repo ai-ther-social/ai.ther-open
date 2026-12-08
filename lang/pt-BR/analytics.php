@@ -57,6 +57,7 @@ return [
         'posts' => 'Posts',
         'total_followers' => 'Total de seguidores',
         'total_posts' => 'Total de posts',
+        'show_more_channels' => '{1} Mostrar mais :count canal|[0,*] Mostrar mais :count canais',
         'reactions' => 'Reações',
         'comments' => 'Comentários',
         'engagement_rate' => 'Taxa de engajamento',
@@ -93,7 +94,6 @@ return [
         'metrics' => 'Métricas',
     ],
     'no_accounts' => 'Nenhuma conta conectada com analytics.',
-    'no_accounts_description' => 'Conecte uma rede social compatível para reunir alcance, engajamento e crescimento da audiência em uma única visão.',
     'no_accounts_match' => 'Nenhuma conta corresponde.',
     'search_account' => 'Buscar conta…',
     'select_account' => 'Selecione uma conta para ver analytics.',
@@ -107,11 +107,20 @@ return [
     'ranges' => [
         '7d' => '7 dias',
         '30d' => '30 dias',
+        '60d' => '60 dias',
+        '90d' => '90 dias',
         'mtd' => 'Mês atual',
         'custom' => 'Personalizado',
         'versus' => 'vs. :range',
         'versus_hint' => 'As variações comparam este período com :range.',
         'label' => 'Período',
+    ],
+
+    'pagination' => [
+        'label' => 'Paginação',
+        'previous' => 'Página anterior',
+        'next' => 'Próxima página',
+        'page' => 'Página :page',
     ],
 
     'channel' => [
@@ -126,12 +135,6 @@ return [
         'posts_count' => 'Posts · :count',
         'no_posts' => 'Nenhum post publicado neste período.',
         'columns' => 'Colunas',
-        'pagination' => [
-            'label' => 'Paginação',
-            'previous' => 'Página anterior',
-            'next' => 'Próxima página',
-            'page' => 'Página :page',
-        ],
         'row' => [
             'actions' => 'Mais ações',
             'details' => 'Ver detalhes',
@@ -429,6 +432,11 @@ return [
         'caption_workspace' => ':metric nos nossos canais: :value (:range) 📈',
         'caption_summary_workspace' => 'Nossos números de :range 📈 :metrics',
         'caption_summary_channel' => 'Nossos números em :channel de :range 📈 :metrics',
+        'caption_posting_activity' => [
+            'record_streak' => '{1} 🔥 :days postando sem parar, nossa maior sequência até agora! Foi :posts post nos últimos 12 meses.|[0,*] 🔥 :days postando sem parar, nossa maior sequência até agora! Foram :posts posts nos últimos 12 meses.',
+            'on_streak' => '{1} 🔥 :days postando sem parar. Nosso recorde é de :best, com :posts post nos últimos 12 meses.|[0,*] 🔥 :days postando sem parar. Nosso recorde é de :best, com :posts posts nos últimos 12 meses.',
+            'no_streak' => '{1} 📅 :posts post nos últimos 12 meses, com um recorde de :best em sequência.|[0,*] 📅 :posts posts nos últimos 12 meses, com um recorde de :best em sequência.',
+        ],
         'export_failed' => 'Não foi possível criar a imagem. Tente de novo.',
         'colors' => [
             'violet' => 'Violeta',
@@ -448,5 +456,34 @@ return [
             'orange' => 'Laranja',
             'slate' => 'Ardósia',
         ],
+    ],
+    'posting_activity' => [
+        'title' => 'Atividade de publicação',
+        'subtitle' => 'Últimos 12 meses',
+        'current_streak' => 'Sequência atual',
+        'best_streak' => 'Maior sequência',
+        'total' => 'Posts',
+        'days' => '{1} :count dia|[0,*] :count dias',
+        'less' => 'Menos',
+        'more' => 'Mais',
+        'posts_on_day' => '{0} Nenhum post|{1} :count post|[2,*] :count posts',
+        'about' => [
+            'current_streak' => 'Dias seguidos em que você postou. Poste pelo menos uma vez por dia para manter a sequência.',
+            'best_streak' => 'Seu maior número de dias seguidos com post nos últimos 12 meses.',
+            'total' => 'Tudo o que você postou nos últimos 12 meses, incluindo posts feitos fora do ai.ther.',
+        ],
+    ],
+    'posting_streak' => [
+        'button' => 'Ver sequência',
+        'title' => '{1} Sequência de :count semana|[0,*] Sequência de :count semanas',
+        'top' => 'Top :percent%',
+        'rank_tooltip' => 'Comparado com outros usuários do ai.ther',
+        'keep_going' => 'Mandou bem! Agende um post para a próxima semana e mantenha a sequência.',
+        'post_this_week' => 'Você ainda não postou esta semana. Agende um post para manter sua sequência.',
+        'schedule' => 'Agendar post',
+        'share' => 'Compartilhar sequência',
+        'share_caption' => '{1} Cheguei a :count semana seguida postando com o ai.ther!|[0,*] Cheguei a :count semanas seguidas postando com o ai.ther!',
+        'image_weeks' => '{1} semana|[0,*] semanas',
+        'image_tagline' => 'postando sem parar!',
     ],
 ];

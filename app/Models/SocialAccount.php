@@ -11,6 +11,7 @@ use App\Casts\PostingScheduleCast;
 use App\Enums\Notification\Type;
 use App\Enums\Post\PublishStatus;
 use App\Enums\PostPlatform\ContentType;
+use App\Enums\SocialAccount\GatedFeature;
 use App\Enums\SocialAccount\Platform as SocialPlatform;
 use App\Enums\SocialAccount\Status;
 use App\Exceptions\SocialAccount\NetworkAlreadyConnectedException;
@@ -19,7 +20,9 @@ use App\Mail\AccountDisconnected;
 use App\Models\Scopes\SocialAccountOrderScope;
 use App\Observers\ComposerVersionObserver;
 use App\Observers\SocialAccountObserver;
+use App\Support\ChannelPermissions;
 use App\Support\GoogleBusinessResourceName;
+use App\Support\Timezone;
 use Database\Factories\SocialAccountFactory;
 use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
@@ -43,6 +46,9 @@ class SocialAccount extends Model
     /** @use HasFactory<SocialAccountFactory> */
     use HasFactory, HasUuids;
 
+    /** A channel in one of these needs reconnecting. */
+    public const array DISCONNECTED_STATUSES = [Status::Disconnected, Status::TokenExpired];
+
     public const int X_LONG_POST_LENGTH = 25000;
 
     /**
@@ -52,6 +58,13 @@ class SocialAccount extends Model
 
     /** The X verification types that show a badge: blue (paid), business (gold) and government (gray). */
     public const array X_VERIFIED_BADGES = ['blue', 'business', 'government'];
+
+    /**
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'timezone' => Timezone::DEFAULT,
+    ];
 
     protected $fillable = [
         'workspace_id',
@@ -78,6 +91,7 @@ class SocialAccount extends Model
     protected $hidden = [
         'access_token',
         'refresh_token',
+        'meta',
     ];
 
     protected $appends = [
@@ -110,15 +124,6 @@ class SocialAccount extends Model
         return $this->belongsTo(Workspace::class);
     }
 
-    public static function occupiesNetwork(string $workspaceId, SocialPlatform $platform): bool
-    {
-        return ! config('trypost.allow_multiple_social_accounts')
-            && static::query()
-                ->where('workspace_id', $workspaceId)
-                ->whereIn('platform', $platform->networkPlatformValues())
-                ->exists();
-    }
-
     /**
      * Whether this X account may publish posts longer than 280 characters:
      * any paid subscription, or a verified organization.
@@ -139,11 +144,6 @@ class SocialAccount extends Model
         return $this->hasXLongPosts() ? self::X_LONG_POST_LENGTH : $this->platform->maxContentLength();
     }
 
-    public function contentOverflow(string $content, int $reserved = 0): int
-    {
-        return max(0, mb_strlen($content) + $reserved - $this->maxContentLength());
-    }
-
     /**
      * Persist a freshly authorized identity.
      *
@@ -160,9 +160,8 @@ class SocialAccount extends Model
         array $values,
         ?self $reconnect = null,
     ): self {
-        // The one-per-network rule is a config flag, so no database constraint
-        // can hold it and the observer's check-then-insert would let two popups
-        // finishing at once seat two different identities on one network.
+        // Two connections finishing at once for the same network must not interleave
+        // a reconnect's update-and-realign transaction with a fresh insert.
         try {
             $account = Cache::lock("social_connect:{$workspace->id}:{$platform->network()}", 10)
                 ->block(5, fn (): self => static::persistIdentity(
@@ -374,6 +373,17 @@ class SocialAccount extends Model
             || ($this->platform->extendsAccessTokenOnRefresh() && $this->is_token_expiring_soon);
     }
 
+    /**
+     * The stored zone read as its canonical identifier, so an alias the tz
+     * database renamed after it was saved never reaches Carbon.
+     */
+    protected function timezone(): Attribute
+    {
+        return Attribute::make(
+            get: fn (string $value): string => Timezone::usable($value),
+        );
+    }
+
     protected function avatarUrl(): Attribute
     {
         return Attribute::make(
@@ -419,19 +429,6 @@ class SocialAccount extends Model
     }
 
     /**
-     * "@handle" for notification bodies — the more specific identifier
-     * (username) wins over the friendlier display name when both are set.
-     * Connectors normally populate at least one of username/display_name
-     * (TikTok Login Kit still returns display_name via user.info.basic;
-     * username needs user.info.profile, which self-hosters may trim).
-     * The platform label is a last-resort fallback, not an expected path.
-     */
-    public function handle(): string
-    {
-        return '@'.($this->username ?: $this->display_name ?: $this->platform->label());
-    }
-
-    /**
      * Friendly label for email templates — the display name wins over the
      * username when both are set.
      */
@@ -456,12 +453,19 @@ class SocialAccount extends Model
     }
 
     /**
-     * Base URL of the Mastodon instance this account lives on, without a
-     * trailing slash.
+     * The Bluesky server (PDS) this account signed in through.
      */
-    public function mastodonInstance(): string
+    protected function blueskyService(): Attribute
     {
-        return rtrim((string) data_get($this->meta, 'instance', config('trypost.platforms.mastodon.default_instance')), '/');
+        return Attribute::get(fn (): string => data_get($this->meta, 'service') ?? config('trypost.platforms.bluesky.default_service'));
+    }
+
+    /**
+     * The Mastodon instance this account lives on.
+     */
+    protected function mastodonInstance(): Attribute
+    {
+        return Attribute::get(fn (): string => data_get($this->meta, 'instance') ?? config('trypost.platforms.mastodon.default_instance'));
     }
 
     /**
@@ -470,32 +474,11 @@ class SocialAccount extends Model
      */
     public function canReadMastodonStatuses(): bool
     {
-        return count(array_intersect(['read', 'read:statuses'], $this->scopes ?? [])) > 0;
-    }
-
-    /**
-     * The first requirement the stored grant does not meet, each requirement
-     * being a scope or a list of alternative scopes. An account with no stored
-     * grant (a network without scopes, or a row stored before grants were
-     * recorded) is not known to lack any.
-     *
-     * @param  string|list<string>  ...$requirements
-     */
-    public function missingScope(string|array ...$requirements): ?string
-    {
-        if (blank($this->scopes)) {
-            return null;
+        if ($this->platform !== SocialPlatform::Mastodon || blank($this->scopes)) {
+            return false;
         }
 
-        foreach ($requirements as $requirement) {
-            $alternatives = (array) $requirement;
-
-            if (array_intersect($alternatives, $this->scopes) === []) {
-                return $alternatives[0];
-            }
-        }
-
-        return null;
+        return ChannelPermissions::permits($this, GatedFeature::PrivatePostRead);
     }
 
     /**
@@ -613,20 +596,27 @@ class SocialAccount extends Model
 
     public function isDisconnected(): bool
     {
-        return $this->status === Status::Disconnected || $this->status === Status::TokenExpired;
-    }
-
-    /**
-     * Channels a publish can use: connected, ordered by network.
-     */
-    public function scopeActive(Builder $query): Builder
-    {
-        return $query->where('status', Status::Connected)->orderBy('platform');
+        return collect(self::DISCONNECTED_STATUSES)->contains($this->status);
     }
 
     public function scopeConnected(Builder $query): Builder
     {
         return $query->where('status', Status::Connected);
+    }
+
+    public function scopeDisconnected(Builder $query): Builder
+    {
+        return $query->whereIn('social_accounts.status', self::DISCONNECTED_STATUSES);
+    }
+
+    public function scopeCountChannelsBy(Builder $query, string ...$columns): Builder
+    {
+        return $query->select($columns)->selectRaw('count(*) as total')->groupBy($columns);
+    }
+
+    public function scopeWithFirstConnectedAt(Builder $query): Builder
+    {
+        return $query->selectRaw('min(social_accounts.created_at) as first_connected_at');
     }
 
     public function scopeIncludedInAnalytics(Builder $query): Builder

@@ -6,7 +6,6 @@ namespace App\Http\Controllers\Auth;
 
 use App\Actions\User\CreateUser;
 use App\Enums\Auth\SocialAuthProvider;
-use App\Enums\Plan\Slug;
 use App\Http\Controllers\Auth\Concerns\PreservesAttributionParameters;
 use App\Http\Controllers\Auth\Concerns\PreservesInvite;
 use App\Http\Controllers\Auth\Concerns\PreservesSelectedInterval;
@@ -32,17 +31,8 @@ class GoogleController extends Controller
         $this->storeAttributionParameters($request);
         $this->storeInvite($request);
         $this->storeSignupPreferences($request);
-        if (Slug::tryFrom($request->string('plan')->toString())?->isLaunchTier()) {
-            $this->storeSelectedPlan($request);
-        } else {
-            $this->forgetSelectedPlan();
-        }
-
-        if ($request->filled('interval')) {
-            $this->storeSelectedInterval($request);
-        } else {
-            $this->forgetSelectedInterval();
-        }
+        $this->storeSelectedPlan($request);
+        $this->storeSelectedInterval($request);
 
         return Socialite::driver('google-auth')->redirect();
     }
@@ -101,28 +91,18 @@ class GoogleController extends Controller
         }
 
         Auth::login($user, remember: true);
-        request()->session()->regenerate();
 
         $this->retrieveAttributionParameters();
         $this->retrieveSignupPreferences();
 
         if ($invite = Invite::fromId($this->retrieveInvite())) {
+            $this->forgetSelectedPlan();
+            $this->forgetSelectedInterval();
+
             return redirect()->route('app.invites.show', $invite);
         }
 
-        if ($this->hasSelectedPlan()
-            && $user->isAccountOwner()
-            && ! $user->accountOrFail()->hasAppAccess()) {
-            // Same destination as e-mail sign-in: checkout for the plan
-            // picked on pricing, never the registration form again.
-            return redirect()->route('app.subscribe', array_merge(
-                ['plan' => $this->selectedPlan()->value],
-                $this->selectedIntervalParameter(),
-            ));
-        }
-
-        // A login started from a protected page returns there, not to the app root.
-        return redirect()->intended(route('app.home'));
+        return redirect()->intended(route('app.calendar'));
     }
 
     private function registerNewUser(\Laravel\Socialite\Contracts\User $googleUser): RedirectResponse
@@ -142,7 +122,6 @@ class GoogleController extends Controller
             'google_id' => $googleUser->getId(),
             'email_verified_at' => now(),
             'is_invite' => $invite !== null,
-            'plan_slug' => $this->selectedPlan()->value,
             'registration_ip' => request()->ip(),
             'locale' => data_get($preferences, 'locale'),
             'timezone' => data_get($preferences, 'timezone'),
@@ -153,7 +132,6 @@ class GoogleController extends Controller
         event(new Registered($user));
 
         Auth::login($user, remember: true);
-        request()->session()->regenerate();
 
         if ($invite) {
             $this->forgetSelectedPlan();
@@ -162,31 +140,6 @@ class GoogleController extends Controller
             return redirect()->route('app.invites.show', $invite);
         }
 
-        // A no-card trial already grants access at signup: go straight into
-        // the app (Welcome will run), not through Checkout again.
-        if ($user->accountOrFail()->hasAppAccess()) {
-            $this->forgetSelectedPlan();
-            $this->forgetSelectedInterval();
-
-            return redirect()->route('app.welcome');
-        }
-
-        $selectedPlan = $this->hasSelectedPlan() ? $this->selectedPlan() : null;
-        $subscribeParameters = array_merge(
-            $selectedPlan ? ['plan' => $selectedPlan->value] : [],
-            $this->selectedIntervalParameter(),
-        );
-        $chooseAnnualPaymentMethod = $this->shouldChooseAnnualPaymentMethod();
-
-        $this->forgetSelectedPlan();
-        $this->forgetSelectedInterval();
-
-        if (config('trypost.self_hosted')) {
-            return redirect()->route('app.home');
-        }
-
-        return $selectedPlan && ! $chooseAnnualPaymentMethod
-            ? redirect()->route('app.subscribe', $subscribeParameters)
-            : redirect()->route('home', $subscribeParameters);
+        return redirect()->route('app.welcome');
     }
 }

@@ -17,44 +17,39 @@ return [
         'content' => 'Conteúdo',
         'created_at' => 'Criado em',
     ],
-    'row_actions' => 'Ações da assinatura',
+
     'actions' => [
         'edit' => 'Editar assinatura',
-        'delete' => 'Excluir assinatura',
+        'delete' => 'Excluir',
+        'settings' => 'Configurações',
     ],
+
     'create' => [
         'title' => 'Criar assinatura',
         'description' => 'Salve textos que você usa sempre nos posts, como hashtags, links ou uma assinatura.',
         'name' => 'Nome',
         'name_placeholder' => 'ex: Marketing, Viagem, Encerramento da marca',
         'content' => 'Conteúdo',
-        'content_placeholder' => '#marketing #socialmedia
-Saiba mais: https://suamarca.com',
+        'content_placeholder' => "#marketing #socialmedia\nSaiba mais: https://suamarca.com",
         'submit' => 'Criar assinatura',
         'submitting' => 'Criando...',
-        'content_hint' => 'Hashtags, links, intros, assinaturas — qualquer coisa que você anexa nos posts.',
     ],
+
     'edit' => [
         'title' => 'Editar assinatura',
         'description' => 'Altere o nome ou o texto que esta assinatura adiciona aos posts.',
         'name' => 'Nome',
         'name_placeholder' => 'ex: Marketing, Viagem, Encerramento da marca',
         'content' => 'Conteúdo',
-        'content_placeholder' => '#marketing #socialmedia
-Saiba mais: https://suamarca.com',
+        'content_placeholder' => "#marketing #socialmedia\nSaiba mais: https://suamarca.com",
         'submit' => 'Salvar alterações',
         'submitting' => 'Salvando...',
-        'content_hint' => 'Hashtags, links, intros, assinaturas — qualquer coisa que você anexa nos posts.',
     ],
+
     'delete' => [
         'title' => 'Deletar assinatura',
         'description' => 'Tem certeza que quer deletar esta assinatura? Esta ação não pode ser desfeita.',
         'confirm' => 'Deletar',
         'cancel' => 'Cancelar',
-    ],
-    'flash' => [
-        'created' => 'Assinatura criada.',
-        'updated' => 'Assinatura atualizada.',
-        'deleted' => 'Assinatura deletada.',
     ],
 ];

@@ -24,15 +24,6 @@ use Symfony\Component\HttpFoundation\Response;
 
 uses(RefreshDatabase::class);
 
-beforeEach(function (): void {
-    // These cases describe the offer/coupon decision; the env trial recipe and
-    // promotion-code knob have their own suite (ConfigureSubscriptionCheckout).
-    config([
-        'cashier.trial_days' => 0,
-        'cashier.allow_promotion_codes' => true,
-    ]);
-});
-
 function fakeStripeCustomerClient(): ClientInterface
 {
     $client = new class implements ClientInterface
@@ -108,6 +99,7 @@ test('redirect keeps the attribution metadata on the stripe customer, not on the
             'cancel_url' => $cancelUrl,
             'metadata' => [
                 'trypost_interval' => 'monthly',
+                'userId' => $account->owner_id,
             ],
         ])
         ->andReturn((object) ['url' => 'https://checkout.stripe.test/session']);
@@ -198,7 +190,7 @@ test('redirect cuts an oversized click id to the stripe metadata limit', functio
 
 test('checkout session carries the plan and interval of a yearly price', function () {
 
-    $plan = Plan::where('slug', Slug::Querubim)->firstOrFail();
+    $plan = Plan::where('slug', Slug::Workspaces)->firstOrFail();
     $plan->update([
         'stripe_monthly_price_id' => 'price_workspaces_monthly',
         'stripe_yearly_price_id' => 'price_workspaces_yearly',
@@ -216,8 +208,9 @@ test('checkout session carries the plan and interval of a yearly price', functio
     $builder->shouldReceive('checkout')
         ->once()
         ->withArgs(fn (array $options): bool => data_get($options, 'metadata') === [
-            'trypost_plan_slug' => $plan->slug->value,
+            'trypost_plan_slug' => 'workspaces',
             'trypost_interval' => 'yearly',
+            'userId' => $account->owner_id,
         ])
         ->andReturn((object) ['url' => 'https://checkout.stripe.test/session']);
 
@@ -236,7 +229,7 @@ test('checkout session carries the plan and interval of a yearly price', functio
 
 test('redirect clears a leftover plan_id before opening checkout', function () {
 
-    $workspaces = Plan::where('slug', Slug::Querubim)->firstOrFail();
+    $workspaces = Plan::where('slug', Slug::Workspaces)->firstOrFail();
     $account = Account::factory()->create(['plan_id' => $workspaces->id]);
     Workspace::factory()->create(['account_id' => $account->id]);
     User::factory()->create(['account_id' => $account->id, 'referral_source' => null]);
@@ -331,7 +324,7 @@ test('redirect updates an existing stripe customer with the current details and 
 
 test('stores the offer id and slug in subscription and checkout metadata', function () {
 
-    $plan = Plan::where('slug', Slug::Anjo)->firstOrFail();
+    $plan = Plan::where('slug', Slug::Socials)->firstOrFail();
     $plan->update(['stripe_monthly_price_id' => 'price_socials_monthly']);
 
     $account = Account::factory()->create();
@@ -372,7 +365,7 @@ test('stores the offer id and slug in subscription and checkout metadata', funct
 
 test('redirect uses the offer it is given and never looks one up', function () {
 
-    $plan = Plan::where('slug', Slug::Anjo)->firstOrFail();
+    $plan = Plan::where('slug', Slug::Socials)->firstOrFail();
     $plan->update(['stripe_monthly_price_id' => 'price_socials_monthly']);
 
     $account = Account::factory()->create();
@@ -410,7 +403,7 @@ test('redirect uses the offer it is given and never looks one up', function () {
 
 test('redirect skips the offer on a yearly price', function () {
 
-    $plan = Plan::where('slug', Slug::Anjo)->firstOrFail();
+    $plan = Plan::where('slug', Slug::Socials)->firstOrFail();
     $plan->update([
         'stripe_monthly_price_id' => 'price_socials_monthly',
         'stripe_yearly_price_id' => 'price_socials_yearly',
@@ -443,7 +436,7 @@ test('redirect skips the offer on a yearly price', function () {
 });
 
 test('redirect gives the trial of the offer it is given', function () {
-    $plan = Plan::where('slug', Slug::Anjo)->firstOrFail();
+    $plan = Plan::where('slug', Slug::Socials)->firstOrFail();
     $plan->update(['stripe_monthly_price_id' => 'price_socials_monthly']);
 
     $account = Account::factory()->create();
@@ -469,7 +462,7 @@ test('redirect gives the trial of the offer it is given', function () {
 });
 
 test('redirect from a generic trial charges at once and keeps the trial plan', function () {
-    $plan = Plan::where('slug', Slug::Anjo)->firstOrFail();
+    $plan = Plan::where('slug', Slug::Socials)->firstOrFail();
     $plan->update(['stripe_monthly_price_id' => 'price_socials_monthly']);
     $trialEndsAt = now()->addDays(4)->startOfSecond();
 
@@ -497,7 +490,7 @@ test('redirect from a generic trial charges at once and keeps the trial plan', f
 test('redirect tracks checkout.started on the owner with the plan, interval and offer', function () {
     config(['services.posthog.enabled' => true, 'services.posthog.api_key' => 'phc_test']);
     Bus::fake([CaptureAccountEvent::class]);
-    $plan = Plan::where('slug', Slug::Anjo)->firstOrFail();
+    $plan = Plan::where('slug', Slug::Socials)->firstOrFail();
     $plan->update(['stripe_monthly_price_id' => 'price_socials_monthly']);
 
     $account = Account::factory()->create();
@@ -520,24 +513,21 @@ test('redirect tracks checkout.started on the owner with the plan, interval and 
 
     Bus::assertDispatched(CaptureAccountEvent::class, fn (CaptureAccountEvent $job): bool => $job->event === CheckoutEvent::Started
         && $job->distinctId === (string) $owner->id
-        && $job->properties === ['plan_name' => $plan->name, 'interval' => 'monthly', 'offer' => 'bf26']);
+        && $job->properties === ['plan_name' => 'Socials', 'interval' => 'monthly', 'offer' => 'bf26']);
 });
 
-test('redirect gives a marketing offer to any launch plan on its monthly price', function (string $slug) {
-    $plan = Plan::where('slug', $slug)->firstOrFail();
-    $plan->update(['stripe_monthly_price_id' => 'price_'.$slug.'_monthly']);
+test('redirect gives no offer to a plan other than Socials monthly', function () {
+    $workspaces = Plan::where('slug', Slug::Workspaces)->firstOrFail();
+    $workspaces->update(['stripe_monthly_price_id' => 'price_workspaces_monthly']);
 
     $account = Account::factory()->create();
     User::factory()->create(['account_id' => $account->id, 'referral_source' => null]);
     $account->refresh();
-    $offer = Offer::factory()->blackFriday()->create();
 
     $builder = Mockery::mock(SubscriptionBuilder::class);
-    $builder->shouldReceive('withCoupon')->once()->with('BF26_50_3M')->andReturnSelf();
-    $builder->shouldReceive('withMetadata')
-        ->once()
-        ->with(['trypost_offer_id' => $offer->id, 'trypost_offer_slug' => 'bf26'])
-        ->andReturnSelf();
+    $builder->shouldReceive('allowPromotionCodes')->once()->andReturnSelf();
+    $builder->shouldReceive('withCoupon')->never();
+    $builder->shouldReceive('withMetadata')->once()->with([])->andReturnSelf();
     $builder->shouldReceive('checkout')->once()->andReturn((object) ['url' => 'https://checkout.stripe.test/session']);
 
     /** @var Account&MockInterface $accountMock */
@@ -545,35 +535,55 @@ test('redirect gives a marketing offer to any launch plan on its monthly price',
     $accountMock->shouldReceive('syncOrCreateStripeCustomer')->once()->andReturnNull();
     $accountMock->shouldReceive('newSubscription')->once()->andReturn($builder);
 
-    app(StartSubscriptionCheckout::class)->redirect($accountMock, 'price_'.$slug.'_monthly', route('app.billing.index'), $plan, $offer);
-})->with(['anjo', 'querubim', 'serafim']);
+    app(StartSubscriptionCheckout::class)->redirect($accountMock, 'price_workspaces_monthly', route('app.billing.index'), $workspaces, Offer::factory()->blackFriday()->create());
+});
 
-test('redirect prefers a claimed marketing offer over the founder coupon and does not reserve a spot', function () {
-    $plan = Plan::where('slug', Slug::Anjo)->firstOrFail();
-    $plan->update([
-        'stripe_monthly_price_id' => 'price_socials_monthly',
-        'founder_offer_enabled' => true,
-        'founder_offer_price_cents' => 2900,
-        'founder_offer_limit' => 100,
-        'stripe_founder_coupon_id' => 'coupon_anjo_founder',
-    ]);
+test('checkout session carries the affiliate referral from the affonso cookie', function (?string $cookie, ?string $expected) {
+    request()->cookies->set('affonso_referral', $cookie);
 
-    $account = Account::factory()->create(['plan_id' => $plan->id]);
+    $account = Account::factory()->create();
+    Workspace::factory()->create(['account_id' => $account->id]);
     User::factory()->create(['account_id' => $account->id, 'referral_source' => null]);
     $account->refresh();
-    $offer = Offer::factory()->blackFriday()->create();
 
     $builder = Mockery::mock(SubscriptionBuilder::class);
-    $builder->shouldReceive('withCoupon')->once()->with('BF26_50_3M')->andReturnSelf();
-    $builder->shouldReceive('withMetadata')->once()->andReturnSelf();
-    $builder->shouldReceive('checkout')->once()->andReturn((object) ['url' => 'https://checkout.stripe.test/session']);
+    $builder->shouldReceive('allowPromotionCodes')->andReturnSelf();
+    $builder->shouldReceive('withMetadata')->andReturnSelf();
+    $builder->shouldReceive('checkout')
+        ->once()
+        ->withArgs(fn (array $options): bool => data_get($options, 'metadata.affonso_referral') === $expected)
+        ->andReturn((object) ['url' => 'https://checkout.stripe.test/session']);
 
     /** @var Account&MockInterface $accountMock */
     $accountMock = Mockery::mock($account)->makePartial();
     $accountMock->shouldReceive('syncOrCreateStripeCustomer')->once()->andReturnNull();
     $accountMock->shouldReceive('newSubscription')->once()->andReturn($builder);
 
-    app(StartSubscriptionCheckout::class)->redirect($accountMock, 'price_socials_monthly', route('app.billing.index'), $plan, $offer);
+    app(StartSubscriptionCheckout::class)->redirect($accountMock, 'price_monthly_test', route('app.welcome.plan'));
+})->with([
+    'a referral' => ['ref_123', 'ref_123'],
+    'no cookie' => [null, null],
+    'an empty cookie' => ['', null],
+]);
 
-    expect($account->fresh()->founderOfferClaim)->toBeNull();
+test('checkout session carries the owner id affonso matches to the signup lead', function () {
+    $account = Account::factory()->create();
+    Workspace::factory()->create(['account_id' => $account->id]);
+    $owner = User::factory()->create(['account_id' => $account->id, 'referral_source' => null]);
+    $account->update(['owner_id' => $owner->id]);
+
+    $builder = Mockery::mock(SubscriptionBuilder::class);
+    $builder->shouldReceive('allowPromotionCodes')->andReturnSelf();
+    $builder->shouldReceive('withMetadata')->andReturnSelf();
+    $builder->shouldReceive('checkout')
+        ->once()
+        ->withArgs(fn (array $options): bool => data_get($options, 'metadata.userId') === $owner->id)
+        ->andReturn((object) ['url' => 'https://checkout.stripe.test/session']);
+
+    /** @var Account&MockInterface $accountMock */
+    $accountMock = Mockery::mock($account->refresh())->makePartial();
+    $accountMock->shouldReceive('syncOrCreateStripeCustomer')->once()->andReturnNull();
+    $accountMock->shouldReceive('newSubscription')->once()->andReturn($builder);
+
+    app(StartSubscriptionCheckout::class)->redirect($accountMock, 'price_monthly_test', route('app.welcome.plan'));
 });

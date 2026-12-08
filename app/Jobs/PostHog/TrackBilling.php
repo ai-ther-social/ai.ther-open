@@ -47,7 +47,7 @@ class TrackBilling implements ShouldQueue
             return;
         }
 
-        $postHog->captureEssential(
+        $postHog->capture(
             (string) $account->owner_id,
             $this->event->value,
             [
@@ -67,9 +67,7 @@ class TrackBilling implements ShouldQueue
             ...$this->offerProperties(),
         ]);
 
-        if (PostHogService::shouldTrackOptional()) {
-            SyncUser::dispatch((string) $account->owner_id);
-        }
+        SyncUser::dispatch((string) $account->owner_id);
     }
 
     /**

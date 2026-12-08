@@ -23,6 +23,7 @@ return [
         'recurring' => 'متكرر',
         'publishing' => 'قيد النشر',
         'published' => 'منشور',
+        'deleted' => 'محذوف',
         'failed' => 'فشل',
     ],
     'status' => [
@@ -77,5 +78,4 @@ return [
             'unqueued_suffix' => 'أصبح الموعد في قائمة الانتظار متاحًا مرة أخرى.',
         ],
     ],
-    'day' => 'يوم',
 ];

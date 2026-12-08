@@ -8,7 +8,6 @@ use App\Enums\SocialAccount\Platform as SocialPlatform;
 use App\Models\SocialAccount;
 use App\Services\Social\ConnectionVerifier;
 use App\Services\Social\Meta\ManagedPages;
-use App\Services\Social\TokenRedactor;
 use App\Support\Social\PendingConnection;
 use Exception;
 use Illuminate\Http\Client\Pool;
@@ -39,16 +38,6 @@ class InstagramFacebookController extends MetaController
      */
     private const INSTAGRAM_LOOKUPS_PER_ROUND = 20;
 
-    protected array $scopes = [
-        'public_profile',
-        'pages_show_list',
-        'pages_read_engagement',
-        'business_management',
-        'instagram_basic',
-        'instagram_content_publish',
-        'instagram_manage_insights',
-    ];
-
     public function connect(Request $request): Response
     {
         $this->ensurePlatformEnabled();
@@ -61,7 +50,7 @@ class InstagramFacebookController extends MetaController
 
         $driver = Socialite::driver($this->driver)
             ->usingGraphVersion($this->graphVersion())
-            ->setScopes($this->scopes)
+            ->setScopes($this->consentScopes())
             ->redirectUrl(route('app.social.instagram-facebook.callback'));
 
         $driver = $this->switchingAccount($request)
@@ -121,8 +110,8 @@ class InstagramFacebookController extends MetaController
             return $this->offerIdentities($workspace, $identities, $reconnect, 'page_not_found', $walk->complete);
         } catch (Exception $e) {
             Log::error('Instagram via Facebook OAuth Error', [
-                'error' => TokenRedactor::redact($e->getMessage()),
-                'trace' => TokenRedactor::redact($e->getTraceAsString()),
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
             ]);
 
             return $this->failConnection('error_connecting');
@@ -146,7 +135,7 @@ class InstagramFacebookController extends MetaController
         } catch (Exception $e) {
             Log::warning('Instagram account id lookup failed before reconnecting through Facebook', [
                 'social_account_id' => $reconnect->id,
-                'error' => TokenRedactor::redact($e->getMessage()),
+                'error' => $e->getMessage(),
             ]);
         }
     }

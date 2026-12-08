@@ -3,8 +3,10 @@
 declare(strict_types=1);
 
 use App\Enums\Media\Type as MediaType;
+use App\Enums\SocialAccount\GatedFeature;
 use App\Enums\SocialAccount\Platform;
 use App\Enums\TikTok\PrivacyLevel;
+use App\Support\ChannelPermissions;
 
 test('platform has correct labels', function () {
     expect(Platform::LinkedIn->label())->toBe('LinkedIn');
@@ -104,10 +106,11 @@ test('platform exposes the correct default token TTL fallback', function () {
     expect(Platform::Facebook->defaultTokenTtlSeconds())->toBeNull();
 });
 
-test('beta platform is enabled by default', function (Platform $platform) {
+test('platform is enabled by default for every platform', function (Platform $platform) {
     expect($platform->isEnabled())->toBeTrue();
 })->with([
     Platform::LinkedIn,
+    Platform::LinkedInPage,
     Platform::X,
     Platform::TikTok,
     Platform::YouTube,
@@ -116,24 +119,12 @@ test('beta platform is enabled by default', function (Platform $platform) {
     Platform::InstagramFacebook,
     Platform::Threads,
     Platform::Pinterest,
+    Platform::Bluesky,
+    Platform::Mastodon,
     Platform::Telegram,
+    Platform::Discord,
+    Platform::GoogleBusiness,
 ]);
-
-test('excluded beta platforms default to disabled on Cloud', function (Platform $platform) {
-    expect($platform->isEnabled())->toBeFalse();
-})->with([Platform::Bluesky, Platform::Mastodon, Platform::Discord]);
-
-test('excluded beta platforms may be explicitly enabled via config', function (Platform $platform) {
-    config(["trypost.platforms.{$platform->value}.enabled" => true]);
-
-    expect($platform->isEnabled())->toBeTrue();
-})->with([Platform::Bluesky, Platform::Mastodon, Platform::Discord]);
-
-test('linkedin pages ship enabled on Cloud', function () {
-    // SMB customers publish as their company page out of the box; the fork
-    // keeps it on instead of hiding it behind LINKEDIN_PAGE_ENABLED.
-    expect(Platform::LinkedInPage->isEnabled())->toBeTrue();
-});
 
 test('each platform can be disabled via config', function (Platform $platform) {
     config(["trypost.platforms.{$platform->value}.enabled" => false]);
@@ -277,10 +268,8 @@ test('enabledQueues is always a subset of allQueues', function () {
         ->and(array_diff($enabledQueues, Platform::allQueues()))->toBe([]);
 });
 
-test('horizon consumes every social publishing queue', function () {
-    // Every network queue is consumed, enabled or not: a disabled platform
-    // simply never receives a job, so flipping the flag needs no deploy.
-    expect(config('horizon.defaults.social-publishing.queue'))->toBe(Platform::allQueues());
+test('horizon social publishing queues match enabledQueues', function () {
+    expect(config('horizon.defaults.social-publishing.queue'))->toBe(Platform::enabledQueues());
 });
 
 test('isEnabled falls back to env when enabled config is missing', function (Platform $platform, string $envKey) {
@@ -363,26 +352,6 @@ test('connectable options include a single instagram card and omit the facebook 
         ->and($values)->not->toContain(Platform::InstagramFacebook->value);
 });
 
-test('connection setup hides paused platforms without disabling their integrations', function () {
-    config([
-        'trypost.platforms.bluesky.enabled' => true,
-        'trypost.platforms.discord.enabled' => true,
-        'trypost.platforms.mastodon.enabled' => true,
-    ]);
-
-    $visibleValues = array_column(Platform::connectionSetupOptions(), 'value');
-
-    expect($visibleValues)
-        ->not->toContain(
-            Platform::Bluesky->value,
-            Platform::Discord->value,
-            Platform::Mastodon->value,
-        )
-        ->and(Platform::Bluesky->isConnectable())->toBeTrue()
-        ->and(Platform::Discord->isConnectable())->toBeTrue()
-        ->and(Platform::Mastodon->isConnectable())->toBeTrue();
-});
-
 test('instagram connectable option lists only enabled connect methods', function () {
     config(['trypost.platforms.instagram.enabled' => true, 'trypost.platforms.instagram-facebook.enabled' => false]);
 
@@ -412,7 +381,7 @@ test('google business has correct label and color', function () {
 test('google business has correct media rules', function () {
     expect(Platform::GoogleBusiness->allowedMediaTypes())->toBe([MediaType::Image]);
     expect(Platform::GoogleBusiness->maxImages())->toBe(1);
-    expect(Platform::GoogleBusiness->supportsAltText())->toBeFalse();
+    expect(Platform::GoogleBusiness->supportsImageAltText())->toBeFalse();
     expect(Platform::GoogleBusiness->maxContentLength())->toBe(1500);
 });
 
@@ -427,7 +396,7 @@ test('google business has a real token refresh flow with a 1 hour default ttl', 
 });
 
 test('google business requires the business.manage scope to publish', function () {
-    expect(Platform::GoogleBusiness->requiredPublishScopes())->toBe([
+    expect(ChannelPermissions::scopes(Platform::GoogleBusiness, GatedFeature::Publish))->toBe([
         'https://www.googleapis.com/auth/business.manage',
     ]);
 });
@@ -451,6 +420,48 @@ test('tiktok publish config privacy options come from the privacy level enum', f
     expect(Platform::TikTok->publishConfig()['privacyLevelOptions'])->toBe(PrivacyLevel::values());
 });
 
+test('x publish config serves the poll limits', function () {
+    expect(Platform::X->publishConfig())->toBe(['poll' => [
+        'minOptions' => 2,
+        'maxOptions' => 4,
+        'optionMaxLength' => 25,
+        'minDuration' => 5,
+        'maxDuration' => 10080,
+        'defaultDuration' => 1440,
+        'questionMaxLength' => 280,
+        'multipleChoice' => false,
+        'hideTotals' => false,
+    ]]);
+});
+
+test('mastodon publish config serves the poll limits, with multiple choice and hidden totals', function () {
+    expect(Platform::Mastodon->publishConfig())->toBe(['poll' => [
+        'minOptions' => 2,
+        'maxOptions' => 4,
+        'optionMaxLength' => 50,
+        'minDuration' => 5,
+        'maxDuration' => 43200,
+        'defaultDuration' => 1440,
+        'questionMaxLength' => null,
+        'multipleChoice' => true,
+        'hideTotals' => true,
+    ]]);
+});
+
+test('threads publish config serves the poll limits, without a length to pick', function () {
+    expect(Platform::Threads->publishConfig())->toBe(['poll' => [
+        'minOptions' => 2,
+        'maxOptions' => 4,
+        'optionMaxLength' => 25,
+        'minDuration' => null,
+        'maxDuration' => null,
+        'defaultDuration' => null,
+        'questionMaxLength' => null,
+        'multipleChoice' => false,
+        'hideTotals' => false,
+    ]]);
+});
+
 test('youtube publish config exposes only the fixed categories and the default', function () {
     $config = Platform::YouTube->publishConfig();
 
@@ -458,4 +469,29 @@ test('youtube publish config exposes only the fixed categories and the default',
         ->and($config['categoryOptions'])->toHaveCount(15)
         ->and($config['categoryOptions'][0])->toBe(['value' => '2', 'labelKey' => 'posts.form.youtube.categories.autos_and_vehicles'])
         ->and($config['defaultCategoryId'])->toBe('22');
+});
+
+test('enabled lists the enabled platforms in their declared order', function () {
+    foreach (Platform::cases() as $platform) {
+        config(["trypost.platforms.{$platform->value}.enabled" => true]);
+    }
+
+    config(['trypost.platforms.x.enabled' => false, 'trypost.platforms.threads.enabled' => false]);
+
+    expect(Platform::enabled())->toBe(collect(Platform::cases())->reject(fn (Platform $platform): bool => collect([Platform::X, Platform::Threads])->contains($platform))->values()->all());
+});
+
+test('enabledNetworks lists each network of the enabled platforms once', function () {
+    foreach (Platform::cases() as $platform) {
+        config(["trypost.platforms.{$platform->value}.enabled" => false]);
+    }
+
+    config(['trypost.platforms.linkedin.enabled' => true, 'trypost.platforms.linkedin-page.enabled' => true, 'trypost.platforms.x.enabled' => true]);
+
+    expect(Platform::enabledNetworks())->toBe(['linkedin', 'x']);
+});
+
+test('forNetworks returns every platform of the networks', function () {
+    expect(Platform::forNetworks(['linkedin', 'instagram']))
+        ->toEqualCanonicalizing([Platform::LinkedIn, Platform::LinkedInPage, Platform::Instagram, Platform::InstagramFacebook]);
 });

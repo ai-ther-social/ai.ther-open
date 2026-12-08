@@ -3,15 +3,27 @@
 declare(strict_types=1);
 
 return [
-    'back' => '뒤로',
     'beta' => '베타',
+
+    'back' => '뒤로',
+
+    'unsaved_changes' => [
+
+        'title' => '변경 사항을 삭제할까요?',
+
+        'description' => '이 게시물의 변경 사항이 저장되지 않았습니다. 지금 나가면 사라집니다.',
+
+        'discard' => '삭제',
+
+    ],
+
     'confirm_modal' => [
         'type' => '입력',
         'to_confirm' => '하여 확인하세요.',
         'copy_to_clipboard' => '클립보드에 복사',
         'delete_keyword' => '삭제',
-        'cannot_be_undone' => '이 작업은 되돌릴 수 없습니다.',
     ],
+
     'photo_upload' => [
         'upload' => '업로드',
         'uploading' => '업로드 중...',
@@ -24,16 +36,20 @@ return [
         'crop_cancel' => '취소',
         'crop_error' => '이 이미지를 불러올 수 없습니다. 다른 파일을 사용해 보세요.',
     ],
+
     'timezone' => [
         'select' => '시간대 선택',
         'search' => '시간대 검색...',
         'empty' => '시간대를 찾을 수 없습니다',
     ],
+
     'just_now' => '방금',
+
     'date_picker' => [
         'label' => '날짜 선택기',
         'select' => '날짜 선택',
     ],
+
     'date_range_picker' => [
         'placeholder' => '날짜 범위 선택',
         'today' => '오늘',
@@ -48,6 +64,7 @@ return [
         'year_to_date' => '올해 누적',
         'last_year' => '작년',
     ],
+
     'cancel' => '취소',
     'clear' => '지우기',
     'close' => '닫기',
@@ -56,11 +73,13 @@ return [
     'play' => '재생',
     'loading' => '불러오는 중...',
     'loading_more' => '더 불러오는 중...',
+
     'actions' => [
         'copy' => '복사',
         'copied' => '복사됨',
         'copy_failed' => '클립보드에 복사하지 못했습니다',
     ],
+
     'media_lightbox' => [
         'title' => '미디어 미리보기',
         'previous' => '이전',
@@ -70,10 +89,5 @@ return [
         'counter' => ':current / :total',
         'go_to' => '항목 :number 보기',
         'open' => '미리보기 열기',
-    ],
-    'unsaved_changes' => [
-        'title' => '변경 사항을 삭제할까요?',
-        'description' => '이 게시물의 변경 사항이 저장되지 않았습니다. 지금 나가면 사라집니다.',
-        'discard' => '삭제',
     ],
 ];

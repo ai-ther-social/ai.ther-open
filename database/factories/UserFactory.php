@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Database\Factories;
 
 use App\Enums\User\DefaultPostAction;
+use App\Enums\User\Locale;
+use App\Enums\User\ReferralSource;
 use App\Enums\User\Theme;
 use App\Enums\User\TimeFormat;
 use App\Enums\User\WeekStart;
@@ -35,7 +37,6 @@ class UserFactory extends Factory
         return [
             'name' => fake()->name(),
             'email' => fake()->unique()->safeEmail(),
-            'locale' => 'en',
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
             'google_id' => null,
@@ -53,6 +54,9 @@ class UserFactory extends Factory
             'utm_content' => null,
             'registration_ip' => null,
             'persona' => null,
+            'previous_software' => null,
+            'referral_source' => ReferralSource::Google,
+            'locale' => Locale::DEFAULT,
             'timezone' => Timezone::DEFAULT,
             'theme' => Theme::DEFAULT,
             'time_format' => TimeFormat::DEFAULT,
@@ -100,14 +104,22 @@ class UserFactory extends Factory
         ]);
     }
 
+    public function blocked(string $reason = 'Abuse'): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'blocked_at' => now(),
+            'blocked_reason' => $reason,
+        ]);
+    }
+
     /**
      * Indicate that the model has two-factor authentication configured.
      */
     public function withTwoFactor(): static
     {
         return $this->state(fn (array $attributes) => [
-            'two_factor_secret' => 'secret',
-            'two_factor_recovery_codes' => ['recovery-code-1'],
+            'two_factor_secret' => encrypt('secret'),
+            'two_factor_recovery_codes' => encrypt(json_encode(['recovery-code-1'])),
             'two_factor_confirmed_at' => now(),
         ]);
     }

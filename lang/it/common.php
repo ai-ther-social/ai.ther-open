@@ -3,15 +3,27 @@
 declare(strict_types=1);
 
 return [
-    'back' => 'Indietro',
     'beta' => 'Beta',
+
+    'back' => 'Indietro',
+
+    'unsaved_changes' => [
+
+        'title' => 'Annullare le modifiche?',
+
+        'description' => 'Le modifiche a questo post non sono state salvate. Se esci ora, andranno perse.',
+
+        'discard' => 'Annulla modifiche',
+
+    ],
+
     'confirm_modal' => [
         'type' => 'Digita',
         'to_confirm' => 'per confermare.',
         'copy_to_clipboard' => 'Copia negli appunti',
         'delete_keyword' => 'ELIMINA',
-        'cannot_be_undone' => 'Questa azione non può essere annullata.',
     ],
+
     'photo_upload' => [
         'upload' => 'Carica',
         'uploading' => 'Caricamento in corso...',
@@ -24,16 +36,20 @@ return [
         'crop_cancel' => 'Annulla',
         'crop_error' => 'Impossibile caricare questa immagine. Prova un altro file.',
     ],
+
     'timezone' => [
         'select' => 'Seleziona fuso orario',
         'search' => 'Cerca fuso orario...',
         'empty' => 'Nessun fuso orario trovato',
     ],
+
     'just_now' => 'Proprio ora',
+
     'date_picker' => [
         'label' => 'Selettore data',
         'select' => 'Seleziona data',
     ],
+
     'date_range_picker' => [
         'placeholder' => 'Scegli un intervallo di date',
         'today' => 'Oggi',
@@ -48,6 +64,7 @@ return [
         'year_to_date' => 'Da inizio anno',
         'last_year' => 'Anno scorso',
     ],
+
     'cancel' => 'Annulla',
     'clear' => 'Cancella',
     'close' => 'Chiudi',
@@ -56,11 +73,13 @@ return [
     'play' => 'Riproduci',
     'loading' => 'Caricamento...',
     'loading_more' => 'Caricamento in corso...',
+
     'actions' => [
         'copy' => 'Copia',
         'copied' => 'Copiato',
         'copy_failed' => 'Impossibile copiare negli appunti',
     ],
+
     'media_lightbox' => [
         'title' => 'Anteprima media',
         'previous' => 'Precedente',
@@ -70,10 +89,5 @@ return [
         'counter' => ':current / :total',
         'go_to' => 'Mostra elemento :number',
         'open' => 'Apri anteprima',
-    ],
-    'unsaved_changes' => [
-        'title' => 'Annullare le modifiche?',
-        'description' => 'Le modifiche a questo post non sono state salvate. Se esci ora, andranno perse.',
-        'discard' => 'Annulla modifiche',
     ],
 ];

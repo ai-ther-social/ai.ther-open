@@ -22,7 +22,7 @@ class NotificationPreferenceFactory extends Factory
     {
         return [
             'user_id' => User::factory(),
-            'post_published' => false,
+            'post_published' => true,
             'post_failed' => true,
             'account_disconnected' => true,
             'post_note_added' => true,

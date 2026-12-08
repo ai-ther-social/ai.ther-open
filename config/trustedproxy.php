@@ -19,6 +19,13 @@ return [
     */
 
     'proxies' => env('TRUSTED_PROXIES', [
+        // The container's own reverse proxy (Traefik) is the immediate peer, so
+        // without these the forwarded scheme is ignored and every URL is http.
+        '127.0.0.1',
+        '::1',
+        '10.0.0.0/8',
+        '172.16.0.0/12',
+        '192.168.0.0/16',
         '173.245.48.0/20',
         '103.21.244.0/22',
         '103.22.200.0/22',
@@ -41,11 +48,6 @@ return [
         '2405:8100::/32',
         '2a06:98c0::/29',
         '2c0f:f248::/32',
-        // The private networks the reverse proxy (Traefik / Docker) lives on,
-        // so a self-hosted install behind it still sees the real client IP.
-        '10.0.0.0/8',
-        '172.16.0.0/12',
-        '192.168.0.0/16',
     ]),
 
 ];

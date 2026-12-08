@@ -8,7 +8,6 @@ use App\Exceptions\PlatformUnavailableException;
 use App\Exceptions\TokenExpiredException;
 use App\Models\SocialAccount;
 use App\Services\Social\ConnectionVerifier;
-use App\Services\Social\TokenRedactor;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -49,7 +48,7 @@ class RefreshSocialToken implements ShouldBeUnique, ShouldQueue
             Log::warning('Token refresh skipped: platform unavailable', [
                 'account_id' => $this->account->id,
                 'platform' => $this->account->platform->value,
-                'error' => TokenRedactor::redact($e->getMessage()),
+                'error' => $e->getMessage(),
             ]);
         } catch (TokenExpiredException $e) {
             // Instagram and Threads extend their token in place and cannot
@@ -61,12 +60,12 @@ class RefreshSocialToken implements ShouldBeUnique, ShouldQueue
                 return;
             }
 
-            $this->account->markAsTokenExpired(TokenRedactor::redact($e->getMessage()));
+            $this->account->markAsTokenExpired($e->getMessage());
         } catch (Throwable $e) {
             Log::warning('Proactive token refresh failed', [
                 'account_id' => $this->account->id,
                 'platform' => $this->account->platform->value,
-                'error' => TokenRedactor::redact($e->getMessage()),
+                'error' => $e->getMessage(),
             ]);
         }
     }
@@ -98,7 +97,7 @@ class RefreshSocialToken implements ShouldBeUnique, ShouldQueue
             Log::warning('Access token fallback check failed after a rejected refresh', [
                 'account_id' => $this->account->id,
                 'platform' => $this->account->platform->value,
-                'error' => TokenRedactor::redact($e->getMessage()),
+                'error' => $e->getMessage(),
             ]);
 
             return true;

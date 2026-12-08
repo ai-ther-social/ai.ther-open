@@ -113,7 +113,7 @@ return [
     */
 
     'from' => [
-        'address' => env('MAIL_FROM_ADDRESS', 'contato@ai.ther.social'),
+        'address' => env('MAIL_FROM_ADDRESS', 'no-reply@mail.ai.ther.social'),
         'name' => env('MAIL_FROM_NAME', 'ai.ther'),
     ],
 

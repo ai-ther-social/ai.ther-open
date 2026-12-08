@@ -23,6 +23,7 @@ return [
         'recurring' => 'Повторюваний',
         'publishing' => 'Публікується',
         'published' => 'Опубліковано',
+        'deleted' => 'Видалено',
         'failed' => 'Помилка',
     ],
     'status' => [
@@ -77,5 +78,4 @@ return [
             'unqueued_suffix' => 'Час у черзі знову вільний.',
         ],
     ],
-    'day' => 'День',
 ];

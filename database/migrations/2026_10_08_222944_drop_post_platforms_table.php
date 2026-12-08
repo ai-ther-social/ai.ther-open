@@ -36,16 +36,6 @@ return new class extends Migration
             $table->dropColumn('post_platform_id');
         });
 
-        // The fork's quota ledger still carries the FK. Phase 3 replaces it with a
-        // posts-based reference; until then the column has to go for the table to
-        // be droppable (PostgreSQL refuses while a dependent FK exists).
-        if (Schema::hasColumn('publication_quota_entries', 'post_platform_id')) {
-            Schema::table('publication_quota_entries', function (Blueprint $table): void {
-                $table->dropForeign(['post_platform_id']);
-                $table->dropColumn('post_platform_id');
-            });
-        }
-
         Schema::dropIfExists('post_platforms');
     }
 };

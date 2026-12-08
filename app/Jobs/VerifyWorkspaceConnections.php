@@ -12,7 +12,6 @@ use App\Mail\WorkspaceConnectionsDisconnected;
 use App\Models\SocialAccount;
 use App\Models\Workspace;
 use App\Services\Social\ConnectionVerifier;
-use App\Services\Social\TokenRedactor;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Collection;
@@ -92,7 +91,7 @@ class VerifyWorkspaceConnections implements ShouldQueue
             Log::warning('Social account verification skipped: platform unavailable', [
                 'account_id' => $account->id,
                 'platform' => $account->platform->value,
-                'error' => TokenRedactor::redact($e->getMessage()),
+                'error' => $e->getMessage(),
             ]);
 
             return true;
@@ -100,7 +99,7 @@ class VerifyWorkspaceConnections implements ShouldQueue
             Log::warning('Social account connection is invalid', [
                 'account_id' => $account->id,
                 'platform' => $account->platform->value,
-                'error' => TokenRedactor::redact($e->getMessage()),
+                'error' => $e->getMessage(),
             ]);
 
             if ($account->status === Status::TokenExpired) {
@@ -108,14 +107,14 @@ class VerifyWorkspaceConnections implements ShouldQueue
                 // the batch notification from notifyOwner() handles it)
                 $account->update([
                     'status' => Status::Disconnected,
-                    'error_message' => TokenRedactor::redact($e->getMessage()),
-                    'disconnected_at' => now(),
+                    'error_message' => $e->getMessage(),
+                    'disconnected_at' => $account->disconnected_at ?? now(),
                 ]);
             } else {
                 // First failure — mark as TokenExpired (softer state).
                 // Suppress per-account notification; the batch notifyOwner()
                 // sends a single summary email for all failures at the end.
-                $account->markAsTokenExpired(TokenRedactor::redact($e->getMessage()), notify: false);
+                $account->markAsTokenExpired($e->getMessage(), notify: false);
             }
 
             return false;
@@ -123,7 +122,7 @@ class VerifyWorkspaceConnections implements ShouldQueue
             Log::error('Failed to verify social account connection', [
                 'account_id' => $account->id,
                 'platform' => $account->platform->value,
-                'error' => TokenRedactor::redact($e->getMessage()),
+                'error' => $e->getMessage(),
             ]);
 
             // Unknown error — don't mark as disconnected, retry next time

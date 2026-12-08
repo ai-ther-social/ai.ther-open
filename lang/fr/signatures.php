@@ -17,44 +17,39 @@ return [
         'content' => 'Contenu',
         'created_at' => 'Créée le',
     ],
-    'row_actions' => 'Actions de la signature',
+
     'actions' => [
         'edit' => 'Modifier la signature',
-        'delete' => 'Supprimer la signature',
+        'delete' => 'Supprimer',
+        'settings' => 'Paramètres',
     ],
+
     'create' => [
         'title' => 'Créer une signature',
         'description' => 'Enregistrez le texte que vous ajoutez souvent, comme des hashtags, des liens ou une signature.',
         'name' => 'Nom',
         'name_placeholder' => 'par ex. Marketing, Voyage, Formule de fin',
         'content' => 'Contenu',
-        'content_placeholder' => '#marketing #socialmedia
-En savoir plus : https://yourbrand.com',
+        'content_placeholder' => "#marketing #socialmedia\nEn savoir plus : https://yourbrand.com",
         'submit' => 'Créer la signature',
         'submitting' => 'Création...',
-        'content_hint' => 'Hashtags, liens, introductions personnalisées, formules de fin — tout ce que vous ajoutez à vos publications.',
     ],
+
     'edit' => [
         'title' => 'Modifier la signature',
         'description' => 'Modifiez le nom ou le texte que cette signature ajoute à vos publications.',
         'name' => 'Nom',
         'name_placeholder' => 'par ex. Marketing, Voyage, Formule de fin',
         'content' => 'Contenu',
-        'content_placeholder' => '#marketing #socialmedia
-En savoir plus : https://yourbrand.com',
+        'content_placeholder' => "#marketing #socialmedia\nEn savoir plus : https://yourbrand.com",
         'submit' => 'Enregistrer les modifications',
         'submitting' => 'Enregistrement...',
-        'content_hint' => 'Hashtags, liens, introductions personnalisées, formules de fin — tout ce que vous ajoutez à vos publications.',
     ],
+
     'delete' => [
         'title' => 'Supprimer la signature',
         'description' => 'Voulez-vous vraiment supprimer cette signature ? Cette action est irréversible.',
         'confirm' => 'Supprimer',
         'cancel' => 'Annuler',
-    ],
-    'flash' => [
-        'created' => 'Signature créée.',
-        'updated' => 'Signature mise à jour.',
-        'deleted' => 'Signature supprimée.',
     ],
 ];

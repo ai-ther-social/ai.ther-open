@@ -7,6 +7,8 @@ return [
     'description' => 'Bu çalışma alanının kanallarını yönetin.',
     'connect' => 'Kanal bağla',
     'settings' => 'Kanal ayarları',
+    'manage' => 'Kanalları yönet',
+    'set_goal' => 'Paylaşım hedefi belirle',
     'publish' => 'Yayınla',
     'insights' => 'Insights',
     'new_post' => 'Bu kanalda yeni gönderi',
@@ -69,7 +71,7 @@ return [
         'help_media' => ':network medya gereksinimleri',
         'help_docs' => 'ai.ther belgeleri',
         'connect' => ':network bağla',
-        'signature' => 'ai.ther’ten Paulo',
+        'signature' => 'ai.ther’ten Luis',
         'features' => [
             'text' => 'Metin',
             'image' => 'Görseller',
@@ -170,6 +172,26 @@ return [
         'cancel' => 'İptal',
     ],
 
+    'list' => [
+        'search' => 'Ada, @kullanıcı adına veya ağa göre ara',
+        'networks' => 'Ağlar',
+        'networks_search' => 'Ağ ara',
+        'no_networks' => 'Ağ bulunamadı',
+        'columns' => [
+            'channel' => 'Kanal',
+            'timezone' => 'Saat dilimi',
+            'posting_times' => 'Saatler',
+            'this_week' => 'Bu hafta',
+        ],
+        'posting_times_per_week' => 'Haftada :count',
+        'no_posting_times' => 'Saat yok',
+        'no_results' => 'Aramanızla eşleşen kanal yok.',
+        'connection_lost' => 'Bu kanalın bağlantısı koptu',
+        'permissions_missing' => 'Bu kanalın yeni izinlere ihtiyacı var',
+        'settings' => 'Ayarlar',
+        'more_actions' => 'Diğer işlemler',
+    ],
+
     'settings_page' => [
         'subtitle' => 'Kanal ayarları',
         'back' => 'Kanallara dön',
@@ -268,5 +290,25 @@ return [
         'blue' => 'Doğrulanmış',
         'business' => 'Doğrulanmış kuruluş',
         'government' => 'Devlet hesabı',
+    ],
+
+    'permissions' => [
+        'on_channel' => ':channel: :message',
+        'publish' => [
+            'message' => 'ai.ther bu kanal üzerinden henüz :network\'te yayın yapamıyor. Kanalı yeniden bağlayın ve ai.ther\'un yayınlamasına izin verin.',
+            'member_message' => 'ai.ther bu kanal üzerinden henüz :network\'te yayın yapamıyor. Bir çalışma alanı yöneticisinin kanalı yeniden bağlaması gerekir.',
+        ],
+        'insights' => [
+            'message' => 'Bu kanalın istatistiklerini göstermek için kanalı yeniden bağlayın ve ai.ther\'un :network istatistiklerini okumasına izin verin.',
+            'member_message' => 'Bu kanalın istatistiklerini göstermek için bir çalışma alanı yöneticisinin kanalı yeniden bağlaması gerekir.',
+        ],
+        'thread_replies' => [
+            'message' => ':network\'te yanıt yayınlamak için bu kanalı yeniden bağlayın ve ai.ther\'un yanıtları paylaşmasına izin verin.',
+            'member_message' => ':network\'te yanıt yayınlamak için bir çalışma alanı yöneticisinin bu kanalı yeniden bağlaması gerekir.',
+        ],
+        'facebook_reel_cover' => [
+            'message' => ':network\'te Reels\'e kapak eklemek için bu kanalı yeniden bağlayın ve ai.ther\'un kapağı ayarlamasına izin verin.',
+            'member_message' => ':network\'te Reels\'e kapak eklemek için bir çalışma alanı yöneticisinin bu kanalı yeniden bağlaması gerekir.',
+        ],
     ],
 ];

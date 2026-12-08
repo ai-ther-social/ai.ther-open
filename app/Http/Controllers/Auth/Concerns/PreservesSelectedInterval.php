@@ -9,55 +9,46 @@ use Illuminate\Http\Request;
 
 trait PreservesSelectedInterval
 {
-    private const INTERVAL_SESSION_KEY = 'selected_billing_interval';
+    private const string SELECTED_INTERVAL_SESSION_KEY = 'selected_billing_interval';
 
-    private function storeSelectedInterval(Request $request): Interval
+    private function storeSelectedInterval(Request $request, bool $forgetWhenMissing = false): void
     {
-        $selectedInterval = $this->resolveSelectedInterval($request->string('interval')->toString());
+        if (! $request->filled('interval')) {
+            if ($forgetWhenMissing) {
+                $request->session()->forget(self::SELECTED_INTERVAL_SESSION_KEY);
+            }
 
-        $request->session()->put(self::INTERVAL_SESSION_KEY, $selectedInterval->value);
+            return;
+        }
 
-        return $selectedInterval;
+        $interval = Interval::tryFrom((string) $request->input('interval'));
+
+        if ($interval !== null) {
+            $request->session()->put(self::SELECTED_INTERVAL_SESSION_KEY, $interval->value);
+
+            return;
+        }
+
+        $request->session()->forget(self::SELECTED_INTERVAL_SESSION_KEY);
     }
 
-    private function selectedInterval(): Interval
+    private function selectedInterval(?Request $request = null): ?Interval
     {
-        return $this->resolveSelectedInterval((string) session(self::INTERVAL_SESSION_KEY));
+        if ($request !== null && $request->filled('interval')) {
+            $queryInterval = Interval::tryFrom((string) $request->query('interval'));
+
+            if ($queryInterval !== null) {
+                return $queryInterval;
+            }
+        }
+
+        $value = ($request?->session() ?? session())->get(self::SELECTED_INTERVAL_SESSION_KEY);
+
+        return is_string($value) ? Interval::tryFrom($value) : null;
     }
 
-    private function hasSelectedInterval(): bool
+    private function forgetSelectedInterval(?Request $request = null): void
     {
-        return session()->has(self::INTERVAL_SESSION_KEY);
-    }
-
-    private function forgetSelectedInterval(): void
-    {
-        session()->forget(self::INTERVAL_SESSION_KEY);
-    }
-
-    /**
-     * Query parameters carrying the selected interval to the plan-selection
-     * entry points. Absent when the visitor never chose one, so the default
-     * monthly checkout stays implicit.
-     *
-     * @return array<string, string>
-     */
-    private function selectedIntervalParameter(): array
-    {
-        return $this->hasSelectedInterval()
-            ? ['interval' => $this->selectedInterval()->value]
-            : [];
-    }
-
-    private function shouldChooseAnnualPaymentMethod(): bool
-    {
-        return (bool) config('trypost.billing.annual_manual_checkout')
-            && $this->hasSelectedInterval()
-            && $this->selectedInterval() === Interval::Yearly;
-    }
-
-    private function resolveSelectedInterval(string $value): Interval
-    {
-        return Interval::tryFrom($value) ?? Interval::default();
+        ($request?->session() ?? session())->forget(self::SELECTED_INTERVAL_SESSION_KEY);
     }
 }

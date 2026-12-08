@@ -54,7 +54,7 @@ class TokenRefreshClient
         try {
             $response = $request();
         } catch (ConnectionException $e) {
-            throw new PlatformUnavailableException("{$name} API unreachable: ".TokenRedactor::redact($e->getMessage()));
+            throw new PlatformUnavailableException("{$name} API unreachable: {$e->getMessage()}");
         }
 
         if ($response->serverError() || $response->status() === 429) {
@@ -82,7 +82,7 @@ class TokenRefreshClient
                 ->first(fn (mixed $candidate): bool => is_string($candidate) && $candidate !== '')
                 ?? "Failed to refresh {$name} token";
 
-            throw new TokenExpiredException(TokenRedactor::redact($message), platformErrorCode: (string) $response->status());
+            throw new TokenExpiredException($message, platformErrorCode: (string) $response->status());
         }
 
         return $response;

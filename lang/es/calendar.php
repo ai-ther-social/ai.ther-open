@@ -23,6 +23,7 @@ return [
         'recurring' => 'Recurrente',
         'publishing' => 'Publicando',
         'published' => 'Publicado',
+        'deleted' => 'Eliminado',
         'failed' => 'Fallido',
     ],
     'status' => [
@@ -77,5 +78,4 @@ return [
             'unqueued_suffix' => 'Su hora en la cola vuelve a estar libre.',
         ],
     ],
-    'day' => 'Día',
 ];

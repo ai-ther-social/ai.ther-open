@@ -11,15 +11,19 @@ return [
     'no_search_results' => 'Aucune étiquette ne correspond à votre recherche',
     'try_different_search' => 'Essayez un autre mot-clé ou effacez la recherche.',
     'create_first_label' => 'Créez votre première étiquette',
+
     'meta' => [
         'posts' => '{0} Aucune publication|{1} :count publication|[2,*] :count publications',
     ],
+
     'actions' => [
-        'edit' => 'Modifier l\'étiquette',
         'delete' => 'Supprimer l\'étiquette',
         'more' => 'Plus d\'actions',
+        'settings' => 'Paramètres',
         'view_posts' => 'Voir les publications',
+        'view_insights' => 'Voir les insights',
     ],
+
     'create' => [
         'title' => 'Créer une étiquette',
         'description' => 'Donnez un nom à votre étiquette et choisissez une couleur',
@@ -29,6 +33,7 @@ return [
         'submit' => 'Créer l\'étiquette',
         'submitting' => 'Création...',
     ],
+
     'edit' => [
         'title' => 'Modifier l\'étiquette',
         'description' => 'Mettez à jour le nom et la couleur de cette étiquette',
@@ -38,19 +43,11 @@ return [
         'submit' => 'Enregistrer les modifications',
         'submitting' => 'Enregistrement...',
     ],
+
     'delete' => [
         'title' => 'Supprimer l\'étiquette',
         'description' => 'Voulez-vous vraiment supprimer cette étiquette ? Cette action est irréversible.',
         'confirm' => 'Supprimer',
         'cancel' => 'Annuler',
-    ],
-    'table' => [
-        'name' => 'Nom',
-        'created_at' => 'Créée le',
-    ],
-    'flash' => [
-        'created' => 'Étiquette créée avec succès !',
-        'updated' => 'Étiquette mise à jour avec succès !',
-        'deleted' => 'Étiquette supprimée avec succès !',
     ],
 ];

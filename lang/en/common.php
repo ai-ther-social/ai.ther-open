@@ -3,15 +3,27 @@
 declare(strict_types=1);
 
 return [
-    'back' => 'Back',
     'beta' => 'Beta',
+
+    'back' => 'Back',
+
+    'unsaved_changes' => [
+
+        'title' => 'Discard changes?',
+
+        'description' => 'Your changes to this post haven\'t been saved. If you leave now, they\'ll be lost.',
+
+        'discard' => 'Discard',
+
+    ],
+
     'confirm_modal' => [
         'type' => 'Type',
         'to_confirm' => 'to confirm.',
         'copy_to_clipboard' => 'Copy to clipboard',
         'delete_keyword' => 'DELETE',
-        'cannot_be_undone' => 'This cannot be undone.',
     ],
+
     'photo_upload' => [
         'upload' => 'Upload',
         'uploading' => 'Uploading...',
@@ -24,16 +36,20 @@ return [
         'crop_cancel' => 'Cancel',
         'crop_error' => 'Couldn\'t load this image. Try another file.',
     ],
+
     'timezone' => [
         'select' => 'Select timezone',
         'search' => 'Search timezone...',
         'empty' => 'No timezone found',
     ],
+
     'just_now' => 'Just now',
+
     'date_picker' => [
         'label' => 'Date picker',
         'select' => 'Select date',
     ],
+
     'date_range_picker' => [
         'placeholder' => 'Pick a date range',
         'today' => 'Today',
@@ -48,6 +64,7 @@ return [
         'year_to_date' => 'Year to date',
         'last_year' => 'Last year',
     ],
+
     'cancel' => 'Cancel',
     'clear' => 'Clear',
     'close' => 'Close',
@@ -56,11 +73,13 @@ return [
     'play' => 'Play',
     'loading' => 'Loading...',
     'loading_more' => 'Loading more...',
+
     'actions' => [
         'copy' => 'Copy',
         'copied' => 'Copied',
         'copy_failed' => 'Failed to copy to clipboard',
     ],
+
     'media_lightbox' => [
         'title' => 'Media preview',
         'previous' => 'Previous',
@@ -70,10 +89,5 @@ return [
         'counter' => ':current / :total',
         'go_to' => 'Show item :number',
         'open' => 'Open preview',
-    ],
-    'unsaved_changes' => [
-        'title' => 'Discard changes?',
-        'description' => 'Your changes to this post haven\'t been saved. If you leave now, they\'ll be lost.',
-        'discard' => 'Discard',
     ],
 ];

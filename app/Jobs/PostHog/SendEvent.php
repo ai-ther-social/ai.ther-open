@@ -27,7 +27,6 @@ class SendEvent implements ShouldQueue
     public function __construct(
         public string $method,
         public array $payload,
-        public bool $optional = true,
     ) {
         $this->onQueue('posthog');
     }
@@ -35,14 +34,6 @@ class SendEvent implements ShouldQueue
     public function handle(): void
     {
         if (! PostHogService::isEnabled()) {
-            return;
-        }
-
-        // Jobs serialized before the optional-consent gate may not have this
-        // property yet, so preserve their original tracking behavior.
-        $optional = isset($this->optional) ? $this->optional : true;
-
-        if ($optional && ! PostHogService::shouldTrackOptional()) {
             return;
         }
 

@@ -20,7 +20,7 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits)
   <DropdownMenuSubContent
     data-slot="dropdown-menu-sub-content"
     v-bind="forwarded"
-    :class="cn('motion-overlay bg-popover text-popover-foreground z-50 min-w-[140px] origin-(--reka-dropdown-menu-content-transform-origin) overflow-hidden rounded-xl border-2 border-foreground p-1.5 shadow-md', props.class)"
+    :class="cn('motion-overlay bg-popover text-popover-foreground z-50 min-w-[140px] origin-(--reka-dropdown-menu-content-transform-origin) overflow-hidden rounded-xl border-2 border-brand-border px-2 py-3 shadow-md', props.class)"
   >
     <slot />
   </DropdownMenuSubContent>

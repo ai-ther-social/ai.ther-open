@@ -17,44 +17,39 @@ return [
         'content' => '内容',
         'created_at' => '作成日',
     ],
-    'row_actions' => '署名の操作',
+
     'actions' => [
         'edit' => '署名を編集',
-        'delete' => '署名を削除',
+        'delete' => '削除',
+        'settings' => '設定',
     ],
+
     'create' => [
         'title' => '署名を作成',
         'description' => 'ハッシュタグ、リンク、締めの一言など、よく追加するテキストを保存します。',
         'name' => '名前',
         'name_placeholder' => '例: マーケティング、旅行、締めの一言',
         'content' => '内容',
-        'content_placeholder' => '#マーケティング #ソーシャルメディア
-詳しくは: https://yourbrand.com',
+        'content_placeholder' => "#マーケティング #ソーシャルメディア\n詳しくは: https://yourbrand.com",
         'submit' => '署名を作成',
         'submitting' => '作成中...',
-        'content_hint' => 'ハッシュタグ、リンク、カスタムの導入文、締めの一言など、投稿に追加するものは何でも。',
     ],
+
     'edit' => [
         'title' => '署名を編集',
         'description' => 'この署名の名前や、投稿に追加するテキストを変更します。',
         'name' => '名前',
         'name_placeholder' => '例: マーケティング、旅行、締めの一言',
         'content' => '内容',
-        'content_placeholder' => '#マーケティング #ソーシャルメディア
-詳しくは: https://yourbrand.com',
+        'content_placeholder' => "#マーケティング #ソーシャルメディア\n詳しくは: https://yourbrand.com",
         'submit' => '変更を保存',
         'submitting' => '保存中...',
-        'content_hint' => 'ハッシュタグ、リンク、カスタムの導入文、締めの一言など、投稿に追加するものは何でも。',
     ],
+
     'delete' => [
         'title' => '署名を削除',
         'description' => 'この署名を削除してもよろしいですか？この操作は取り消せません。',
         'confirm' => '削除',
         'cancel' => 'キャンセル',
-    ],
-    'flash' => [
-        'created' => '署名を作成しました。',
-        'updated' => '署名を更新しました。',
-        'deleted' => '署名を削除しました。',
     ],
 ];

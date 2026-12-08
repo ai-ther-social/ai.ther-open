@@ -49,12 +49,6 @@ return [
         'redirect' => env('LINKEDIN_CLIENT_REDIRECT'),
     ],
 
-    'linkedin-page' => [
-        'client_id' => env('LINKEDIN_PAGE_CLIENT_ID'),
-        'client_secret' => env('LINKEDIN_PAGE_CLIENT_SECRET'),
-        'redirect' => env('LINKEDIN_PAGE_CLIENT_REDIRECT'),
-    ],
-
     'x' => [
         'client_id' => env('X_CLIENT_ID'),
         'client_secret' => env('X_CLIENT_SECRET'),
@@ -72,6 +66,11 @@ return [
         'client_id' => env('GOOGLE_CLIENT_ID'),
         'client_secret' => env('GOOGLE_CLIENT_SECRET'),
         'redirect' => env('GOOGLE_CLIENT_REDIRECT'),
+        'guzzle' => [
+            'force_ip_resolve' => 'v4',
+            'connect_timeout' => 5,
+            'timeout' => 15,
+        ],
     ],
 
     // Google OAuth (used for login/signup)
@@ -79,6 +78,11 @@ return [
         'client_id' => env('GOOGLE_CLIENT_ID'),
         'client_secret' => env('GOOGLE_CLIENT_SECRET'),
         'redirect' => env('GOOGLE_AUTH_CALLBACK'),
+        'guzzle' => [
+            'force_ip_resolve' => 'v4',
+            'connect_timeout' => 5,
+            'timeout' => 15,
+        ],
     ],
 
     // GitHub OAuth (used for login/signup)
@@ -136,13 +140,20 @@ return [
         'id' => env('GTM_ID'),
     ],
 
+    'affonso' => [
+        'id' => env('AFFONSO_ID'),
+        'cookie_duration' => (int) env('AFFONSO_COOKIE_DURATION', 30),
+        'api_key' => env('AFFONSO_API_KEY'),
+    ],
+
     'posthog' => [
-        'enabled' => filter_var(env('POSTHOG_ENABLED', false), FILTER_VALIDATE_BOOLEAN),
-        // Optional analytics are disabled unless explicitly opted in at deploy time.
-        // Queued server-side jobs have no request cookie or persisted consent to inspect.
-        'optional_enabled' => filter_var(env('POSTHOG_OPTIONAL_ENABLED', false), FILTER_VALIDATE_BOOLEAN),
+        'enabled' => (bool) env('POSTHOG_ENABLED', false),
         'api_key' => env('POSTHOG_API_KEY'),
         'host' => env('POSTHOG_HOST', 'https://us.i.posthog.com'),
+    ],
+
+    'giphy' => [
+        'api_key' => env('GIPHY_API_KEY'),
     ],
 
     'unsplash' => [
@@ -161,10 +172,6 @@ return [
     'canva' => [
         'client_id' => env('CANVA_CLIENT_ID'),
         'client_secret' => env('CANVA_CLIENT_SECRET'),
-    ],
-
-    'giphy' => [
-        'api_key' => env('GIPHY_API_KEY'),
     ],
 
     'openai' => [

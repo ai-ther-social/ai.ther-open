@@ -17,6 +17,7 @@ use App\Enums\Post\Status as PostStatus;
 use App\Enums\PostPlatform\ContentType;
 use App\Enums\SocialAccount\Platform;
 use App\Enums\TikTok\PrivacyLevel;
+use App\Exceptions\Social\ErrorCategory;
 use App\Observers\PostObserver;
 use App\Support\Media\MediaCopyBatch;
 use Carbon\CarbonInterface;
@@ -57,6 +58,7 @@ class Post extends Model
         'recurrence_anchor_at',
         'recurrence_origin_at',
         'created_via',
+        'origin',
         'repurpose_item_id',
         'scheduled_at',
         'published_at',
@@ -72,8 +74,6 @@ class Post extends Model
         'platform_avatar',
         'meta',
         'platform_url',
-        'social_account_id',
-        'platform_post_id',
         'error_message',
         'error_context',
         'thread_reply_ids',
@@ -172,11 +172,6 @@ class Post extends Model
         return $this->belongsTo(User::class, 'approved_by');
     }
 
-    public function publicationQuotaEntries(): HasMany
-    {
-        return $this->hasMany(PublicationQuotaEntry::class);
-    }
-
     public function approvalRequestedBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'approval_requested_by');
@@ -270,7 +265,27 @@ class Post extends Model
 
     public function scopeDue(Builder $query): Builder
     {
-        return $query->scheduled()->where('scheduled_at', '<=', now());
+        return $query->scheduled()->where('scheduled_at', '<=', now())->notHeldByBlock();
+    }
+
+    public function scopeLatestFailureFirst(Builder $query): Builder
+    {
+        return $query
+            ->orderByRaw('posts.publication_updated_at is null')
+            ->orderByDesc('posts.publication_updated_at')
+            ->orderByDesc('posts.id');
+    }
+
+    public function scopeHeldByBlock(Builder $query): Builder
+    {
+        return $query->where(fn (Builder $held): Builder => $held
+            ->whereHas('user', fn (Builder $author): Builder => $author->whereNotNull('blocked_at'))
+            ->orWhereHas('workspace.account.owner', fn (Builder $owner): Builder => $owner->whereNotNull('blocked_at')));
+    }
+
+    public function scopeNotHeldByBlock(Builder $query): Builder
+    {
+        return $query->whereNot(fn (Builder $held): Builder => $held->heldByBlock());
     }
 
     public function scopeDraft(Builder $query): Builder
@@ -344,6 +359,35 @@ class Post extends Model
     }
 
     /**
+     * Approval requests by when they are due, requests without a time last,
+     * then by when they were asked for.
+     */
+    public function scopeApprovalOrder(Builder $query): Builder
+    {
+        return $query->orderByRaw('posts.scheduled_at IS NULL')
+            ->orderBy('posts.scheduled_at')
+            ->orderBy('posts.approval_requested_at');
+    }
+
+    /**
+     * How many posts of the query each channel has, keyed by channel id, in
+     * one grouped count; a channel with none is absent.
+     *
+     * @param  Builder<Post>  $query
+     * @return array<string, int>
+     */
+    public static function countPerChannel(Builder $query): array
+    {
+        return $query->toBase()
+            ->select('posts.social_account_id')
+            ->selectRaw('count(*) as aggregate')
+            ->groupBy('posts.social_account_id')
+            ->pluck('aggregate', 'social_account_id')
+            ->map(fn (mixed $count): int => (int) $count)
+            ->all();
+    }
+
+    /**
      * Posts on any of the channels; no filter when $channelIds is null.
      *
      * @param  list<string>|null  $channelIds
@@ -372,18 +416,117 @@ class Post extends Model
     }
 
     /**
+     * Posts the network published, including those deleted there since: they
+     * still count as published by the user (posting goal, lifecycle).
+     */
+    public function scopeWentOut(Builder $query): Builder
+    {
+        return $query->whereIn('posts.publish_status', PublishStatus::wentOutCases());
+    }
+
+    public function scopePublicationRefused(Builder $query): Builder
+    {
+        return $query->whereIn('posts.publish_status', PublishStatus::refusedCases());
+    }
+
+    public function scopePublicationIn(Builder $query, PublishStatus ...$statuses): Builder
+    {
+        return $query->whereIn('posts.publish_status', $statuses);
+    }
+
+    public function scopeSettledBetween(Builder $query, CarbonInterface $from, CarbonInterface $until): Builder
+    {
+        return $query->where(fn (Builder $settled): Builder => $settled
+            ->where(fn (Builder $sent): Builder => $sent->wentOutBetween($from, $until))
+            ->orWhere(fn (Builder $refused): Builder => $refused->publicationRefusedBetween($from, $until)));
+    }
+
+    /** A sent post counts at `published_at`: a later write on its publication must not make an old post count again. */
+    public function scopeWentOutBetween(Builder $query, CarbonInterface $from, CarbonInterface $until): Builder
+    {
+        return $query->wentOut()->whereBetween('posts.published_at', [$from, $until]);
+    }
+
+    /** A refused post counts when the network refused it, its last publication write. */
+    public function scopePublicationRefusedBetween(Builder $query, CarbonInterface $from, CarbonInterface $until): Builder
+    {
+        return $query->publicationRefused()->whereBetween('posts.publication_updated_at', [$from, $until]);
+    }
+
+    public function scopeCreatedVia(Builder $query, CreatedVia ...$sources): Builder
+    {
+        return $query->whereIn('posts.created_via', $sources);
+    }
+
+    /**
+     * Posts on any of the platforms; no filter when the list is empty.
+     *
+     * @param  list<Platform>  $platforms
+     */
+    public function scopeOnPlatforms(Builder $query, array $platforms): Builder
+    {
+        return $query->when(filled($platforms), fn (Builder $filtered): Builder => $filtered->whereIn('posts.platform', $platforms));
+    }
+
+    /**
+     * Unknown also matches a category the enum does not know (Google Business
+     * writes `review_unconfirmed`), as `ErrorCategory::fromValueOrUnknown()` reads it.
+     */
+    public function scopeInErrorCategory(Builder $query, ErrorCategory $category): Builder
+    {
+        if ($category !== ErrorCategory::Unknown) {
+            return $query->where('posts.error_context->category', $category->value);
+        }
+
+        $known = collect(ErrorCategory::cases())
+            ->reject(fn (ErrorCategory $case): bool => $case === ErrorCategory::Unknown)
+            ->map(fn (ErrorCategory $case): string => $case->value)
+            ->all();
+
+        return $query->where(fn (Builder $unknown): Builder => $unknown
+            ->whereNull('posts.error_context->category')
+            ->orWhereNotIn('posts.error_context->category', $known));
+    }
+
+    public function scopeCountPostsBy(Builder $query, string ...$columns): Builder
+    {
+        return $query->select($columns)->selectRaw('count(*) as total')->groupBy($columns);
+    }
+
+    public function scopeLastRefusalPerPlatform(Builder $query): Builder
+    {
+        return $query->publicationRefused()
+            ->select('posts.platform')
+            ->selectRaw('max(posts.publication_updated_at) as last_failure_at')
+            ->groupBy('posts.platform');
+    }
+
+    public function scopeCountPostsByErrorCategory(Builder $query, string ...$columns): Builder
+    {
+        return $query->countPostsBy(...$columns)
+            ->addSelect('posts.error_context->category as category')
+            ->groupBy('posts.error_context->category');
+    }
+
+    /**
      * Posts a network refused for a limit whose next attempt is due.
      */
     public function scopeDueForLimitRetry(Builder $query): Builder
     {
         return $query->where('posts.publish_status', PublishStatus::Retrying)
-            ->whereNotNull('posts.retry_at')
-            ->where('posts.retry_at', '<=', now());
+            ->where('posts.retry_at', '<=', now())
+            ->notHeldByBlock();
     }
 
     public function scopeIncludedInAnalytics(Builder $query): Builder
     {
         return $query->whereIn('posts.platform', Platform::analyticsValues());
+    }
+
+    /** Posts on the networks Insights does not read (LinkedIn, Google Business, Telegram, Discord). */
+    public function scopeOutsideAnalytics(Builder $query): Builder
+    {
+        return $query->whereNotIn('posts.platform', Platform::analyticsValues());
     }
 
     /**
@@ -396,6 +539,16 @@ class Post extends Model
         return $query->when($labelIds !== [] || $untagged, fn (Builder $filtered): Builder => $filtered->where(fn (Builder $inner): Builder => $inner
             ->when($labelIds !== [], fn (Builder $any): Builder => $any->whereHas('labels', fn (Builder $labels): Builder => $labels->whereIn('workspace_labels.id', $labelIds)))
             ->when($untagged, fn (Builder $none): Builder => $none->orWhereDoesntHave('labels'))));
+    }
+
+    public function scopeWithStatus(Builder $query, ?PostStatus $status): Builder
+    {
+        return $query->when($status, fn (Builder $filtered): Builder => $filtered->where('status', $status));
+    }
+
+    public function scopeContentContains(Builder $query, ?string $search): Builder
+    {
+        return $query->when(filled($search), fn (Builder $filtered): Builder => $filtered->whereLike('content', "%{$search}%"));
     }
 
     public function markAsPublishing(): void
@@ -414,6 +567,38 @@ class Post extends Model
     public function markAsFailed(): void
     {
         $this->update(['status' => PostStatus::Failed]);
+    }
+
+    public function isHeldByBlock(): bool
+    {
+        return static::query()->whereKey($this->getKey())->heldByBlock()->exists();
+    }
+
+    /**
+     * `isHeldByBlock()` from the author and owner already loaded, for a list
+     * that eager-loads `user` and `workspace.account.owner`.
+     */
+    public function isHeldByLoadedBlock(): bool
+    {
+        if ($this->user?->isBlocked() === true) {
+            return true;
+        }
+
+        return $this->workspace?->account?->owner?->isBlocked() === true;
+    }
+
+    public function waitForUnblock(): void
+    {
+        if ($this->publish_status === PublishStatus::Retrying) {
+            $this->writePublication(['retry_at' => now()]);
+
+            return;
+        }
+
+        $this->update([
+            'status' => PostStatus::Scheduled,
+            'scheduled_at' => $this->scheduled_at ?? now(),
+        ]);
     }
 
     /**
@@ -530,6 +715,15 @@ class Post extends Model
         ]);
     }
 
+    /**
+     * The network deleted the post after it was published.
+     */
+    public function isDeletedOnNetwork(): bool
+    {
+        return $this->status === PostStatus::Published
+            && $this->publish_status === PublishStatus::Deleted;
+    }
+
     public function isPublicationWaitingForLimitRetry(): bool
     {
         return $this->publish_status === PublishStatus::Retrying && $this->retry_at?->isFuture() === true;
@@ -585,6 +779,31 @@ class Post extends Model
             'error_message' => $errorMessage,
             'error_context' => $errorContext,
         ]);
+    }
+
+    /**
+     * The network no longer returns a post it published (deleted there). Its id and
+     * URL are kept for support; only a published post moves.
+     *
+     * Written in a transaction so its webhook, sent after commit, reads the post
+     * once `writePublication()` gave its timestamps back.
+     */
+    public function markPublicationDeleted(): void
+    {
+        if ($this->publish_status === PublishStatus::Published) {
+            DB::transaction(fn () => $this->writePublication(['publish_status' => PublishStatus::Deleted]));
+        }
+    }
+
+    /**
+     * A post marked deleted that the network lists again was never gone. Written in
+     * a transaction for the same reason as {@see self::markPublicationDeleted()}.
+     */
+    public function markPublicationRestored(): void
+    {
+        if ($this->publish_status === PublishStatus::Deleted) {
+            DB::transaction(fn () => $this->writePublication(['publish_status' => PublishStatus::Published]));
+        }
     }
 
     /**

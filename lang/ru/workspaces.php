@@ -9,6 +9,14 @@ return [
     'current' => 'Текущее',
     'connections' => ':count подключений',
     'posts' => ':count постов',
+    'subscription_required' => 'Оформите подписку, чтобы создавать больше workspace.',
+    'limit_reached' => 'В вашем плане один workspace. Перейдите на другой план, чтобы добавить больше.',
+
+    'upgrade_dialog' => [
+        'title' => 'Обновите план, чтобы добавить workspace',
+        'description' => 'В вашем плане один workspace. Перейдите на Workspaces для неограниченного числа workspace — по одному на бренд или клиента.',
+    ],
+
     'create' => [
         'page_title' => 'Создайте рабочее пространство',
         'title' => 'Настройте рабочее пространство',
@@ -17,38 +25,11 @@ return [
         'name_placeholder' => 'например, Acme Inc',
         'submit' => 'Создать рабочее пространство',
         'success' => 'Рабочее пространство создано. Подключите социальный аккаунт, чтобы начать публиковать.',
-        'limit_reached' => 'Your plan includes up to :limit workspace(s). Upgrade to create another.',
-        'website' => 'Веб-сайт',
-        'website_placeholder' => 'https://yourbrand.com',
-        'autofill' => 'Заполнить с сайта',
-        'autofill_missing_url' => 'Сначала введите URL.',
-        'autofill_success' => 'Информация о бренде загружена.',
-        'autofill_error' => 'Не удалось заполнить автоматически. Вы можете заполнить поля вручную.',
-        'autofill_errors' => [
-            'unreachable' => 'Не удалось получить доступ к этому сайту (:reason).',
-            'http_status' => 'Сайт вернул неожиданный статус (:status).',
-            'invalid_scheme' => 'Поддерживаются только URL с http и https.',
-            'missing_host' => 'В URL отсутствует хост.',
-            'unresolvable_host' => 'Не удалось разрешить хост (:host).',
-            'private_network' => 'URL, указывающие на приватные сети, не допускаются.',
-        ],
-        'logo_captured' => 'Логотип получен с вашего сайта.',
-        'brand_description' => 'Описание бренда',
-        'brand_description_placeholder' => 'Чем занимается ваш бренд?',
-        'content_language' => 'Язык контента',
-        'content_language_description' => 'Сгенерированные ИИ подписи будут написаны на этом языке.',
-        'brand_color' => 'Цвет бренда',
-        'background_color' => 'Цвет фона',
-        'text_color' => 'Цвет текста',
     ],
+
     'cannot_delete_last' => 'Нельзя удалить единственное рабочее пространство. Отмените подписку в настройках оплаты, чтобы закрыть аккаунт.',
+
     'flash' => [
         'deleted' => 'Рабочее пространство успешно удалено.',
-    ],
-    'subscription_required' => 'Оформите подписку, чтобы создавать больше workspace.',
-    'limit_reached' => 'В вашем плане один workspace. Перейдите на другой план, чтобы добавить больше.',
-    'upgrade_dialog' => [
-        'title' => 'Обновите план, чтобы добавить workspace',
-        'description' => 'В вашем плане один workspace. Перейдите на Workspaces для неограниченного числа workspace — по одному на бренд или клиента.',
     ],
 ];

@@ -4,13 +4,10 @@ declare(strict_types=1);
 
 namespace App\Models;
 
-use App\Observers\AccessTokenObserver;
-use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Laravel\Passport\Token;
 
-#[ObservedBy(AccessTokenObserver::class)]
 class AccessToken extends Token
 {
     /**
@@ -57,23 +54,6 @@ class AccessToken extends Token
     }
 
     /**
-     * Active OAuth grants used by MCP clients (excludes personal access API keys).
-     *
-     * @param  Builder<static>  $query
-     * @return Builder<static>
-     */
-    public function scopeActiveMcpOAuth(Builder $query): Builder
-    {
-        return $query
-            ->mcpOAuth()
-            ->where('revoked', false)
-            ->where(function (Builder $expires): void {
-                $expires->whereNull('expires_at')
-                    ->orWhere('expires_at', '>', now());
-            });
-    }
-
-    /**
      * MCP OAuth grants that still represent a live or recoverable session
      * (unexpired access token, or expired access with a live refresh token).
      *
@@ -110,12 +90,12 @@ class AccessToken extends Token
     public function scopeMcpOAuth(Builder $query): Builder
     {
         return $query
-            ->where('scopes', 'like', '%"mcp:use"%')
+            ->whereJsonContains('scopes', 'mcp:use')
             ->whereHas(
                 'client',
                 fn (Builder $client): Builder => $client
                     ->where('revoked', false)
-                    ->where('grant_types', 'not like', '%"personal_access"%'),
+                    ->whereJsonDoesntContain('grant_types', 'personal_access'),
             );
     }
 
@@ -131,7 +111,7 @@ class AccessToken extends Token
             'client',
             fn (Builder $client): Builder => $client
                 ->where('revoked', false)
-                ->where('grant_types', 'like', '%"personal_access"%'),
+                ->whereJsonContains('grant_types', 'personal_access'),
         );
     }
 
@@ -177,22 +157,6 @@ class AccessToken extends Token
         }
 
         return $this->expires_at === null || ! $this->expires_at->isPast();
-    }
-
-    /**
-     * Bound MCP grant that unlocks the account onboarding checklist
-     * (account-owner grant + usable + createPost on the bound workspace).
-     */
-    public function unlocksOnboardingChecklist(?User $user = null): bool
-    {
-        $user ??= $this->user;
-        $workspace = $this->workspace;
-
-        return $user instanceof User
-            && $workspace instanceof Workspace
-            && $user->isAccountOwner()
-            && $this->isUsableMcpGrant($user, $workspace)
-            && $user->can('createPost', $workspace);
     }
 
     /**

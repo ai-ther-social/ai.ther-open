@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Actions\SocialAccount;
 
 use App\Services\Social\Telegram\TelegramApi;
-use App\Services\Social\TokenRedactor;
 use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
 use RuntimeException;
@@ -37,7 +36,7 @@ class RegisterTelegramWebhook
         ]);
 
         if (! $response->successful() || data_get($response->json(), 'ok') !== true) {
-            throw new RuntimeException('Failed to set Telegram webhook: '.TokenRedactor::redact($response->body()));
+            throw new RuntimeException("Failed to set Telegram webhook: {$response->body()}");
         }
 
         return $url;

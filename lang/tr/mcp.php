@@ -4,10 +4,8 @@ declare(strict_types=1);
 
 return [
     'title' => 'MCP',
-    'subtitle' => 'ai.ther hesabınızla gönderi oluşturup yönetmeleri için yapay zeka asistanlarını bağlayın.',
-    'copy_step' => 'ai.ther sunucu URL’ini kopyala',
-    'open_step' => 'AI asistanını aç',
-    'copy' => 'URL’yi kopyala',
+    'subtitle' => 'Yapay zekâ asistanlarını bağlayın.',
+    'copy' => 'Kopyala',
     'connect' => ':client bağla',
     'name_label' => 'Ad',
     'url_label' => 'Sunucu URL’si',
@@ -29,10 +27,8 @@ return [
     'copied' => 'Kopyalandı',
     'last_used' => 'Son kullanım',
     'never' => 'Hiç',
-    'documentation_title' => 'Dokümantasyon',
-    'documentation_description' => 'İstemci kurulum rehberleri, kullanılabilir tools ve sorun giderme.',
-    'view_docs' => 'Dokümantasyonu görüntüle',
     'connector_name' => 'ai.ther',
+
     'authorize' => [
         'page_title' => 'Uygulamayı yetkilendir - ai.ther',
         'app_title' => 'MCP\'yi yetkilendir',
@@ -51,31 +47,13 @@ return [
         'no_workspace_found' => 'Çalışma alanı bulunamadı',
         'scope_mcp_use' => 'MCP sunucusunu kullan',
         'error_page_title' => 'Yetkilendirme başarısız - ai.ther',
-        'error_title' => 'Bağlantı kurulamadı',
-        'error_body' => 'Bu yetkilendirme isteği geçersiz veya süresi dolmuş. Bu pencereyi kapatın ve MCP istemcinizden yeniden bağlanmayı deneyin.',
+        'error_title' => 'Bağlanılamadı',
+        'error_body' => 'Bu yetkilendirme isteği geçersiz veya süresi dolmuş. Bu pencereyi kapatıp MCP istemcinizden yeniden bağlanmayı deneyin.',
         'error_code' => 'Hata: :error',
-        'redirect_label' => 'Yetkilendirme kodu hedefi',
-        'redirect_destination' => 'Yetkilendirme kodu şuraya gönderilecek: :host',
-        'redirect_warning' => 'Yalnızca bu hedefi tanıyorsanız yetkilendirin.',
     ],
+
     'other_clients_title' => 'Diğer uygulamalar',
-    'clients' => [
-        'claude' => 'Settings → Connectors’ı aç, özel bir connector ekle ve yukarıdaki URL’yi yapıştır.',
-        'chatgpt' => 'Settings → Apps & Connectors’ı aç, özel bir connector oluştur ve yukarıdaki URL’yi yapıştır.',
-        'cursor' => 'Cursor’da ai.ther’u uzak MCP sunucusu olarak ekleyin.',
-        'cursor_name' => 'Cursor',
-        'vscode' => 'Aşağıdaki yapılandırmayı VS Code\'un MCP ayarlarına yapıştırın.',
-        'vscode_name' => 'VS Code',
-        'claude_code' => 'Aşağıdaki yapılandırmayı Claude Code\'un MCP ayarlarına yapıştırın.',
-        'claude_code_name' => 'Claude Code',
-        'other' => 'mcpServers config okuyan her istemciyle çalışır.',
-        'other_name' => 'Diğer',
-    ],
-    'prompt' => [
-        'title' => 'Henüz bir yapay zekâ bağlamadın',
-        'body' => 'Gönderilerini sadece isteyerek oluşturmak, planlamak ve analiz etmek için Claude veya ChatGPT\'yi bağla.',
-        'not_now' => 'Şimdi değil',
-    ],
+
     'dialog' => [
         'title' => ':client ile ai.ther’u bağla',
         'description' => 'Yaklaşık bir dakika sürer. Bağlandığınız anda bu sayfa güncellenir.',
@@ -98,7 +76,4 @@ return [
         ],
         'waiting' => 'Yapay zekânın bağlanması bekleniyor…',
     ],
-    'step_add' => 'Adı, URL’yi veya config’i aşağıdaki gibi uygulamanıza yapıştırın. İlk bağlantıda oturum açma tarayıcıda açılır.',
-    'connected_title' => 'Bağlı uygulamalar',
-    'other_clients_description' => 'Cursor, VS Code, Claude Code ve MCP konuşan diğer her şey.',
 ];

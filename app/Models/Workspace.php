@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Models;
 
-use App\Enums\Workspace\ImageStyle;
 use App\Models\Traits\HasMedia;
 use App\Observers\WorkspaceObserver;
 use Database\Factories\WorkspaceFactory;
@@ -27,24 +26,7 @@ class Workspace extends Model
         'account_id',
         'user_id',
         'name',
-        'brand_website',
-        'brand_description',
-        'brand_voice_traits',
-        'brand_color',
-        'background_color',
-        'text_color',
-        'brand_font',
-        'image_style',
-        'content_language',
     ];
-
-    protected function casts(): array
-    {
-        return [
-            'image_style' => ImageStyle::class,
-            'brand_voice_traits' => 'array',
-        ];
-    }
 
     protected $appends = ['has_logo', 'logo_url'];
 
@@ -159,7 +141,7 @@ class Workspace extends Model
     {
         return Invite::where('account_id', $this->account_id)
             ->whereJsonContains('workspaces', $this->id)
-            ->whereNull('accepted_at');
+            ->pending();
     }
 
     public function hasMember(User $user): bool

@@ -4,10 +4,8 @@ declare(strict_types=1);
 
 return [
     'title' => 'MCP',
-    'subtitle' => 'Підключіть ІІ-асистентів, щоб вони створювали та керували постами у вашому обліковому записі ai.ther.',
-    'copy_step' => 'Скопіюйте URL сервера ai.ther',
-    'open_step' => 'Відкрийте свого ІІ-асистента',
-    'copy' => 'Скопіювати URL',
+    'subtitle' => 'Підключіть ШІ-асистентів до простору.',
+    'copy' => 'Копіювати',
     'connect' => 'Підключити :client',
     'name_label' => 'Назва',
     'url_label' => 'URL сервера',
@@ -29,12 +27,10 @@ return [
     'copied' => 'Скопійовано',
     'last_used' => 'Востаннє використано',
     'never' => 'Ніколи',
-    'documentation_title' => 'Документація',
-    'documentation_description' => 'Гайди клієнтів, доступні tools і усунення несправностей.',
-    'view_docs' => 'Відкрити документацію',
     'connector_name' => 'ai.ther',
+
     'authorize' => [
-        'page_title' => 'Авторизувати застосунок - ai.ther',
+        'page_title' => 'Авторизація застосунку - ai.ther',
         'app_title' => 'Авторизація MCP',
         'heading' => 'Авторизувати :client',
         'intro' => 'Цей застосунок зможе:',
@@ -54,28 +50,10 @@ return [
         'error_title' => 'Не вдалося підключитися',
         'error_body' => 'Цей запит на авторизацію недійсний або прострочений. Закрийте вікно і спробуйте підключитися знову з клієнта MCP.',
         'error_code' => 'Помилка: :error',
-        'redirect_label' => 'Призначення коду авторизації',
-        'redirect_destination' => 'Код авторизації буде надіслано на :host',
-        'redirect_warning' => 'Авторизуйте, лише якщо ви знаєте цю адресу.',
     ],
+
     'other_clients_title' => 'Інші застосунки',
-    'clients' => [
-        'claude' => 'Відкрийте Settings → Connectors, додайте власний connector і вставте URL вище.',
-        'chatgpt' => 'Відкрийте Settings → Apps & Connectors, створіть власний connector і вставте URL вище.',
-        'cursor' => 'Додайте ai.ther як віддалений MCP-сервер у Cursor.',
-        'cursor_name' => 'Cursor',
-        'vscode' => 'Вставте config нижче в налаштування MCP VS Code.',
-        'vscode_name' => 'VS Code',
-        'claude_code' => 'Вставте config нижче в налаштування MCP Claude Code.',
-        'claude_code_name' => 'Claude Code',
-        'other' => 'Працює з будь-яким клієнтом, що читає config mcpServers.',
-        'other_name' => 'Інше',
-    ],
-    'prompt' => [
-        'title' => 'ШІ ще не підключено',
-        'body' => 'Підключіть Claude або ChatGPT, щоб створювати, планувати й аналізувати дописи, просто попросивши.',
-        'not_now' => 'Не зараз',
-    ],
+
     'dialog' => [
         'title' => 'Підключіть ai.ther до :client',
         'description' => 'Це займе близько хвилини. Сторінка оновиться, щойно ви підключитеся.',
@@ -98,7 +76,4 @@ return [
         ],
         'waiting' => 'Чекаємо на підключення вашого ШІ…',
     ],
-    'step_add' => 'Вставте назву, URL або config нижче у свій застосунок. Вхід відкриється в браузері під час першого підключення.',
-    'connected_title' => 'Підключені застосунки',
-    'other_clients_description' => 'Cursor, VS Code, Claude Code і все, що підтримує MCP.',
 ];

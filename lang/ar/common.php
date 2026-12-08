@@ -3,15 +3,27 @@
 declare(strict_types=1);
 
 return [
-    'back' => 'رجوع',
     'beta' => 'تجريبي',
+
+    'back' => 'رجوع',
+
+    'unsaved_changes' => [
+
+        'title' => 'تجاهل التغييرات؟',
+
+        'description' => 'لم يتم حفظ تغييراتك على هذا المنشور. إذا غادرت الآن فستفقدها.',
+
+        'discard' => 'تجاهل',
+
+    ],
+
     'confirm_modal' => [
         'type' => 'اكتب',
         'to_confirm' => 'للتأكيد.',
         'copy_to_clipboard' => 'نسخ إلى الحافظة',
         'delete_keyword' => 'حذف',
-        'cannot_be_undone' => 'لا يمكن التراجع عن هذا الإجراء.',
     ],
+
     'photo_upload' => [
         'upload' => 'رفع',
         'uploading' => 'جارٍ الرفع...',
@@ -24,16 +36,20 @@ return [
         'crop_cancel' => 'إلغاء',
         'crop_error' => 'تعذّر تحميل هذه الصورة. جرّب ملفًا آخر.',
     ],
+
     'timezone' => [
         'select' => 'اختر المنطقة الزمنية',
         'search' => 'البحث عن منطقة زمنية...',
         'empty' => 'لم يتم العثور على منطقة زمنية',
     ],
+
     'just_now' => 'الآن',
+
     'date_picker' => [
         'label' => 'منتقي التاريخ',
         'select' => 'اختر التاريخ',
     ],
+
     'date_range_picker' => [
         'placeholder' => 'اختر نطاقًا زمنيًا',
         'today' => 'اليوم',
@@ -48,6 +64,7 @@ return [
         'year_to_date' => 'منذ بداية العام',
         'last_year' => 'العام الماضي',
     ],
+
     'cancel' => 'إلغاء',
     'clear' => 'مسح',
     'close' => 'إغلاق',
@@ -56,11 +73,13 @@ return [
     'play' => 'تشغيل',
     'loading' => 'جارٍ التحميل...',
     'loading_more' => 'جارٍ تحميل المزيد...',
+
     'actions' => [
         'copy' => 'نسخ',
         'copied' => 'تم النسخ',
         'copy_failed' => 'فشل النسخ إلى الحافظة',
     ],
+
     'media_lightbox' => [
         'title' => 'معاينة الوسائط',
         'previous' => 'السابق',
@@ -70,10 +89,5 @@ return [
         'counter' => ':current / :total',
         'go_to' => 'عرض العنصر :number',
         'open' => 'فتح المعاينة',
-    ],
-    'unsaved_changes' => [
-        'title' => 'تجاهل التغييرات؟',
-        'description' => 'لم يتم حفظ تغييراتك على هذا المنشور. إذا غادرت الآن فستفقدها.',
-        'discard' => 'تجاهل',
     ],
 ];

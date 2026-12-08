@@ -17,9 +17,6 @@ class AuthAccountResource
             'id' => $account->id,
             'name' => $account->name,
             'created_at' => $account->created_at,
-            // Boleto issuers reject a charge without a payer address, so the
-            // pricing page routes the boleto option through the address form.
-            'has_billing_address' => $account->hasCompleteBillingAddress(),
         ];
     }
 }

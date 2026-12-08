@@ -57,6 +57,7 @@ return [
         'posts' => 'Posts',
         'total_followers' => 'Total Followers',
         'total_posts' => 'Total Posts',
+        'show_more_channels' => '{1} Show :count more channel|[0,*] Show :count more channels',
         'reactions' => 'Reactions',
         'comments' => 'Comments',
         'engagement_rate' => 'Eng. Rate',
@@ -93,7 +94,6 @@ return [
         'metrics' => 'Metrics',
     ],
     'no_accounts' => 'No connected accounts with analytics.',
-    'no_accounts_description' => 'Connect a supported social account to bring reach, engagement, and audience growth into one view.',
     'no_accounts_match' => 'No accounts match.',
     'search_account' => 'Search account…',
     'select_account' => 'Select an account to view analytics.',
@@ -107,11 +107,20 @@ return [
     'ranges' => [
         '7d' => '7 days',
         '30d' => '30 days',
+        '60d' => '60 days',
+        '90d' => '90 days',
         'mtd' => 'Month to date',
         'custom' => 'Custom',
         'versus' => 'vs :range',
         'versus_hint' => 'Changes compare this period with :range.',
         'label' => 'Date range',
+    ],
+
+    'pagination' => [
+        'label' => 'Pagination',
+        'previous' => 'Previous page',
+        'next' => 'Next page',
+        'page' => 'Page :page',
     ],
 
     'channel' => [
@@ -126,12 +135,6 @@ return [
         'posts_count' => 'Posts · :count',
         'no_posts' => 'No posts published in this period.',
         'columns' => 'Columns',
-        'pagination' => [
-            'label' => 'Pagination',
-            'previous' => 'Previous page',
-            'next' => 'Next page',
-            'page' => 'Page :page',
-        ],
         'row' => [
             'actions' => 'More actions',
             'details' => 'View details',
@@ -429,6 +432,11 @@ return [
         'caption_workspace' => ':metric across our channels: :value (:range) 📈',
         'caption_summary_workspace' => 'Our numbers for :range 📈 :metrics',
         'caption_summary_channel' => 'Our numbers on :channel for :range 📈 :metrics',
+        'caption_posting_activity' => [
+            'record_streak' => '{1} 🔥 :days in a row posting, our longest streak yet! :posts post in the last 12 months.|[0,*] 🔥 :days in a row posting, our longest streak yet! :posts posts in the last 12 months.',
+            'on_streak' => '{1} 🔥 :days in a row posting. Our record is :best, with :posts post in the last 12 months.|[0,*] 🔥 :days in a row posting. Our record is :best, with :posts posts in the last 12 months.',
+            'no_streak' => '{1} 📅 :posts post in the last 12 months, and a longest streak of :best in a row.|[0,*] 📅 :posts posts in the last 12 months, and a longest streak of :best in a row.',
+        ],
         'export_failed' => 'Couldn\'t create the image. Try again.',
         'colors' => [
             'violet' => 'Violet',
@@ -448,5 +456,34 @@ return [
             'orange' => 'Orange',
             'slate' => 'Slate',
         ],
+    ],
+    'posting_activity' => [
+        'title' => 'Posting activity',
+        'subtitle' => 'Last 12 months',
+        'current_streak' => 'Current streak',
+        'best_streak' => 'Longest streak',
+        'total' => 'Posts',
+        'days' => '{1} :count day|[0,*] :count days',
+        'less' => 'Less',
+        'more' => 'More',
+        'posts_on_day' => '{0} No posts|{1} :count post|[2,*] :count posts',
+        'about' => [
+            'current_streak' => 'Days in a row you\'ve posted. Post at least once a day to keep it going.',
+            'best_streak' => 'Your most days in a row with a post in the last 12 months.',
+            'total' => 'Everything you posted in the last 12 months, including posts made outside ai.ther.',
+        ],
+    ],
+    'posting_streak' => [
+        'button' => 'View streak',
+        'title' => '{1} :count week streak|[0,*] :count week streak',
+        'top' => 'Top :percent%',
+        'rank_tooltip' => 'Compared to other ai.ther users',
+        'keep_going' => 'Great job! Schedule a post for next week to keep the streak going.',
+        'post_this_week' => 'You haven\'t posted this week yet. Schedule a post to keep your streak going.',
+        'schedule' => 'Schedule post',
+        'share' => 'Share streak',
+        'share_caption' => 'I\'ve reached a :count-week posting streak with ai.ther!',
+        'image_weeks' => '{1} week|[0,*] weeks',
+        'image_tagline' => 'of consistent posting!',
     ],
 ];

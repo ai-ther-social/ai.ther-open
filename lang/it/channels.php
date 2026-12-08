@@ -7,6 +7,8 @@ return [
     'description' => 'Gestisci i canali di questo workspace.',
     'connect' => 'Collega canale',
     'settings' => 'Impostazioni del canale',
+    'manage' => 'Gestisci canali',
+    'set_goal' => 'Imposta un obiettivo di pubblicazione',
     'publish' => 'Pubblica',
     'insights' => 'Insights',
     'new_post' => 'Nuovo post in questo canale',
@@ -69,7 +71,7 @@ return [
         'help_media' => 'Requisiti dei media di :network',
         'help_docs' => 'Documentazione di ai.ther',
         'connect' => 'Collega :network',
-        'signature' => 'Paulo di ai.ther',
+        'signature' => 'Luis di ai.ther',
         'features' => [
             'text' => 'Testo',
             'image' => 'Immagini',
@@ -170,6 +172,26 @@ return [
         'cancel' => 'Annulla',
     ],
 
+    'list' => [
+        'search' => 'Cerca per nome, @utente o social',
+        'networks' => 'Reti',
+        'networks_search' => 'Cerca reti',
+        'no_networks' => 'Nessuna rete trovata',
+        'columns' => [
+            'channel' => 'Canale',
+            'timezone' => 'Fuso orario',
+            'posting_times' => 'Orari',
+            'this_week' => 'Questa settimana',
+        ],
+        'posting_times_per_week' => ':count a settimana',
+        'no_posting_times' => 'Nessun orario',
+        'no_results' => 'Nessun canale corrisponde alla ricerca.',
+        'connection_lost' => 'Questo canale ha perso la connessione',
+        'permissions_missing' => 'Questo canale richiede nuove autorizzazioni',
+        'settings' => 'Impostazioni',
+        'more_actions' => 'Altre azioni',
+    ],
+
     'settings_page' => [
         'subtitle' => 'Impostazioni del canale',
         'back' => 'Torna ai canali',
@@ -268,5 +290,25 @@ return [
         'blue' => 'Verificato',
         'business' => 'Organizzazione verificata',
         'government' => 'Account governativo',
+    ],
+
+    'permissions' => [
+        'on_channel' => ':channel: :message',
+        'publish' => [
+            'message' => 'ai.ther non può ancora pubblicare su :network da questo canale. Ricollegalo e consenti a ai.ther di pubblicare.',
+            'member_message' => 'ai.ther non può ancora pubblicare su :network da questo canale. Un amministratore del workspace deve ricollegarlo.',
+        ],
+        'insights' => [
+            'message' => 'Per mostrare le statistiche di questo canale, ricollegalo e consenti a ai.ther di leggere le statistiche su :network.',
+            'member_message' => 'Per mostrare le statistiche di questo canale, un amministratore del workspace deve ricollegarlo.',
+        ],
+        'thread_replies' => [
+            'message' => 'Per pubblicare risposte su :network, ricollega questo canale e consenti a ai.ther di pubblicarle.',
+            'member_message' => 'Per pubblicare risposte su :network, un amministratore del workspace deve ricollegare questo canale.',
+        ],
+        'facebook_reel_cover' => [
+            'message' => 'Per aggiungere una copertina ai Reel su :network, ricollega questo canale e consenti a ai.ther di applicarla.',
+            'member_message' => 'Per aggiungere una copertina ai Reel su :network, un amministratore del workspace deve ricollegare questo canale.',
+        ],
     ],
 ];

@@ -3,15 +3,27 @@
 declare(strict_types=1);
 
 return [
-    'back' => '返回',
     'beta' => '测试版',
+
+    'back' => '返回',
+
+    'unsaved_changes' => [
+
+        'title' => '放弃更改？',
+
+        'description' => '此帖子的更改尚未保存。如果现在离开，这些更改将会丢失。',
+
+        'discard' => '放弃',
+
+    ],
+
     'confirm_modal' => [
         'type' => '输入',
         'to_confirm' => '以确认。',
         'copy_to_clipboard' => '复制到剪贴板',
         'delete_keyword' => '删除',
-        'cannot_be_undone' => '此操作无法撤销。',
     ],
+
     'photo_upload' => [
         'upload' => '上传',
         'uploading' => '上传中…',
@@ -24,16 +36,20 @@ return [
         'crop_cancel' => '取消',
         'crop_error' => '无法加载此图片。请尝试其他文件。',
     ],
+
     'timezone' => [
         'select' => '选择时区',
         'search' => '搜索时区…',
         'empty' => '未找到时区',
     ],
+
     'just_now' => '刚刚',
+
     'date_picker' => [
         'label' => '日期选择器',
         'select' => '选择日期',
     ],
+
     'date_range_picker' => [
         'placeholder' => '选择日期范围',
         'today' => '今天',
@@ -48,6 +64,7 @@ return [
         'year_to_date' => '今年至今',
         'last_year' => '去年',
     ],
+
     'cancel' => '取消',
     'clear' => '清除',
     'close' => '关闭',
@@ -56,11 +73,13 @@ return [
     'play' => '播放',
     'loading' => '加载中…',
     'loading_more' => '加载更多…',
+
     'actions' => [
         'copy' => '复制',
         'copied' => '已复制',
         'copy_failed' => '复制到剪贴板失败',
     ],
+
     'media_lightbox' => [
         'title' => '媒体预览',
         'previous' => '上一个',
@@ -70,10 +89,5 @@ return [
         'counter' => ':current / :total',
         'go_to' => '显示第 :number 项',
         'open' => '打开预览',
-    ],
-    'unsaved_changes' => [
-        'title' => '放弃更改？',
-        'description' => '此帖子的更改尚未保存。如果现在离开，这些更改将会丢失。',
-        'discard' => '放弃',
     ],
 ];

@@ -28,7 +28,7 @@ class TrackPost implements ShouldQueue
 
     public function handle(PostHogService $postHog): void
     {
-        if (! PostHogService::shouldTrackOptional()) {
+        if (! PostHogService::isEnabled()) {
             return;
         }
 

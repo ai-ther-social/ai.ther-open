@@ -7,6 +7,8 @@ return [
     'description' => 'Gérez les canaux de cet espace.',
     'connect' => 'Connecter un canal',
     'settings' => 'Paramètres du canal',
+    'manage' => 'Gérer les canaux',
+    'set_goal' => 'Définir un objectif de publication',
     'publish' => 'Publier',
     'insights' => 'Insights',
     'new_post' => 'Nouvelle publication dans ce canal',
@@ -69,7 +71,7 @@ return [
         'help_media' => 'Exigences médias de :network',
         'help_docs' => 'Documentation ai.ther',
         'connect' => 'Connecter :network',
-        'signature' => 'Paulo, de ai.ther',
+        'signature' => 'Luis, de ai.ther',
         'features' => [
             'text' => 'Texte',
             'image' => 'Images',
@@ -170,6 +172,26 @@ return [
         'cancel' => 'Annuler',
     ],
 
+    'list' => [
+        'search' => 'Rechercher par nom, @identifiant ou réseau',
+        'networks' => 'Réseaux',
+        'networks_search' => 'Rechercher des réseaux',
+        'no_networks' => 'Aucun réseau trouvé',
+        'columns' => [
+            'channel' => 'Canal',
+            'timezone' => 'Fuseau horaire',
+            'posting_times' => 'Horaires',
+            'this_week' => 'Cette semaine',
+        ],
+        'posting_times_per_week' => ':count par semaine',
+        'no_posting_times' => 'Aucun horaire',
+        'no_results' => 'Aucun canal ne correspond à votre recherche.',
+        'connection_lost' => 'Ce canal a perdu sa connexion',
+        'permissions_missing' => 'Ce canal a besoin de nouvelles autorisations',
+        'settings' => 'Paramètres',
+        'more_actions' => 'Plus d\'actions',
+    ],
+
     'settings_page' => [
         'subtitle' => 'Paramètres du canal',
         'back' => 'Retour aux canaux',
@@ -268,5 +290,25 @@ return [
         'blue' => 'Vérifié',
         'business' => 'Organisation vérifiée',
         'government' => 'Compte gouvernemental',
+    ],
+
+    'permissions' => [
+        'on_channel' => ':channel : :message',
+        'publish' => [
+            'message' => 'ai.ther ne peut pas encore publier sur :network avec ce canal. Reconnectez-le et autorisez ai.ther à publier.',
+            'member_message' => 'ai.ther ne peut pas encore publier sur :network avec ce canal. Un administrateur de l\'espace de travail doit le reconnecter.',
+        ],
+        'insights' => [
+            'message' => 'Pour afficher les statistiques de ce canal, reconnectez-le et autorisez ai.ther à lire les statistiques sur :network.',
+            'member_message' => 'Pour afficher les statistiques de ce canal, un administrateur de l\'espace de travail doit le reconnecter.',
+        ],
+        'thread_replies' => [
+            'message' => 'Pour publier des réponses sur :network, reconnectez ce canal et autorisez ai.ther à les publier.',
+            'member_message' => 'Pour publier des réponses sur :network, un administrateur de l\'espace de travail doit reconnecter ce canal.',
+        ],
+        'facebook_reel_cover' => [
+            'message' => 'Pour ajouter une couverture aux Reels sur :network, reconnectez ce canal et autorisez ai.ther à l\'appliquer.',
+            'member_message' => 'Pour ajouter une couverture aux Reels sur :network, un administrateur de l\'espace de travail doit reconnecter ce canal.',
+        ],
     ],
 ];

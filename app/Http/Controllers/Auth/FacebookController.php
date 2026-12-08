@@ -6,7 +6,6 @@ namespace App\Http\Controllers\Auth;
 
 use App\Enums\SocialAccount\Platform as SocialPlatform;
 use App\Services\Social\Meta\ManagedPages;
-use App\Services\Social\TokenRedactor;
 use App\Support\Social\PendingConnection;
 use Exception;
 use Illuminate\Http\RedirectResponse;
@@ -25,15 +24,6 @@ class FacebookController extends MetaController
 
     protected SocialPlatform $platform = SocialPlatform::Facebook;
 
-    protected array $scopes = [
-        'public_profile',
-        'pages_show_list',
-        'pages_read_engagement',
-        'pages_manage_posts',
-        'read_insights',
-        'business_management',
-    ];
-
     public function connect(Request $request): Response
     {
         $this->ensurePlatformEnabled();
@@ -46,7 +36,7 @@ class FacebookController extends MetaController
 
         $driver = Socialite::driver($this->driver)
             ->usingGraphVersion($this->graphVersion())
-            ->setScopes($this->scopes);
+            ->setScopes($this->consentScopes());
 
         $driver = $this->switchingAccount($request)
             ? $driver->with(['auth_type' => self::SWITCH_ACCOUNT_AUTH_TYPE])
@@ -101,8 +91,8 @@ class FacebookController extends MetaController
             ), $pages), $this->reconnectAccount($workspace), 'page_not_found', $walk->complete);
         } catch (Exception $e) {
             Log::error('Facebook OAuth Error', [
-                'error' => TokenRedactor::redact($e->getMessage()),
-                'trace' => TokenRedactor::redact($e->getTraceAsString()),
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
             ]);
 
             return $this->failConnection('error_connecting');

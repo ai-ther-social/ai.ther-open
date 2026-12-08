@@ -7,6 +7,8 @@ return [
     'description' => 'Beheer de kanalen van deze workspace.',
     'connect' => 'Kanaal koppelen',
     'settings' => 'Kanaalinstellingen',
+    'manage' => 'Kanalen beheren',
+    'set_goal' => 'Publicatiedoel instellen',
     'publish' => 'Publiceren',
     'insights' => 'Insights',
     'new_post' => 'Nieuw bericht in dit kanaal',
@@ -69,7 +71,7 @@ return [
         'help_media' => 'Mediavereisten voor :network',
         'help_docs' => 'ai.ther-documentatie',
         'connect' => ':network koppelen',
-        'signature' => 'Paulo van ai.ther',
+        'signature' => 'Luis van ai.ther',
         'features' => [
             'text' => 'Tekst',
             'image' => 'Afbeeldingen',
@@ -170,6 +172,26 @@ return [
         'cancel' => 'Annuleren',
     ],
 
+    'list' => [
+        'search' => 'Zoeken op naam, @gebruikersnaam of netwerk',
+        'networks' => 'Netwerken',
+        'networks_search' => 'Netwerken zoeken',
+        'no_networks' => 'Geen netwerken gevonden',
+        'columns' => [
+            'channel' => 'Kanaal',
+            'timezone' => 'Tijdzone',
+            'posting_times' => 'Tijden',
+            'this_week' => 'Deze week',
+        ],
+        'posting_times_per_week' => ':count per week',
+        'no_posting_times' => 'Geen tijden',
+        'no_results' => 'Geen kanalen gevonden voor je zoekopdracht.',
+        'connection_lost' => 'Dit kanaal heeft de verbinding verloren',
+        'permissions_missing' => 'Dit kanaal heeft nieuwe rechten nodig',
+        'settings' => 'Instellingen',
+        'more_actions' => 'Meer acties',
+    ],
+
     'settings_page' => [
         'subtitle' => 'Kanaalinstellingen',
         'back' => 'Terug naar kanalen',
@@ -268,5 +290,25 @@ return [
         'blue' => 'Geverifieerd',
         'business' => 'Geverifieerde organisatie',
         'government' => 'Overheidsaccount',
+    ],
+
+    'permissions' => [
+        'on_channel' => ':channel: :message',
+        'publish' => [
+            'message' => 'ai.ther kan via dit kanaal nog niet op :network publiceren. Koppel het opnieuw en sta ai.ther toe te publiceren.',
+            'member_message' => 'ai.ther kan via dit kanaal nog niet op :network publiceren. Een workspacebeheerder moet het opnieuw koppelen.',
+        ],
+        'insights' => [
+            'message' => 'Om de statistieken van dit kanaal te tonen, koppel je het opnieuw en sta je ai.ther toe de statistieken op :network te lezen.',
+            'member_message' => 'Om de statistieken van dit kanaal te tonen, moet een workspacebeheerder het opnieuw koppelen.',
+        ],
+        'thread_replies' => [
+            'message' => 'Om reacties op :network te publiceren, koppel je dit kanaal opnieuw en sta je ai.ther toe ze te plaatsen.',
+            'member_message' => 'Om reacties op :network te publiceren, moet een workspacebeheerder dit kanaal opnieuw koppelen.',
+        ],
+        'facebook_reel_cover' => [
+            'message' => 'Om een omslag aan Reels op :network toe te voegen, koppel je dit kanaal opnieuw en sta je ai.ther toe die in te stellen.',
+            'member_message' => 'Om een omslag aan Reels op :network toe te voegen, moet een workspacebeheerder dit kanaal opnieuw koppelen.',
+        ],
     ],
 ];

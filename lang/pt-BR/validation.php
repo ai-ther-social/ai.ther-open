@@ -199,6 +199,4 @@ return [
 
     'attributes' => [],
 
-    'human_submission' => 'Este envio parece automático. Recarregue a página e tente de novo.',
-
 ];

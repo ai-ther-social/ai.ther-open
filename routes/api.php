@@ -17,6 +17,8 @@ use App\Http\Controllers\Api\PlatformController;
 use App\Http\Controllers\Api\PostApprovalController;
 use App\Http\Controllers\Api\PostController;
 use App\Http\Controllers\Api\PostNoteController;
+use App\Http\Controllers\Api\PostNoteMentionableController;
+use App\Http\Controllers\Api\PostNoteReactionController;
 use App\Http\Controllers\Api\PostRecurrenceController;
 use App\Http\Controllers\Api\RepurposeController;
 use App\Http\Controllers\Api\SignatureController;
@@ -25,22 +27,7 @@ use App\Http\Controllers\Api\TikTokCreatorInfoController;
 use App\Http\Controllers\Api\UploadController;
 use App\Http\Controllers\Api\WebhookController;
 use App\Http\Controllers\Api\WorkspaceController;
-use App\Http\Controllers\Meta\ThreadsCallbackController;
 use Illuminate\Support\Facades\Route;
-
-Route::prefix('meta/threads')->group(function () {
-    Route::get('deauthorize', [ThreadsCallbackController::class, 'deauthorizeInfo'])
-        ->name('meta.threads.deauthorize.info');
-    Route::post('deauthorize', [ThreadsCallbackController::class, 'deauthorize'])
-        ->name('meta.threads.deauthorize');
-    Route::get('data-deletion', [ThreadsCallbackController::class, 'dataDeletionInfo'])
-        ->name('meta.threads.data-deletion.info');
-    Route::post('data-deletion', [ThreadsCallbackController::class, 'dataDeletion'])
-        ->name('meta.threads.data-deletion');
-    Route::get('data-deletion/{confirmationCode}', [ThreadsCallbackController::class, 'deletionStatus'])
-        ->whereAlphaNumeric('confirmationCode')
-        ->name('meta.threads.data-deletion.status');
-});
 
 Route::post('/uploads/{token}', [UploadController::class, 'store'])
     ->middleware(['signed', 'throttle:signed-uploads'])
@@ -68,10 +55,14 @@ Route::middleware(['auth:api', 'workspace.token', 'throttle:api'])->group(functi
     Route::post('/posts/{post}/media/from-url', [PostController::class, 'attachMediaFromUrl'])->name('api.posts.attach-media-from-url');
     Route::get('/posts/{post}/metrics', [PostController::class, 'metrics'])->name('api.posts.metrics');
     Route::get('/posts/{post}/preview', [PostController::class, 'preview'])->name('api.posts.preview');
+    Route::get('/posts/{post}/notes/mentionables', [PostNoteMentionableController::class, 'index'])->name('api.posts.notes.mentionables.index');
     Route::get('/posts/{post}/notes', [PostNoteController::class, 'index'])->name('api.posts.notes.index');
     Route::post('/posts/{post}/notes', [PostNoteController::class, 'store'])->name('api.posts.notes.store');
+    Route::get('/posts/{post}/notes/{note}', [PostNoteController::class, 'show'])->name('api.posts.notes.show');
     Route::put('/posts/{post}/notes/{note}', [PostNoteController::class, 'update'])->name('api.posts.notes.update');
     Route::delete('/posts/{post}/notes/{note}', [PostNoteController::class, 'destroy'])->name('api.posts.notes.destroy');
+    Route::put('/posts/{post}/notes/{note}/reactions', [PostNoteReactionController::class, 'update'])->name('api.posts.notes.reactions.update');
+    Route::delete('/posts/{post}/notes/{note}/reactions', [PostNoteReactionController::class, 'destroy'])->name('api.posts.notes.reactions.destroy');
     Route::post('/posts/{post}/approve', [PostApprovalController::class, 'approve'])->name('api.posts.approve');
     Route::post('/posts/{post}/reject', [PostApprovalController::class, 'reject'])->name('api.posts.reject');
 
@@ -153,7 +144,6 @@ Route::middleware(['auth:api', 'workspace.token', 'throttle:api'])->group(functi
         ->whereUuid('account')
         ->name('api.channels.queue.slot');
 
-    // Repurpose (upstream module, kept enabled — C5)
     Route::get('/repurpose-source-formats', [RepurposeController::class, 'sourceFormats'])->name('api.repurpose-source-formats.index');
     Route::get('/repurposes', [RepurposeController::class, 'index'])->name('api.repurposes.index');
     Route::post('/repurposes', [RepurposeController::class, 'store'])->name('api.repurposes.store');
@@ -166,7 +156,6 @@ Route::middleware(['auth:api', 'workspace.token', 'throttle:api'])->group(functi
     Route::post('/repurposes/{repurpose}/disable', [RepurposeController::class, 'disable'])->name('api.repurposes.disable');
     Route::delete('/repurposes/{repurpose}', [RepurposeController::class, 'destroy'])->name('api.repurposes.destroy');
 
-    // Webhooks (upstream module, kept enabled — C5)
     Route::get('/webhooks', [WebhookController::class, 'index'])->name('api.webhooks.index');
     Route::post('/webhooks', [WebhookController::class, 'store'])->name('api.webhooks.store');
     Route::get('/webhooks/{webhook}', [WebhookController::class, 'show'])->name('api.webhooks.show');
@@ -177,7 +166,6 @@ Route::middleware(['auth:api', 'workspace.token', 'throttle:api'])->group(functi
     Route::post('/webhooks/{webhook}/logs/{webhookLog}/replay', [WebhookController::class, 'replay'])->name('api.webhooks.replay');
     Route::delete('/webhooks/{webhook}', [WebhookController::class, 'destroy'])->name('api.webhooks.destroy');
 
-    // API Keys
     Route::get('/api-keys', [ApiKeyController::class, 'index'])->name('api.api-keys.index');
     Route::post('/api-keys', [ApiKeyController::class, 'store'])->name('api.api-keys.store');
     Route::delete('/api-keys/{apiToken}', [ApiKeyController::class, 'destroy'])->name('api.api-keys.destroy');

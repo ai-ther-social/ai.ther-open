@@ -3,56 +3,18 @@
 declare(strict_types=1);
 
 return [
-    'mentioned' => [
-        'subject' => 'أشار إليك :name على ai.ther',
-        'title' => 'أشار إليك :name',
-        'intro' => 'أشار إليك :name في تعليق على منشور.',
-        'cta' => 'عرض التعليق',
-        'body' => ':name left a mention for you next to a post.',
+
+    'layout' => [
+        'tagline' => 'أُرسل بواسطة فريق :brand',
+        'manage_notifications' => 'إدارة الإشعارات',
+        'signoff' => 'مع التحية،',
+        'team' => 'فريق ai.ther',
     ],
-    'workspace_connections_disconnected' => [
-        'subject' => '{1} حساب واحد يحتاج إلى إعادة الربط في :workspace|{2} حسابان يحتاجان إلى إعادة الربط في :workspace|[3,10] :count حسابات تحتاج إلى إعادة الربط في :workspace|[11,*] :count حسابًا يحتاج إلى إعادة الربط في :workspace',
-        'title' => 'حسابات تحتاج إلى إعادة الربط',
-        'intro' => 'تم فصل الحسابات الاجتماعية التالية في مساحة العمل <strong>:workspace</strong> وتحتاج إلى إعادة الربط:',
-        'reasons_title' => 'قد يكون هذا قد حدث بسبب:',
-        'reason_expired' => 'انتهاء صلاحية رموز الوصول',
-        'reason_revoked' => 'قيامك بإلغاء وصول ai.ther على المنصة',
-        'reason_changed' => 'قيام المنصة بتغيير متطلبات المصادقة الخاصة بها',
-        'reconnect_cta' => 'يرجى إعادة ربط هذه الحسابات لمواصلة جدولة المنشورات ونشرها.',
-        'button' => 'إعادة ربط الحسابات',
-        'heading' => 'حسابات تحتاج إلى إعادة الربط',
-    ],
-    'brand' => [
-        'messenger' => 'message delivered',
-        'manage_notifications' => 'Manage notifications',
-        'footer' => '© :year ai.ther. Your social publishing flow, in one place.',
-    ],
-    'verification' => [
-        'subject' => 'Verify your email address',
-        'title' => 'Confirm your place in ai.ther',
-        'preview' => 'Verify your email to continue to your selected plan.',
-        'greeting' => 'Hi, :name.',
-        'body' => 'Confirm this email address so we can keep your account secure and take you to the next step.',
-        'button' => 'Verify email',
-        'ignore' => 'If you did not create an ai.ther account, you can ignore this message.',
-    ],
-    'password_reset' => [
-        'subject' => 'أعد تعيين كلمة المرور',
-        'title' => 'Create a new password',
-        'preview' => 'أعد تعيين كلمة المرور.',
-        'greeting' => 'مرحبًا :name،',
-        'body' => 'تلقينا طلبًا لإعادة تعيين كلمة المرور. اضغط على الزر لإنشاء كلمة مرور جديدة:',
-        'button' => 'إعادة تعيين كلمة المرور',
-        'ignore' => 'If you did not request this change, no action is needed.',
-        'expiry' => 'تنتهي صلاحية هذا الرابط خلال 60 دقيقة. إذا لم تطلب ذلك، يمكنك تجاهل هذه الرسالة.',
-    ],
+
     'account_disconnected' => [
         'subject' => 'حساب :platform في :workspace يحتاج إلى إعادة ربط',
         'title' => 'حساب :platform يحتاج إلى إعادة ربط',
         'preview' => 'أعد ربط حساب :platform في :workspace لمتابعة جدولة المنشورات.',
-        'body' => 'The :platform account :account was disconnected from the :workspace workspace.',
-        'note' => 'Scheduled posts for this account may not publish until the connection is restored.',
-        'button' => 'إعادة ربط الحساب',
         'heading' => 'تم فصل الحساب',
         'intro' => 'تم فصل الحساب التالي عن مساحة العمل :workspace.',
         'reasons_title' => 'قد يكون هذا حدث للأسباب التالية:',
@@ -60,57 +22,9 @@ return [
         'reason_revoked' => 'قمت بإلغاء وصول ai.ther',
         'reason_error' => 'حدث خطأ في المصادقة',
         'reconnect_cta' => 'أعد ربط حسابك لمتابعة الجدولة والنشر.',
+        'button' => 'إعادة ربط الحساب',
     ],
-    'post_published' => [
-        'subject' => 'تم نشر منشورك في :workspace',
-        'title' => 'تم نشر منشورك',
-        'preview' => 'تم نشر منشورك بنجاح.',
-        'body' => 'تم نشر منشورك في مساحة العمل :workspace بنجاح.',
-        'view' => 'View post',
-        'button' => 'عرض على الشبكة',
-        'heading' => 'تم نشر منشورك',
-        'open_in_app' => 'فتح في ai.ther',
-    ],
-    'post_publish_failed' => [
-        'subject' => 'فشل نشر منشورك في :workspace',
-        'title' => 'فشل نشر منشورك',
-        'preview' => 'فشل نشر منشورك',
-        'body' => 'تعذر نشر منشورك في :workspace.',
-        'button' => 'عرض المنشور',
-        'heading' => 'فشل نشر منشورك',
-    ],
-    'post_at_risk' => [
-        'subject' => '{1} منشور واحد معرّض للخطر في :workspace|[0,*] :count منشورات معرّضة للخطر في :workspace',
-        'title' => 'قد يفشل نشر المنشورات',
-        'intro' => 'يجب إعادة ربط الحسابات التالية في مساحة العمل :workspace قبل أن يمكن نشر هذه المنشورات المجدولة:',
-        'reconnect_cta' => 'أعد ربط هذه الحسابات الآن حتى لا تفوتك منشوراتك المجدولة.',
-        'button' => 'إعادة ربط الحسابات',
-        'schedule' => '{1} :count post scheduled: :times UTC|[2,*] :count posts scheduled: :times UTC',
-        'heading' => 'قد يفشل نشر المنشورات',
-        'posts_label' => '{1} منشور واحد مجدول: :times (:timezone)|[0,*] :count منشورات مجدولة: :times (:timezone)',
-    ],
-    'workspace_invite' => [
-        'subject' => 'تمت دعوتك للانضمام إلى :workspace',
-        'title' => 'تمت دعوتك للانضمام إلى :workspace',
-        'body' => 'You were invited to collaborate in the :account workspace.',
-        'role' => 'تمت دعوتك بصفة <strong>:role</strong>.',
-        'button' => 'قبول الدعوة',
-        'preview' => 'تمت دعوتك للانضمام إلى :workspace',
-        'heading' => 'تمت دعوتك!',
-        'intro' => 'تمت دعوتك للتعاون في مساحة العمل <strong>:workspace</strong>.',
-        'roles' => [
-            'admin' => 'مشرف',
-            'member' => 'عضو',
-            'needs_approval' => 'عضو (منشوراته تحتاج إلى موافقة)',
-        ],
-        'expiry' => 'تنتهي صلاحية هذه الدعوة خلال 7 أيام.',
-    ],
-    'layout' => [
-        'tagline' => 'أُرسل بواسطة فريق :brand',
-        'manage_notifications' => 'إدارة الإشعارات',
-        'signoff' => 'مع التحية،',
-        'team' => 'فريق ai.ther',
-    ],
+
     'email_verification' => [
         'subject' => 'أكّد بريدك الإلكتروني',
         'preview' => 'يرجى تأكيد بريدك الإلكتروني.',
@@ -119,6 +33,26 @@ return [
         'button' => 'تأكيد البريد الإلكتروني',
         'ignore' => 'إذا لم تنشئ حسابًا، يمكنك تجاهل هذه الرسالة.',
     ],
+
+    'password_reset' => [
+        'subject' => 'أعد تعيين كلمة المرور',
+        'preview' => 'أعد تعيين كلمة المرور.',
+        'greeting' => 'مرحبًا :name،',
+        'body' => 'تلقينا طلبًا لإعادة تعيين كلمة المرور. اضغط على الزر لإنشاء كلمة مرور جديدة:',
+        'button' => 'إعادة تعيين كلمة المرور',
+        'expiry' => 'تنتهي صلاحية هذا الرابط خلال 60 دقيقة. إذا لم تطلب ذلك، يمكنك تجاهل هذه الرسالة.',
+    ],
+
+    'post_at_risk' => [
+        'subject' => '{1} منشور واحد معرّض للخطر في :workspace|[0,*] :count منشورات معرّضة للخطر في :workspace',
+        'title' => 'قد يفشل نشر المنشورات',
+        'heading' => 'قد يفشل نشر المنشورات',
+        'intro' => 'يجب إعادة ربط الحسابات التالية في مساحة العمل :workspace قبل أن يمكن نشر هذه المنشورات المجدولة:',
+        'posts_label' => '{1} منشور واحد مجدول: :times (:timezone)|[0,*] :count منشورات مجدولة: :times (:timezone)',
+        'reconnect_cta' => 'أعد ربط هذه الحسابات الآن حتى لا تفوتك منشوراتك المجدولة.',
+        'button' => 'إعادة ربط الحسابات',
+    ],
+
     'post_note_added' => [
         'subject' => 'أضاف :author ملاحظة إلى منشور',
         'title' => 'ملاحظة جديدة من :author',
@@ -127,6 +61,19 @@ return [
         'post_title' => 'المنشور',
         'post_without_text' => 'لا يحتوي هذا المنشور على نص بعد.',
         'button' => 'عرض الملاحظة',
+        'mention_everyone' => 'الجميع',
+        'mention_unknown' => 'غير معروف',
+    ],
+    'post_note_mentioned' => [
+        'subject' => 'أشار إليك :author في ملاحظة',
+        'title' => 'أشار إليك :author',
+        'heading' => 'تمت الإشارة إليك في ملاحظة',
+        'body' => 'أشار إليك :author في ملاحظة على منشور في مساحة العمل :workspace.',
+        'post_title' => 'المنشور',
+        'post_without_text' => 'لا يحتوي هذا المنشور على نص بعد.',
+        'button' => 'عرض الملاحظة',
+        'mention_everyone' => 'الجميع',
+        'mention_unknown' => 'غير معروف',
     ],
     'post_approval_requested' => [
         'subject' => ':name طلب منك الموافقة على منشور',
@@ -141,6 +88,7 @@ return [
         'post_without_text' => 'لا يحتوي هذا المنشور على نص بعد.',
         'button' => 'عرض المنشورات بانتظار الموافقة',
     ],
+
     'post_approved' => [
         'subject' => ':name وافق على منشورك',
         'title' => 'تمت الموافقة على منشورك',
@@ -153,6 +101,7 @@ return [
         'publishing_now' => 'يُنشر الآن',
         'button' => 'عرض في قائمة الانتظار',
     ],
+
     'post_rejected' => [
         'subject' => ':name لم يوافق على منشورك',
         'title' => 'لم تتم الموافقة على منشورك',
@@ -162,10 +111,31 @@ return [
         'channel' => 'القناة',
         'button' => 'عرض في المسودات',
     ],
+
     'post_preview' => [
         'no_text' => 'منشور بدون نص',
         'error' => 'ما الذي حدث',
     ],
+
+    'post_publish_failed' => [
+        'subject' => 'فشل نشر منشورك في :workspace',
+        'title' => 'فشل نشر منشورك',
+        'preview' => 'فشل نشر منشورك',
+        'heading' => 'فشل نشر منشورك',
+        'body' => 'تعذر نشر منشورك في :workspace.',
+        'button' => 'عرض المنشور',
+    ],
+
+    'post_published' => [
+        'subject' => 'تم نشر منشورك في :workspace',
+        'title' => 'تم نشر منشورك',
+        'preview' => 'تم نشر منشورك بنجاح.',
+        'heading' => 'تم نشر منشورك',
+        'body' => 'تم نشر منشورك في مساحة العمل :workspace بنجاح.',
+        'button' => 'عرض على الشبكة',
+        'open_in_app' => 'فتح في ai.ther',
+    ],
+
     'webhook_paused' => [
         'subject' => 'تم إيقاف الويب هوك مؤقتًا: :endpoint',
         'title' => 'أُوقف الويب هوك مؤقتًا بعد إخفاقات متكررة',
@@ -175,4 +145,30 @@ return [
         'next_steps' => 'راجع الـ endpoint وأعد تفعيله من صفحة تفاصيل الويب هوك.',
         'button' => 'عرض الويب هوك',
     ],
+
+    'workspace_connections_disconnected' => [
+        'subject' => '{1} حساب واحد يحتاج إلى إعادة الربط في :workspace|{2} حسابان يحتاجان إلى إعادة الربط في :workspace|[3,10] :count حسابات تحتاج إلى إعادة الربط في :workspace|[0,*] :count حسابًا يحتاج إلى إعادة الربط في :workspace',
+        'title' => 'حسابات تحتاج إلى إعادة الربط',
+        'heading' => 'حسابات تحتاج إلى إعادة الربط',
+        'intro' => 'تم فصل الحسابات الاجتماعية التالية في مساحة العمل <strong>:workspace</strong> وتحتاج إلى إعادة الربط:',
+        'reasons_title' => 'قد يكون هذا قد حدث بسبب:',
+        'reason_expired' => 'انتهاء صلاحية رموز الوصول',
+        'reason_revoked' => 'قيامك بإلغاء وصول ai.ther على المنصة',
+        'reason_changed' => 'قيام المنصة بتغيير متطلبات المصادقة الخاصة بها',
+        'reconnect_cta' => 'يرجى إعادة ربط هذه الحسابات لمواصلة جدولة المنشورات ونشرها.',
+        'button' => 'إعادة ربط الحسابات',
+    ],
+
+    'workspace_invite' => [
+        'subject' => 'تمت دعوتك للانضمام إلى :workspace',
+        'title' => 'تمت دعوتك للانضمام إلى :workspace',
+        'preview' => 'تمت دعوتك للانضمام إلى :workspace',
+        'heading' => 'تمت دعوتك!',
+        'intro' => 'تمت دعوتك للتعاون في مساحة العمل <strong>:workspace</strong>.',
+        'role' => 'تمت دعوتك بصفة <strong>:role</strong>.',
+        'roles' => ['admin' => 'مشرف', 'member' => 'عضو', 'needs_approval' => 'عضو (منشوراته تحتاج إلى موافقة)'],
+        'button' => 'قبول الدعوة',
+        'expiry' => 'تنتهي صلاحية هذه الدعوة خلال 7 أيام.',
+    ],
+
 ];

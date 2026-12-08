@@ -1,5 +1,6 @@
 import dayjs from '@/dayjs';
 import { activeLocale } from '@/language';
+import { formatFullNumber } from '@/lib/utils';
 import { timeFormat, userTimezone } from '@/preferences';
 import type { DateRange } from '@/types/analytics';
 
@@ -45,8 +46,7 @@ const rangeStart = (range: DateRange): string => {
 };
 
 /** A period with its last day in full: "25 – 31 Oct 2026", or the day alone when it is one day. */
-const dayMonthYearRange = (range: DateRange): string =>
-    spanOf(range, 'D MMM YYYY');
+const dayMonthYearRange = (range: DateRange): string => spanOf(range, 'D MMM YYYY');
 
 /** A period ending on its last day in `endFormat`, the day alone when the period is one day. */
 const spanOf = (range: DateRange, endFormat: string): string => {
@@ -63,10 +63,7 @@ const spanOf = (range: DateRange, endFormat: string): string => {
 const withinYearOf = (range: DateRange, other: DateRange): boolean => {
     const year = localized(other.end).year();
 
-    return (
-        localized(range.start).year() === year &&
-        localized(range.end).year() === year
-    );
+    return localized(range.start).year() === year && localized(range.end).year() === year;
 };
 
 /**
@@ -84,20 +81,13 @@ const yearUnlessCurrent = (
 /** Resolve scheduled local datetime for platform previews, else now. */
 const resolvePreviewPostedAt = (postedAt?: string | null) => {
     if (postedAt) {
-        const parsed = dayjs(postedAt);
+        const parsed = localized(postedAt);
         if (parsed.isValid()) {
             return parsed;
         }
     }
 
-    return dayjs();
-};
-
-/** X / Bluesky style: `4:21 PM · Aug 5, 2026` (locale-aware). */
-const formatAbsolutePreviewPostedAt = (postedAt?: string | null) => {
-    const instant = resolvePreviewPostedAt(postedAt);
-
-    return `${instant.format('LT')} · ${instant.format('ll')}`;
+    return userNow();
 };
 
 export default {
@@ -153,6 +143,11 @@ export default {
         }
 
         return dayjs.utc(date).format('LL');
+    },
+
+    /** A card's expiry as cards print it: `MM/YYYY`. */
+    formatCardExpiry(month: number, year: number): string {
+        return dayjs(`${year}-${month}`, 'YYYY-M').format('MM/YYYY');
     },
 
     formatDateTime(date: string | null | undefined) {
@@ -238,6 +233,11 @@ export default {
         return localized(date).format('D MMM');
     },
 
+    /** A weekday by its number (0 = Sunday), short: "Mon". */
+    formatShortWeekday(weekday: number) {
+        return localized().day(weekday).format('ddd');
+    },
+
     formatDayMonthYear(date: string | Date) {
         return localized(date).format('D MMM YYYY');
     },
@@ -255,7 +255,10 @@ export default {
      * The period compared with `current`, without the year when it falls in
      * the same one: "18 – 24 Oct" next to "25 – 31 Oct 2026".
      */
-    formatComparedRange(range: DateRange, current: DateRange): string {
+    formatComparedRange(
+        range: DateRange,
+        current: DateRange,
+    ): string {
         if (!withinYearOf(range, current)) {
             return dayMonthYearRange(range);
         }
@@ -359,6 +362,11 @@ export default {
         return dayjs.utc(date).tz(getUserTimezone());
     },
 
+    /** Whether a UTC instant is behind now, compared as instants (the zone does not matter). */
+    hasPassed(date: string) {
+        return dayjs.utc(date).isBefore(dayjs());
+    },
+
     diffForHumans(date: string) {
         return dayjs().to(dayjs.utc(date));
     },
@@ -459,12 +467,17 @@ export default {
     },
 
     /**
-     * Formata a data de build da aplicação no timezone do usuário
-     * @param date - Data/hora em ISO string (UTC)
-     * @returns String formatada (ex: "31/12/2025 14:25")
+     * When the app was built, short enough for one sidebar line, in the user's
+     * zone and language, always with dots: "26.11.2026 14:32" in pt-BR,
+     * "11.26.2026 2:32 PM" in en.
      */
     formatBuildDate(date: string): string {
-        return dayjs.utc(date).tz(getUserTimezone()).format(`L ${timeToken()}`);
+        return dayjs
+            .utc(date)
+            .tz(getUserTimezone())
+            .locale(activeLocale.value.toLowerCase())
+            .format(`L ${timeToken()}`)
+            .replace(/[/-]/g, '.');
     },
 
     /** The signed-in user's time zone (`users.timezone`), never the browser's. */
@@ -523,22 +536,21 @@ export default {
     },
 
     /**
-     * Formata minutos para formato legível
-     * @param minutes - Número de minutos
-     * @returns String formatada (ex: "1h", "1h 41min", "30min")
+     * Format a span of minutes in its largest fitting unit: minutes under an
+     * hour, hours under two days, then days (e.g. "45 min", "26 h", "3 days").
      */
-    formatMinutes(minutes: number): string {
-        const duration = dayjs.duration(minutes, 'minutes');
-        const h = duration.hours();
-        const m = duration.minutes();
+    formatElapsedMinutes(minutes: number): string {
+        const elapsed = dayjs.duration(minutes, 'minutes');
 
-        if (h > 0 && m > 0) {
-            return `${h}h ${m}min`;
+        if (elapsed.asHours() < 1) {
+            return `${formatFullNumber(Math.round(elapsed.asMinutes()))} min`;
         }
-        if (h > 0) {
-            return `${h}h`;
+
+        if (elapsed.asDays() < 2) {
+            return `${formatFullNumber(Math.round(elapsed.asHours()))} h`;
         }
-        return `${m}min`;
+
+        return `${formatFullNumber(Math.round(elapsed.asDays()))} days`;
     },
 
     /**

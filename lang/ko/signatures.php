@@ -17,44 +17,39 @@ return [
         'content' => '내용',
         'created_at' => '생성일',
     ],
-    'row_actions' => '서명 작업',
+
     'actions' => [
         'edit' => '서명 편집',
-        'delete' => '서명 삭제',
+        'delete' => '삭제',
+        'settings' => '설정',
     ],
+
     'create' => [
         'title' => '서명 만들기',
         'description' => '해시태그, 링크, 맺음말처럼 자주 추가하는 텍스트를 저장하세요.',
         'name' => '이름',
         'name_placeholder' => '예: 마케팅, 여행, 브랜드 맺음말',
         'content' => '내용',
-        'content_placeholder' => '#marketing #socialmedia
-자세히 보기: https://yourbrand.com',
+        'content_placeholder' => "#marketing #socialmedia\n자세히 보기: https://yourbrand.com",
         'submit' => '서명 만들기',
         'submitting' => '생성 중...',
-        'content_hint' => '해시태그, 링크, 맞춤 인트로, 맺음말 등 게시물에 추가하는 모든 것.',
     ],
+
     'edit' => [
         'title' => '서명 편집',
         'description' => '이 서명의 이름이나 게시물에 추가되는 텍스트를 변경하세요.',
         'name' => '이름',
         'name_placeholder' => '예: 마케팅, 여행, 브랜드 맺음말',
         'content' => '내용',
-        'content_placeholder' => '#marketing #socialmedia
-자세히 보기: https://yourbrand.com',
+        'content_placeholder' => "#marketing #socialmedia\n자세히 보기: https://yourbrand.com",
         'submit' => '변경사항 저장',
         'submitting' => '저장 중...',
-        'content_hint' => '해시태그, 링크, 맞춤 인트로, 맺음말 등 게시물에 추가하는 모든 것.',
     ],
+
     'delete' => [
         'title' => '서명 삭제',
         'description' => '이 서명을 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다.',
         'confirm' => '삭제',
         'cancel' => '취소',
-    ],
-    'flash' => [
-        'created' => '서명이 생성되었습니다.',
-        'updated' => '서명이 업데이트되었습니다.',
-        'deleted' => '서명이 삭제되었습니다.',
     ],
 ];

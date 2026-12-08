@@ -13,7 +13,7 @@ class SyncUsageOnPostDeleted
 {
     public function handle(PostDeleted $event): void
     {
-        if (! PostHogService::shouldTrackOptional()) {
+        if (! PostHogService::isEnabled()) {
             return;
         }
 

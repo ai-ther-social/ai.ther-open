@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Auth;
 
 use App\Enums\SocialAccount\Platform as SocialPlatform;
-use App\Services\Social\TokenRedactor;
 use App\Support\Social\PendingConnection;
 use Exception;
 use Illuminate\Http\RedirectResponse;
@@ -20,14 +19,6 @@ class PinterestController extends SocialController
 
     protected SocialPlatform $platform = SocialPlatform::Pinterest;
 
-    protected array $scopes = [
-        'boards:read',
-        'boards:write',
-        'pins:read',
-        'pins:write',
-        'user_accounts:read',
-    ];
-
     public function connect(Request $request): Response
     {
         $this->ensurePlatformEnabled();
@@ -36,7 +27,7 @@ class PinterestController extends SocialController
 
         $this->authorize('manageAccounts', $workspace);
 
-        return $this->redirectToProvider($request, $this->driver, $this->scopes);
+        return $this->redirectToProvider($request, $this->driver);
     }
 
     public function callback(Request $request): RedirectResponse
@@ -46,7 +37,7 @@ class PinterestController extends SocialController
         try {
             $socialUser = Socialite::driver($this->driver)->user();
 
-            $scopes = $this->reportedScopes($socialUser->approvedScopes, $this->scopes);
+            $scopes = $this->reportedScopes($socialUser->approvedScopes);
 
             return $this->refusalForMissingPublishScopes($scopes) ?? $this->offerIdentities($workspace, [
                 PendingConnection::identity(
@@ -68,8 +59,8 @@ class PinterestController extends SocialController
             ], $this->reconnectAccount($workspace));
         } catch (Exception $e) {
             Log::error('Pinterest OAuth Error', [
-                'error' => TokenRedactor::redact($e->getMessage()),
-                'trace' => TokenRedactor::redact($e->getTraceAsString()),
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
             ]);
 
             return $this->failConnection('error_connecting');

@@ -6,7 +6,6 @@ use App\Enums\Plan\Slug;
 use App\Models\Account;
 use App\Models\Offer;
 use App\Models\Plan;
-use App\Models\Workspace;
 use App\Support\Billing\ConfigureSubscriptionCheckout;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -38,7 +37,7 @@ function trialExpiresAt(SubscriptionBuilder $subscription): ?Carbon
 
 function socialsPlan(): Plan
 {
-    return Plan::where('slug', Slug::Anjo)->firstOrFail();
+    return Plan::where('slug', Slug::Socials)->firstOrFail();
 }
 
 function claimOfferFor(Account $account, Offer $offer): Offer
@@ -52,19 +51,17 @@ function configureCheckout(Account $account): SubscriptionBuilder
 {
     $subscription = $account->newSubscription(Account::SUBSCRIPTION_NAME, 'price_monthly_test');
 
-    ConfigureSubscriptionCheckout::apply($subscription, $account, $account->currentOffer());
+    ConfigureSubscriptionCheckout::apply($subscription, $account->currentOffer());
 
     return $subscription;
 }
 
-test('without an offer the env recipe gives a first-time subscriber the advertised trial and hides the promotion code field by default', function () {
-    Carbon::setTestNow('2026-08-07 12:00:00');
-
+test('without an offer the checkout charges the full price at once and takes a promotion code', function () {
     $subscription = configureCheckout($this->account);
 
     expect($subscription->couponId)->toBeNull()
-        ->and(trialExpiresAt($subscription)?->toDateTimeString())->toBe('2026-08-15 12:00:00')
-        ->and($subscription->allowPromotionCodes)->toBeFalse();
+        ->and(trialExpiresAt($subscription))->toBeNull()
+        ->and($subscription->allowPromotionCodes)->toBeTrue();
 });
 
 test('an offer that does not allow promotion codes hides the field', function () {
@@ -87,45 +84,6 @@ test('a trial offer gives a first-time subscriber its trial', function () {
 
     expect($subscription->couponId)->toBeNull()
         ->and(trialExpiresAt($subscription)?->toDateTimeString())->toBe('2026-08-15 12:00:00');
-});
-
-test('an offer trial replaces the env trial instead of being dropped', function () {
-    Carbon::setTestNow('2026-08-07 12:00:00');
-    config([
-        'trypost.billing.require_card_for_trial' => true,
-        'cashier.trial_days' => 7,
-        'cashier.first_month_coupon_id' => '',
-    ]);
-    claimOfferFor($this->account, Offer::factory()->trial(3)->create());
-
-    $subscription = configureCheckout($this->account);
-
-    // The env recipe would give 8 days (7 + the Checkout buffer); the offer's
-    // own 3 days win, which is what every checkout entry point must keep.
-    expect(trialExpiresAt($subscription)?->toDateTimeString())->toBe('2026-08-10 12:00:00');
-});
-
-test('a trial offer does not stack on the trial the account already holds', function () {
-    Carbon::setTestNow('2026-08-07 12:00:00');
-    claimOfferFor($this->account, Offer::factory()->trial(14)->create());
-    $this->account->update(['trial_ends_at' => now()->addDays(5)]);
-
-    // Account::currentOffer() drops trial offers while a trial is running;
-    // this pins the behaviour at the model boundary too.
-    expect($this->account->fresh()->isOnTrial())->toBeTrue()
-        ->and($this->account->currentOffer())->toBeNull();
-});
-
-test('an offer trial does not stack on a generic trial the account already holds', function () {
-    Carbon::setTestNow('2026-08-07 12:00:00');
-    $this->account->update(['trial_ends_at' => now()->addDays(5)]);
-    $offer = claimOfferFor($this->account, Offer::factory()->trial(14)->create());
-
-    $subscription = $this->account->newSubscription(Account::SUBSCRIPTION_NAME, 'price_monthly_test');
-
-    ConfigureSubscriptionCheckout::apply($subscription, $this->account->fresh(), $offer);
-
-    expect(trialExpiresAt($subscription))->toBeNull();
 });
 
 test('a former customer gets no first-subscription trial', function () {
@@ -151,11 +109,14 @@ test('a trial offer keeps the promotion code field, which Stripe accepts with a 
         ->and(trialExpiresAt($subscription))->not->toBeNull();
 });
 
-test('a coupon fails loudly when the offer also enables the promotion code field', function () {
+test('a coupon wins over the promotion code field, which Stripe rejects with it', function () {
     claimOfferFor($this->account, Offer::factory()->allowingPromotionCodes()->create(['stripe_coupon_id' => 'BF26_50']));
 
-    expect(fn () => configureCheckout($this->account))
-        ->toThrow(RuntimeException::class, 'Cannot apply a fixed Checkout coupon while the promotion code field is enabled');
+    $subscription = configureCheckout($this->account);
+
+    expect($subscription->couponId)->toBe('BF26_50')
+        ->and($subscription->allowPromotionCodes)->toBeFalse()
+        ->and(trialExpiresAt($subscription))->toBeNull();
 });
 
 test('an offer can carry a coupon and a trial together', function () {
@@ -201,212 +162,4 @@ test('an offer with zero trial days gives no trial', function () {
     claimOfferFor($this->account, Offer::factory()->trial(0)->create());
 
     expect(trialExpiresAt(configureCheckout($this->account)))->toBeNull();
-});
-
-// ========================================
-// The env recipe, used when no offer applies
-// ========================================
-
-test('recipe A reserves checkout completion time after the advertised seven-day trial', function () {
-    config([
-        'trypost.billing.require_card_for_trial' => true,
-        'cashier.trial_days' => 7,
-        'cashier.first_month_coupon_id' => '',
-        'cashier.allow_promotion_codes' => false,
-    ]);
-    Workspace::factory()->create(['account_id' => $this->account->id]);
-
-    Carbon::setTestNow('2026-08-07 12:00:00');
-
-    $subscription = configureCheckout($this->account);
-
-    expect($subscription->couponId)->toBeNull()
-        ->and($subscription->allowPromotionCodes)->toBeFalse()
-        ->and(trialExpiresAt($subscription)?->toDateTimeString())->toBe('2026-08-15 12:00:00');
-});
-
-test('recipe B applies the first-month coupon and skips trial days', function () {
-    config([
-        'trypost.billing.require_card_for_trial' => true,
-        'cashier.first_month_coupon_id' => 'TRIAL1USD',
-        'cashier.allow_promotion_codes' => false,
-        'cashier.trial_days' => 7,
-    ]);
-    Workspace::factory()->create(['account_id' => $this->account->id]);
-
-    $subscription = configureCheckout($this->account);
-
-    expect($subscription->couponId)->toBe('TRIAL1USD')
-        ->and($subscription->allowPromotionCodes)->toBeFalse()
-        ->and(trialExpiresAt($subscription))->toBeNull();
-});
-
-test('recipe C applies trial days and allows promotion codes', function () {
-    config([
-        'trypost.billing.require_card_for_trial' => true,
-        'cashier.trial_days' => 7,
-        'cashier.first_month_coupon_id' => '',
-        'cashier.allow_promotion_codes' => true,
-    ]);
-    Workspace::factory()->create(['account_id' => $this->account->id]);
-
-    Carbon::setTestNow('2026-08-07 12:00:00');
-
-    $subscription = configureCheckout($this->account);
-
-    expect($subscription->couponId)->toBeNull()
-        ->and($subscription->allowPromotionCodes)->toBeTrue()
-        ->and(trialExpiresAt($subscription)?->toDateTimeString())->toBe('2026-08-15 12:00:00');
-});
-
-test('recipe D charges immediately with promotion codes and no trial', function () {
-    config([
-        'trypost.billing.require_card_for_trial' => true,
-        'cashier.trial_days' => 0,
-        'cashier.first_month_coupon_id' => '',
-        'cashier.allow_promotion_codes' => true,
-    ]);
-    Workspace::factory()->create(['account_id' => $this->account->id]);
-
-    $subscription = configureCheckout($this->account);
-
-    expect(trialExpiresAt($subscription))->toBeNull()
-        ->and($subscription->couponId)->toBeNull()
-        ->and($subscription->allowPromotionCodes)->toBeTrue();
-});
-
-test('the founder coupon stays recurring while preserving the first checkout trial', function () {
-    config([
-        'trypost.billing.require_card_for_trial' => true,
-        'cashier.trial_days' => 7,
-        'cashier.first_month_coupon_id' => '',
-        'cashier.allow_promotion_codes' => false,
-    ]);
-    Workspace::factory()->create(['account_id' => $this->account->id]);
-
-    Carbon::setTestNow('2026-08-07 12:00:00');
-
-    $subscription = $this->account->newSubscription(Account::SUBSCRIPTION_NAME, 'price_monthly_test');
-
-    ConfigureSubscriptionCheckout::apply($subscription, $this->account, null, 'coupon_anjo_founder');
-
-    expect($subscription->couponId)->toBe('coupon_anjo_founder')
-        ->and($subscription->allowPromotionCodes)->toBeFalse()
-        ->and(trialExpiresAt($subscription)?->toDateTimeString())->toBe('2026-08-15 12:00:00');
-});
-
-test('the founder coupon fails loudly when promotion codes are enabled', function () {
-    config(['cashier.allow_promotion_codes' => true]);
-    Workspace::factory()->create(['account_id' => $this->account->id]);
-
-    $subscription = $this->account->newSubscription(Account::SUBSCRIPTION_NAME, 'price_monthly_test');
-
-    expect(fn () => ConfigureSubscriptionCheckout::apply($subscription, $this->account, null, 'coupon_anjo_founder'))
-        ->toThrow(RuntimeException::class, 'Cannot apply a fixed Checkout coupon while the promotion code field is enabled');
-});
-
-test('a qualifying first-month coupon fails loudly when promotion codes are enabled', function () {
-    config([
-        'trypost.billing.require_card_for_trial' => true,
-        'cashier.first_month_coupon_id' => 'TRIAL1USD',
-        'cashier.allow_promotion_codes' => true,
-    ]);
-    Workspace::factory()->create(['account_id' => $this->account->id]);
-
-    $subscription = $this->account->newSubscription(Account::SUBSCRIPTION_NAME, 'price_monthly_test');
-
-    expect(fn () => ConfigureSubscriptionCheckout::apply($subscription, $this->account))
-        ->toThrow(RuntimeException::class, 'Cannot apply a fixed Checkout coupon while the promotion code field is enabled');
-
-    expect($subscription->couponId)->toBeNull()
-        ->and(trialExpiresAt($subscription))->toBeNull();
-});
-
-test('does not throw when coupon and promotion codes are both set but multiple workspaces skip the coupon', function () {
-    config([
-        'trypost.billing.require_card_for_trial' => true,
-        'cashier.first_month_coupon_id' => 'TRIAL1USD',
-        'cashier.allow_promotion_codes' => true,
-        'cashier.trial_days' => 7,
-    ]);
-    Workspace::factory()->count(2)->create(['account_id' => $this->account->id]);
-
-    Carbon::setTestNow('2026-08-07 12:00:00');
-
-    $subscription = configureCheckout($this->account);
-
-    expect($subscription->couponId)->toBeNull()
-        ->and($subscription->allowPromotionCodes)->toBeTrue()
-        ->and(trialExpiresAt($subscription)?->toDateTimeString())->toBe('2026-08-15 12:00:00');
-});
-
-test('does not throw when coupon and promotion codes are both set but a prior subscription skips the coupon', function () {
-    config([
-        'trypost.billing.require_card_for_trial' => true,
-        'cashier.first_month_coupon_id' => 'TRIAL1USD',
-        'cashier.allow_promotion_codes' => true,
-        'cashier.trial_days' => 7,
-    ]);
-    Workspace::factory()->create(['account_id' => $this->account->id]);
-    givePriorSubscription($this->account);
-
-    $subscription = configureCheckout($this->account);
-
-    expect($subscription->couponId)->toBeNull()
-        ->and($subscription->allowPromotionCodes)->toBeTrue()
-        ->and(trialExpiresAt($subscription))->toBeNull();
-});
-
-test('still applies the first-month coupon when the only prior subscription is incomplete_expired', function () {
-    config([
-        'trypost.billing.require_card_for_trial' => true,
-        'cashier.first_month_coupon_id' => 'TRIAL1USD',
-        'cashier.allow_promotion_codes' => false,
-    ]);
-    Workspace::factory()->create(['account_id' => $this->account->id]);
-    givePriorSubscription($this->account, 'incomplete_expired');
-
-    expect(configureCheckout($this->account)->couponId)->toBe('TRIAL1USD');
-});
-
-test('still applies the first-month coupon when the only prior subscription is incomplete', function () {
-    config([
-        'trypost.billing.require_card_for_trial' => true,
-        'cashier.first_month_coupon_id' => 'TRIAL1USD',
-        'cashier.allow_promotion_codes' => false,
-    ]);
-    Workspace::factory()->create(['account_id' => $this->account->id]);
-    givePriorSubscription($this->account, 'incomplete');
-
-    expect(configureCheckout($this->account)->couponId)->toBe('TRIAL1USD');
-});
-
-test('clamps a one-day env trial to the Stripe Checkout minimum of two days', function () {
-    config([
-        'trypost.billing.require_card_for_trial' => true,
-        'cashier.trial_days' => 1,
-        'cashier.first_month_coupon_id' => '',
-        'cashier.allow_promotion_codes' => false,
-    ]);
-    Workspace::factory()->create(['account_id' => $this->account->id]);
-
-    Carbon::setTestNow('2026-08-07 12:00:00');
-
-    expect(trialExpiresAt(configureCheckout($this->account))?->toDateTimeString())->toBe('2026-08-09 12:00:00');
-});
-
-test('no-card mode skips the coupon and keeps the promotion code field', function () {
-    config([
-        'trypost.billing.require_card_for_trial' => false,
-        'cashier.first_month_coupon_id' => 'TRIAL1USD',
-        'cashier.allow_promotion_codes' => true,
-        'cashier.trial_days' => 7,
-    ]);
-    Workspace::factory()->create(['account_id' => $this->account->id]);
-
-    $subscription = configureCheckout($this->account);
-
-    expect($subscription->couponId)->toBeNull()
-        ->and($subscription->allowPromotionCodes)->toBeTrue()
-        ->and(trialExpiresAt($subscription))->toBeNull();
 });

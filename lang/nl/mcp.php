@@ -4,10 +4,8 @@ declare(strict_types=1);
 
 return [
     'title' => 'MCP',
-    'subtitle' => 'Koppel AI-assistenten aan je ai.ther-workspace. Ze gebruiken dezelfde rechten als elke ingelogde gebruiker.',
-    'copy_step' => 'Kopieer je ai.ther-server-URL',
-    'open_step' => 'Open je AI-assistent',
-    'copy' => 'URL kopiëren',
+    'subtitle' => 'Koppel AI-assistenten aan je workspace.',
+    'copy' => 'Kopiëren',
     'connect' => 'Verbind :client',
     'name_label' => 'Naam',
     'url_label' => 'Server-URL',
@@ -29,10 +27,8 @@ return [
     'copied' => 'Gekopieerd',
     'last_used' => 'Laatst gebruikt',
     'never' => 'Nooit',
-    'documentation_title' => 'Documentatie',
-    'documentation_description' => 'Handleidingen per client, beschikbare tools en probleemoplossing.',
-    'view_docs' => 'Documentatie bekijken',
     'connector_name' => 'ai.ther',
+
     'authorize' => [
         'page_title' => 'Applicatie autoriseren - ai.ther',
         'app_title' => 'MCP autoriseren',
@@ -54,28 +50,10 @@ return [
         'error_title' => 'Verbinden mislukt',
         'error_body' => 'Dit autorisatieverzoek is ongeldig of verlopen. Sluit dit venster en probeer opnieuw te verbinden vanuit je MCP-client.',
         'error_code' => 'Fout: :error',
-        'redirect_label' => 'Bestemming van de autorisatiecode',
-        'redirect_destination' => 'De autorisatiecode wordt naar :host verzonden',
-        'redirect_warning' => 'Autoriseer alleen als je deze bestemming herkent.',
     ],
+
     'other_clients_title' => 'Andere apps',
-    'clients' => [
-        'claude' => 'Open Settings → Connectors, voeg een aangepaste connector toe en plak de URL hierboven.',
-        'chatgpt' => 'Open Settings → Apps & Connectors, maak een aangepaste connector aan en plak de URL hierboven.',
-        'cursor' => 'Voeg ai.ther toe als remote MCP-server in Cursor.',
-        'cursor_name' => 'Cursor',
-        'vscode' => 'Plak de config hieronder in de MCP-instellingen van VS Code.',
-        'vscode_name' => 'VS Code',
-        'claude_code' => 'Plak de config hieronder in de MCP-instellingen van Claude Code.',
-        'claude_code_name' => 'Claude Code',
-        'other' => 'Werkt met elke client die een mcpServers-config leest.',
-        'other_name' => 'Overig',
-    ],
-    'prompt' => [
-        'title' => 'Je hebt nog geen AI gekoppeld',
-        'body' => 'Koppel Claude of ChatGPT om posts te maken, te plannen en te analyseren door het gewoon te vragen.',
-        'not_now' => 'Niet nu',
-    ],
+
     'dialog' => [
         'title' => 'Koppel ai.ther aan :client',
         'description' => 'Duurt ongeveer een minuut. Deze pagina werkt bij zodra je gekoppeld bent.',
@@ -98,7 +76,4 @@ return [
         ],
         'waiting' => 'Wachten tot je AI verbindt…',
     ],
-    'step_add' => 'Plak de naam, URL of config hieronder in je app. Inloggen opent in de browser bij de eerste verbinding.',
-    'connected_title' => 'Gekoppelde apps',
-    'other_clients_description' => 'Cursor, VS Code, Claude Code en alles wat MCP spreekt.',
 ];

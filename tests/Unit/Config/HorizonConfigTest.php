@@ -2,38 +2,81 @@
 
 declare(strict_types=1);
 
-/**
- * Horizon only starts supervisors for the environment it matches, and Laravel's
- * own docs warn that forgetting to list an environment leaves it processing
- * nothing. That is not a loud failure: `horizon:status` still says "running"
- * while every queue backs up and delayed retries never fire, so nothing in the
- * app reports it. Staging ran that way until it stalled a real publish.
- */
-test('every environment that can run horizon resolves to real supervisors', function (string $environment) {
-    $environments = config('horizon.environments');
+use App\Dto\RemoteFile;
+use App\Enums\Media\Type as MediaType;
+use App\Jobs\Media\AdoptWorkspaceLibraryJob;
+use App\Jobs\Media\ImportRemoteMedia;
+use App\Jobs\RssFeed\FetchRssFeed;
+use App\Jobs\RssFeed\FetchRssFeedItemImage;
 
-    $resolved = $environments[$environment] ?? $environments['*'] ?? null;
+test('no horizon supervisor works the ai queue', function () {
+    $queues = collect(config('horizon.defaults'))
+        ->flatMap(fn (array $supervisor): array => (array) data_get($supervisor, 'queue', []))
+        ->all();
 
-    expect($resolved)->toBeArray()->not->toBeEmpty();
+    expect($queues)->not->toContain('ai')
+        ->and(config('horizon.defaults'))->not->toHaveKey('ai-assistant');
+});
 
-    $supervisors = array_keys($resolved);
+test('rss feeds are worked only by their own supervisor', function () {
+    $others = collect(config('horizon.defaults'))
+        ->except('rss-feeds')
+        ->flatMap(fn (array $supervisor): array => (array) data_get($supervisor, 'queue', []))
+        ->all();
 
-    // The publishing queue is the one whose absence is invisible from the
-    // outside, so pin it explicitly rather than just asserting "not empty".
-    expect($supervisors)
-        ->toContain('supervisor-1')
-        ->toContain('social-publishing')
-        ->toContain('ai-assistant')
-        ->toContain('automations');
-})->with([
-    'production',
-    'local',
-    'staging',
-    'testing',
-]);
+    expect(config('horizon.defaults.rss-feeds.queue'))->toBe(['rss-feeds'])
+        ->and($others)->not->toContain('rss-feeds')
+        ->and(config('horizon.environments.production.rss-feeds'))->toBeArray()
+        ->and(config('horizon.environments.local.rss-feeds'))->toBeArray();
+});
 
-test('the publishing supervisor consumes the social queues', function () {
-    $queues = config('horizon.defaults.social-publishing.queue');
+test('the rss-feeds supervisor outlives the jobs it runs', function () {
+    $timeout = config('horizon.defaults.rss-feeds.timeout');
 
-    expect($queues)->toBeArray()->toContain('social-tiktok');
+    expect($timeout)->toBeGreaterThan((new ReflectionClass(FetchRssFeed::class))->getProperty('timeout')->getDefaultValue())
+        ->and($timeout)->toBeGreaterThan((new ReflectionClass(FetchRssFeedItemImage::class))->getProperty('timeout')->getDefaultValue());
+});
+
+test('media imports are worked only by their own supervisor', function () {
+    $others = collect(config('horizon.defaults'))
+        ->except('media-imports')
+        ->flatMap(fn (array $supervisor): array => (array) data_get($supervisor, 'queue', []))
+        ->all();
+
+    expect(config('horizon.defaults.media-imports.queue'))->toBe([ImportRemoteMedia::QUEUE])
+        ->and($others)->not->toContain(ImportRemoteMedia::QUEUE)
+        ->and(config('horizon.environments.production.media-imports'))->toBeArray()
+        ->and(config('horizon.environments.local.media-imports'))->toBeArray();
+});
+
+test('the media-imports supervisor outlives the import and redis never reserves it twice', function () {
+    config()->set('queue.default', 'redis');
+    $job = new ImportRemoteMedia('import', 'workspace', 'user', new RemoteFile('https://example.com/a.png', 'a.png'), MediaType::cases());
+
+    expect($job->queue)->toBe(ImportRemoteMedia::QUEUE)
+        ->and($job->timeout)->toBe((int) config('trypost.media_sources.import_timeout_seconds'))
+        ->and($job->timeout)->toBeLessThan(config('horizon.defaults.media-imports.timeout'))
+        ->and(config('horizon.defaults.media-imports.timeout'))->toBeLessThan(config('queue.connections.redis.retry_after'));
+});
+
+test('the import timeout stays below a short retry_after so the database queue never reserves it twice', function () {
+    config()->set(['queue.default' => 'database', 'queue.connections.database.retry_after' => 90]);
+
+    $job = new ImportRemoteMedia('import', 'workspace', 'user', new RemoteFile('https://example.com/a.png', 'a.png'), MediaType::cases());
+
+    expect($job->timeout)->toBe(60)
+        ->and($job->timeout)->toBeLessThan(config('queue.connections.database.retry_after'));
+});
+
+test('the library adoption is worked only by its own supervisor, which outlives the job', function () {
+    $others = collect(config('horizon.defaults'))
+        ->except('media-adoption')
+        ->flatMap(fn (array $supervisor): array => (array) data_get($supervisor, 'queue', []))
+        ->all();
+
+    expect(config('horizon.defaults.media-adoption.queue'))->toBe([AdoptWorkspaceLibraryJob::QUEUE])
+        ->and($others)->not->toContain(AdoptWorkspaceLibraryJob::QUEUE)
+        ->and(config('horizon.defaults.media-adoption.timeout'))->toBeGreaterThan((new ReflectionClass(AdoptWorkspaceLibraryJob::class))->getProperty('timeout')->getDefaultValue())
+        ->and(config('horizon.environments.production.media-adoption.maxProcesses'))->toBe(20)
+        ->and(config('horizon.environments.local.media-adoption'))->toBeArray();
 });

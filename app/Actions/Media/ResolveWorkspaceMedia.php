@@ -53,17 +53,13 @@ class ResolveWorkspaceMedia
      */
     private static function query(Workspace $workspace, bool $lockForUpdate): Builder
     {
-        // A save may attach a temporary upload, media that already belongs to
-        // a post/idea/feed item, or an image the AI pipeline produced for this
-        // very composition. The library is deliberately excluded: its rows are
-        // copied through the asset surface.
         return Media::query()
             ->where('workspace_id', $workspace->id)
             ->where(fn (Builder $query) => $query
                 ->whereNotNull('post_id')
                 ->orWhereNotNull('idea_id')
                 ->orWhereNotNull('rss_feed_item_id')
-                ->orWhereIn('collection', [Media::COLLECTION_UPLOADS, 'ai-generated']))
+                ->orWhere('collection', Media::COLLECTION_UPLOADS))
             ->orderBy('id')
             ->when($lockForUpdate, fn (Builder $query) => $query->lockForUpdate());
     }

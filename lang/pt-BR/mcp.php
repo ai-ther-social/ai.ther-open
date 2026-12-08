@@ -4,10 +4,8 @@ declare(strict_types=1);
 
 return [
     'title' => 'MCP',
-    'subtitle' => 'Conecte assistentes de IA ao seu workspace ai.ther. Eles usam as mesmas permissões de cada usuário conectado.',
-    'copy_step' => 'Copie a URL do servidor ai.ther',
-    'open_step' => 'Abra seu assistente de IA',
-    'copy' => 'Copiar URL',
+    'subtitle' => 'Conecte assistentes de IA ao seu workspace.',
+    'copy' => 'Copiar',
     'connect' => 'Conectar :client',
     'name_label' => 'Nome',
     'url_label' => 'URL do servidor',
@@ -29,10 +27,8 @@ return [
     'copied' => 'Copiado',
     'last_used' => 'Último uso',
     'never' => 'Nunca',
-    'documentation_title' => 'Documentação',
-    'documentation_description' => 'Guias por cliente, tools disponíveis e solução de problemas.',
-    'view_docs' => 'Ver documentação',
     'connector_name' => 'ai.ther',
+
     'authorize' => [
         'page_title' => 'Autorizar aplicativo - ai.ther',
         'app_title' => 'Autorizar MCP',
@@ -50,32 +46,14 @@ return [
         'search_workspace' => 'Buscar workspaces...',
         'no_workspace_found' => 'Nenhum workspace encontrado',
         'scope_mcp_use' => 'Usar o servidor MCP',
-        'redirect_label' => 'Destino do código de autorização',
-        'redirect_destination' => 'Vai enviar o código para :host',
-        'redirect_warning' => 'Só autorize se você reconhecer este destino.',
         'error_page_title' => 'Falha na autorização - ai.ther',
         'error_title' => 'Não foi possível conectar',
         'error_body' => 'Este pedido de autorização é inválido ou expirou. Feche esta janela e tente conectar de novo pelo seu cliente MCP.',
         'error_code' => 'Erro: :error',
     ],
+
     'other_clients_title' => 'Outros apps',
-    'clients' => [
-        'claude' => 'Abra Settings → Connectors, adicione um connector customizado e cole a URL acima.',
-        'chatgpt' => 'Abra Settings → Apps & Connectors, crie um connector customizado e cole a URL acima.',
-        'cursor' => 'Adicione o ai.ther como servidor MCP remoto no Cursor.',
-        'cursor_name' => 'Cursor',
-        'vscode' => 'Cole o config abaixo nas configurações MCP do VS Code.',
-        'vscode_name' => 'VS Code',
-        'claude_code' => 'Cole o config abaixo nas configurações MCP do Claude Code.',
-        'claude_code_name' => 'Claude Code',
-        'other' => 'Funciona com qualquer cliente que leia um config mcpServers.',
-        'other_name' => 'Outros',
-    ],
-    'prompt' => [
-        'title' => 'Você ainda não conectou uma IA',
-        'body' => 'Conecte o Claude ou o ChatGPT para criar, agendar e analisar seus posts só pedindo.',
-        'not_now' => 'Agora não',
-    ],
+
     'dialog' => [
         'title' => 'Conecte o ai.ther ao :client',
         'description' => 'Leva cerca de um minuto. Esta página atualiza assim que você conectar.',
@@ -98,7 +76,4 @@ return [
         ],
         'waiting' => 'Aguardando sua IA conectar…',
     ],
-    'step_add' => 'Cole o nome, a URL ou o config abaixo no seu app. O login abre no navegador na primeira conexão.',
-    'connected_title' => 'Apps conectados',
-    'other_clients_description' => 'Cursor, VS Code, Claude Code e qualquer app que fale MCP.',
 ];

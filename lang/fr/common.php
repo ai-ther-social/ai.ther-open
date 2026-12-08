@@ -3,15 +3,27 @@
 declare(strict_types=1);
 
 return [
-    'back' => 'Retour',
     'beta' => 'Bêta',
+
+    'back' => 'Retour',
+
+    'unsaved_changes' => [
+
+        'title' => 'Abandonner les modifications ?',
+
+        'description' => 'Les modifications de cette publication n\'ont pas été enregistrées. Si vous quittez maintenant, elles seront perdues.',
+
+        'discard' => 'Abandonner',
+
+    ],
+
     'confirm_modal' => [
         'type' => 'Saisissez',
         'to_confirm' => 'pour confirmer.',
         'copy_to_clipboard' => 'Copier dans le presse-papiers',
         'delete_keyword' => 'SUPPRIMER',
-        'cannot_be_undone' => 'Cette action est irréversible.',
     ],
+
     'photo_upload' => [
         'upload' => 'Importer',
         'uploading' => 'Import en cours...',
@@ -24,16 +36,20 @@ return [
         'crop_cancel' => 'Annuler',
         'crop_error' => 'Impossible de charger cette image. Essayez un autre fichier.',
     ],
+
     'timezone' => [
         'select' => 'Sélectionner un fuseau horaire',
         'search' => 'Rechercher un fuseau horaire...',
         'empty' => 'Aucun fuseau horaire trouvé',
     ],
+
     'just_now' => 'À l’instant',
+
     'date_picker' => [
         'label' => 'Sélecteur de date',
         'select' => 'Sélectionner une date',
     ],
+
     'date_range_picker' => [
         'placeholder' => 'Choisir une plage de dates',
         'today' => 'Aujourd\'hui',
@@ -48,6 +64,7 @@ return [
         'year_to_date' => 'Depuis le début de l\'année',
         'last_year' => 'L\'année dernière',
     ],
+
     'cancel' => 'Annuler',
     'clear' => 'Effacer',
     'close' => 'Fermer',
@@ -56,11 +73,13 @@ return [
     'play' => 'Lire',
     'loading' => 'Chargement...',
     'loading_more' => 'Chargement...',
+
     'actions' => [
         'copy' => 'Copier',
         'copied' => 'Copié',
         'copy_failed' => 'Échec de la copie dans le presse-papiers',
     ],
+
     'media_lightbox' => [
         'title' => 'Aperçu du média',
         'previous' => 'Précédent',
@@ -70,10 +89,5 @@ return [
         'counter' => ':current / :total',
         'go_to' => 'Afficher l\'élément :number',
         'open' => 'Ouvrir l\'aperçu',
-    ],
-    'unsaved_changes' => [
-        'title' => 'Abandonner les modifications ?',
-        'description' => 'Les modifications de cette publication n\'ont pas été enregistrées. Si vous quittez maintenant, elles seront perdues.',
-        'discard' => 'Abandonner',
     ],
 ];

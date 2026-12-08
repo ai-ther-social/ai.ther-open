@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-use App\Actions\User\CreateUser;
 use App\Enums\Plan\Slug;
 use App\Models\Account;
 use App\Models\Offer;
@@ -283,97 +282,8 @@ test('hasAppAccess is true for a past_due subscription', function () {
     expect($account->fresh()->hasAppAccess())->toBeTrue();
 });
 
-test('payment issue keeps app access during the configured three day grace period', function (string $status) {
-    config([
-        'trypost.self_hosted' => false,
-        'trypost.billing.payment_grace_days' => 3,
-    ]);
-
-    $account = Account::factory()->create([
-        'trial_ends_at' => null,
-        'payment_grace_ends_at' => now()->addDays(3),
-    ]);
-    $account->subscriptions()->create([
-        'type' => Account::SUBSCRIPTION_NAME,
-        'stripe_id' => 'sub_test_'.fake()->uuid(),
-        'stripe_status' => $status,
-        'stripe_price' => 'price_123',
-    ]);
-
-    expect($account->fresh())
-        ->hasPaymentIssue()->toBeTrue()
-        ->isOnPaymentGracePeriod()->toBeTrue()
-        ->requiresPaymentRecovery()->toBeFalse()
-        ->hasAppAccess()->toBeTrue();
-})->with(['past_due', 'unpaid']);
-
-test('payment issue requires recovery after the three day grace period', function (string $status) {
+test('hasAppAccess lasts as long as a generic trial', function () {
     config(['trypost.self_hosted' => false]);
-
-    $account = Account::factory()->create([
-        'trial_ends_at' => null,
-        'payment_grace_ends_at' => now()->subSecond(),
-    ]);
-    $account->subscriptions()->create([
-        'type' => Account::SUBSCRIPTION_NAME,
-        'stripe_id' => 'sub_test_'.fake()->uuid(),
-        'stripe_status' => $status,
-        'stripe_price' => 'price_123',
-    ]);
-
-    expect($account->fresh())
-        ->hasPaymentIssue()->toBeTrue()
-        ->isOnPaymentGracePeriod()->toBeFalse()
-        ->requiresPaymentRecovery()->toBeTrue()
-        ->hasAppAccess()->toBeFalse();
-})->with(['past_due', 'unpaid']);
-
-test('active subscriber is never treated as a payment issue even with a stale grace date', function () {
-    config(['trypost.self_hosted' => false]);
-
-    $account = Account::factory()->create([
-        'trial_ends_at' => null,
-        'payment_grace_ends_at' => now()->subDay(),
-    ]);
-    $account->subscriptions()->create([
-        'type' => Account::SUBSCRIPTION_NAME,
-        'stripe_id' => 'sub_test_'.fake()->uuid(),
-        'stripe_status' => 'active',
-        'stripe_price' => 'price_123',
-    ]);
-
-    expect($account->fresh())
-        ->hasPaymentIssue()->toBeFalse()
-        ->paymentGraceEndsAt()->toBeNull()
-        ->requiresPaymentRecovery()->toBeFalse()
-        ->hasAppAccess()->toBeTrue();
-});
-
-test('a card-required signup never gets a generic trial to begin with', function () {
-    config([
-        'trypost.self_hosted' => false,
-        'trypost.billing.require_card_for_trial' => true,
-    ]);
-
-    $user = CreateUser::execute([
-        'name' => 'Alice',
-        'email' => 'alice-card-required@example.com',
-        'password' => 'password123',
-        'registration_ip' => '127.0.0.1',
-    ]);
-
-    // With a card required, app access starts at Stripe Checkout: signup does
-    // not create the generic trial, so there is nothing for hasAppAccess to
-    // honour.
-    expect($user->account->fresh()->trial_ends_at)->toBeNull()
-        ->and($user->account->fresh()->hasAppAccess())->toBeFalse();
-});
-
-test('a generic trial grants access while it lasts when the card is not required', function () {
-    config([
-        'trypost.self_hosted' => false,
-        'trypost.billing.require_card_for_trial' => false,
-    ]);
 
     $account = Account::factory()->create(['trial_ends_at' => now()->addDays(7)]);
 

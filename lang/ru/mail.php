@@ -3,56 +3,18 @@
 declare(strict_types=1);
 
 return [
-    'mentioned' => [
-        'subject' => ':name упомянул(а) вас в ai.ther',
-        'title' => ':name упомянул(а) вас',
-        'intro' => ':name упомянул(а) вас в комментарии к посту.',
-        'cta' => 'Посмотреть комментарий',
-        'body' => ':name left a mention for you next to a post.',
+
+    'layout' => [
+        'tagline' => 'Отправлено командой :brand',
+        'manage_notifications' => 'Управлять уведомлениями',
+        'signoff' => 'С уважением,',
+        'team' => 'Команда ai.ther',
     ],
-    'workspace_connections_disconnected' => [
-        'subject' => '{1} Нужно переподключить :count аккаунт в :workspace|[2,4] Нужно переподключить :count аккаунта в :workspace|[5,*] Нужно переподключить :count аккаунтов в :workspace',
-        'title' => 'Аккаунты требуют переподключения',
-        'intro' => 'Следующие социальные аккаунты в рабочем пространстве <strong>:workspace</strong> были отключены и требуют переподключения:',
-        'reasons_title' => 'Это могло произойти по следующим причинам:',
-        'reason_expired' => 'Истёк срок действия токенов доступа',
-        'reason_revoked' => 'Вы отозвали доступ ai.ther на платформе',
-        'reason_changed' => 'Платформа изменила требования к аутентификации',
-        'reconnect_cta' => 'Пожалуйста, переподключите эти аккаунты, чтобы продолжить планировать и публиковать посты.',
-        'button' => 'Переподключить аккаунты',
-        'heading' => 'Аккаунты требуют переподключения',
-    ],
-    'brand' => [
-        'messenger' => 'message delivered',
-        'manage_notifications' => 'Manage notifications',
-        'footer' => '© :year ai.ther. Your social publishing flow, in one place.',
-    ],
-    'verification' => [
-        'subject' => 'Verify your email address',
-        'title' => 'Confirm your place in ai.ther',
-        'preview' => 'Verify your email to continue to your selected plan.',
-        'greeting' => 'Hi, :name.',
-        'body' => 'Confirm this email address so we can keep your account secure and take you to the next step.',
-        'button' => 'Verify email',
-        'ignore' => 'If you did not create an ai.ther account, you can ignore this message.',
-    ],
-    'password_reset' => [
-        'subject' => 'Сбросьте пароль',
-        'title' => 'Create a new password',
-        'preview' => 'Сбросьте пароль.',
-        'greeting' => 'Привет, :name!',
-        'body' => 'Мы получили запрос на сброс пароля. Нажмите кнопку, чтобы задать новый:',
-        'button' => 'Сбросить пароль',
-        'ignore' => 'If you did not request this change, no action is needed.',
-        'expiry' => 'Ссылка действует 60 минут. Если вы не запрашивали сброс, просто проигнорируйте это письмо.',
-    ],
+
     'account_disconnected' => [
         'subject' => 'Аккаунт :platform в :workspace нужно переподключить',
         'title' => 'Аккаунт :platform нужно переподключить',
         'preview' => 'Переподключите аккаунт :platform в :workspace, чтобы продолжить планировать посты.',
-        'body' => 'The :platform account :account was disconnected from the :workspace workspace.',
-        'note' => 'Scheduled posts for this account may not publish until the connection is restored.',
-        'button' => 'Переподключить аккаунт',
         'heading' => 'Аккаунт отключён',
         'intro' => 'Следующий аккаунт отключён от рабочего пространства :workspace.',
         'reasons_title' => 'Это могло произойти потому, что:',
@@ -60,57 +22,9 @@ return [
         'reason_revoked' => 'Вы отозвали доступ у ai.ther',
         'reason_error' => 'Произошла ошибка аутентификации',
         'reconnect_cta' => 'Переподключите аккаунт, чтобы продолжить планировать и публиковать посты.',
+        'button' => 'Переподключить аккаунт',
     ],
-    'post_published' => [
-        'subject' => 'Ваш пост опубликован в :workspace',
-        'title' => 'Ваш пост опубликован',
-        'preview' => 'Ваш пост успешно опубликован.',
-        'body' => 'Ваш пост в рабочем пространстве :workspace успешно опубликован.',
-        'view' => 'View post',
-        'button' => 'Открыть в соцсети',
-        'heading' => 'Ваш пост опубликован',
-        'open_in_app' => 'Открыть в ai.ther',
-    ],
-    'post_publish_failed' => [
-        'subject' => 'Не удалось опубликовать пост в :workspace',
-        'title' => 'Не удалось опубликовать пост',
-        'preview' => 'Не удалось опубликовать пост',
-        'body' => 'Не удалось опубликовать ваш пост в :workspace.',
-        'button' => 'Открыть пост',
-        'heading' => 'Не удалось опубликовать пост',
-    ],
-    'post_at_risk' => [
-        'subject' => ':count пост под угрозой в :workspace|:count поста под угрозой в :workspace|:count постов под угрозой в :workspace',
-        'title' => 'Посты могут не опубликоваться',
-        'intro' => 'Следующие аккаунты в рабочем пространстве :workspace нужно переподключить, чтобы эти запланированные посты опубликовались:',
-        'reconnect_cta' => 'Переподключите эти аккаунты сейчас, чтобы не пропустить запланированные посты.',
-        'button' => 'Переподключить аккаунты',
-        'schedule' => '{1} :count post scheduled: :times UTC|[2,*] :count posts scheduled: :times UTC',
-        'heading' => 'Посты могут не опубликоваться',
-        'posts_label' => ':count запланированный пост: :times (:timezone)|:count запланированных поста: :times (:timezone)|:count запланированных постов: :times (:timezone)',
-    ],
-    'workspace_invite' => [
-        'subject' => 'Вас пригласили присоединиться к :workspace',
-        'title' => 'Вас пригласили присоединиться к :workspace',
-        'body' => 'You were invited to collaborate in the :account workspace.',
-        'role' => 'Вас пригласили как <strong>:role</strong>.',
-        'button' => 'Принять приглашение',
-        'preview' => 'Вас пригласили присоединиться к :workspace',
-        'heading' => 'Вас пригласили!',
-        'intro' => 'Вас пригласили к совместной работе в рабочем пространстве <strong>:workspace</strong>.',
-        'roles' => [
-            'admin' => 'Администратор',
-            'member' => 'Участник',
-            'needs_approval' => 'Участник (публикации требуют одобрения)',
-        ],
-        'expiry' => 'Приглашение действует 7 дней.',
-    ],
-    'layout' => [
-        'tagline' => 'Отправлено командой :brand',
-        'manage_notifications' => 'Управлять уведомлениями',
-        'signoff' => 'С уважением,',
-        'team' => 'Команда ai.ther',
-    ],
+
     'email_verification' => [
         'subject' => 'Подтвердите адрес электронной почты',
         'preview' => 'Подтвердите адрес электронной почты.',
@@ -119,6 +33,26 @@ return [
         'button' => 'Подтвердить адрес',
         'ignore' => 'Если вы не создавали аккаунт, просто проигнорируйте это письмо.',
     ],
+
+    'password_reset' => [
+        'subject' => 'Сбросьте пароль',
+        'preview' => 'Сбросьте пароль.',
+        'greeting' => 'Привет, :name!',
+        'body' => 'Мы получили запрос на сброс пароля. Нажмите кнопку, чтобы задать новый:',
+        'button' => 'Сбросить пароль',
+        'expiry' => 'Ссылка действует 60 минут. Если вы не запрашивали сброс, просто проигнорируйте это письмо.',
+    ],
+
+    'post_at_risk' => [
+        'subject' => ':count пост под угрозой в :workspace|:count поста под угрозой в :workspace|:count постов под угрозой в :workspace',
+        'title' => 'Посты могут не опубликоваться',
+        'heading' => 'Посты могут не опубликоваться',
+        'intro' => 'Следующие аккаунты в рабочем пространстве :workspace нужно переподключить, чтобы эти запланированные посты опубликовались:',
+        'posts_label' => ':count запланированный пост: :times (:timezone)|:count запланированных поста: :times (:timezone)|:count запланированных постов: :times (:timezone)',
+        'reconnect_cta' => 'Переподключите эти аккаунты сейчас, чтобы не пропустить запланированные посты.',
+        'button' => 'Переподключить аккаунты',
+    ],
+
     'post_note_added' => [
         'subject' => ':author добавил(а) заметку к публикации',
         'title' => 'Новая заметка от :author',
@@ -127,6 +61,19 @@ return [
         'post_title' => 'Публикация',
         'post_without_text' => 'В этой публикации пока нет текста.',
         'button' => 'Открыть заметку',
+        'mention_everyone' => 'все',
+        'mention_unknown' => 'неизвестный',
+    ],
+    'post_note_mentioned' => [
+        'subject' => ':author упомянул(а) вас в заметке',
+        'title' => ':author упомянул(а) вас',
+        'heading' => 'Вас упомянули в заметке',
+        'body' => ':author упомянул(а) вас в заметке к публикации в рабочем пространстве :workspace.',
+        'post_title' => 'Публикация',
+        'post_without_text' => 'В этой публикации пока нет текста.',
+        'button' => 'Открыть заметку',
+        'mention_everyone' => 'все',
+        'mention_unknown' => 'неизвестный',
     ],
     'post_approval_requested' => [
         'subject' => ':name просит одобрить публикацию',
@@ -141,6 +88,7 @@ return [
         'post_without_text' => 'У этой публикации пока нет текста.',
         'button' => 'Посмотреть публикации на одобрении',
     ],
+
     'post_approved' => [
         'subject' => ':name одобрил(а) вашу публикацию',
         'title' => 'Ваша публикация одобрена',
@@ -153,6 +101,7 @@ return [
         'publishing_now' => 'Публикуется сейчас',
         'button' => 'Посмотреть в очереди',
     ],
+
     'post_rejected' => [
         'subject' => ':name не одобрил(а) вашу публикацию',
         'title' => 'Ваша публикация не одобрена',
@@ -162,10 +111,31 @@ return [
         'channel' => 'Канал',
         'button' => 'Посмотреть в черновиках',
     ],
+
     'post_preview' => [
         'no_text' => 'Публикация без текста',
         'error' => 'Что произошло',
     ],
+
+    'post_publish_failed' => [
+        'subject' => 'Не удалось опубликовать пост в :workspace',
+        'title' => 'Не удалось опубликовать пост',
+        'preview' => 'Не удалось опубликовать пост',
+        'heading' => 'Не удалось опубликовать пост',
+        'body' => 'Не удалось опубликовать ваш пост в :workspace.',
+        'button' => 'Открыть пост',
+    ],
+
+    'post_published' => [
+        'subject' => 'Ваш пост опубликован в :workspace',
+        'title' => 'Ваш пост опубликован',
+        'preview' => 'Ваш пост успешно опубликован.',
+        'heading' => 'Ваш пост опубликован',
+        'body' => 'Ваш пост в рабочем пространстве :workspace успешно опубликован.',
+        'button' => 'Открыть в соцсети',
+        'open_in_app' => 'Открыть в ai.ther',
+    ],
+
     'webhook_paused' => [
         'subject' => 'Вебхук приостановлен: :endpoint',
         'title' => 'Вебхук приостановлен после повторных ошибок',
@@ -175,4 +145,30 @@ return [
         'next_steps' => 'Проверьте endpoint и включите его снова на странице вебхука.',
         'button' => 'Открыть вебхук',
     ],
+
+    'workspace_connections_disconnected' => [
+        'subject' => 'Нужно переподключить :count аккаунт в :workspace|Нужно переподключить :count аккаунта в :workspace|Нужно переподключить :count аккаунтов в :workspace',
+        'title' => 'Аккаунты требуют переподключения',
+        'heading' => 'Аккаунты требуют переподключения',
+        'intro' => 'Следующие социальные аккаунты в рабочем пространстве <strong>:workspace</strong> были отключены и требуют переподключения:',
+        'reasons_title' => 'Это могло произойти по следующим причинам:',
+        'reason_expired' => 'Истёк срок действия токенов доступа',
+        'reason_revoked' => 'Вы отозвали доступ ai.ther на платформе',
+        'reason_changed' => 'Платформа изменила требования к аутентификации',
+        'reconnect_cta' => 'Пожалуйста, переподключите эти аккаунты, чтобы продолжить планировать и публиковать посты.',
+        'button' => 'Переподключить аккаунты',
+    ],
+
+    'workspace_invite' => [
+        'subject' => 'Вас пригласили присоединиться к :workspace',
+        'title' => 'Вас пригласили присоединиться к :workspace',
+        'preview' => 'Вас пригласили присоединиться к :workspace',
+        'heading' => 'Вас пригласили!',
+        'intro' => 'Вас пригласили к совместной работе в рабочем пространстве <strong>:workspace</strong>.',
+        'role' => 'Вас пригласили как <strong>:role</strong>.',
+        'roles' => ['admin' => 'Администратор', 'member' => 'Участник', 'needs_approval' => 'Участник (публикации требуют одобрения)'],
+        'button' => 'Принять приглашение',
+        'expiry' => 'Приглашение действует 7 дней.',
+    ],
+
 ];

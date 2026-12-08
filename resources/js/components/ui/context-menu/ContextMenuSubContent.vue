@@ -22,7 +22,7 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits)
     v-bind="forwarded"
     :class="
       cn(
-        'motion-overlay bg-popover text-popover-foreground z-50 min-w-[140px] origin-(--reka-context-menu-content-transform-origin) overflow-hidden rounded-xl px-2 py-3 shadow-md dark:border dark:border-border',
+        'motion-overlay bg-popover text-popover-foreground z-50 min-w-[140px] origin-(--reka-context-menu-content-transform-origin) overflow-hidden rounded-xl border-2 border-brand-border px-2 py-3 shadow-md',
         props.class,
       )
     "

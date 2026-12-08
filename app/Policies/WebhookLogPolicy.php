@@ -14,6 +14,7 @@ class WebhookLogPolicy
     {
         return $webhookLog->webhook_id === $webhook->id
             && $webhook->workspace_id === $user->current_workspace_id
-            && $user->can('manageWebhooks', $user->currentWorkspace);
+            && $user->can('manageWebhooks', $user->currentWorkspace)
+            && ($user->currentWorkspace?->account?->canUseWebhooks() ?? (bool) config('trypost.self_hosted'));
     }
 }

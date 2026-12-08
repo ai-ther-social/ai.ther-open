@@ -1,10 +1,8 @@
 <script setup lang="ts">
 import { parseDate } from '@internationalized/date';
 import { IconCalendar } from '@tabler/icons-vue';
-import { useMediaQuery } from '@vueuse/core';
 import { computed, ref, watch } from 'vue';
 
-import { Button } from '@/components/ui/button';
 import { Calendar } from '@/components/ui/calendar';
 import {
     Popover,
@@ -18,11 +16,10 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
-import { useCalendarLocale } from '@/composables/useCalendarLocale';
+import { useCalendarLocale } from '@/composables/app/useCalendarLocale';
 import date from '@/date';
 import dayjs from '@/dayjs';
-
-const isCompact = useMediaQuery('(max-width: 480px)');
+import { cn } from '@/lib/utils';
 
 const props = defineProps({
     name: {
@@ -168,28 +165,33 @@ const displayText = computed(() => {
         return parsed.format(`LL ${date.timeToken()}`);
     }
 
-    return parsed.format(isCompact.value ? 'DD/MM/YYYY' : 'LL');
+    return parsed.format('LL');
 });
 </script>
 
 <template>
     <Popover v-model:open="popoverOpen">
         <PopoverTrigger as-child :disabled="disabled">
-            <Button
+            <button
                 :id="name"
                 type="button"
-                variant="outline"
-                class="w-full justify-between text-left font-medium"
-                :class="[{ 'text-foreground/60': !displayText }, $attrs.class]"
+                :data-testid="name ? `${name}-trigger` : undefined"
                 :disabled="disabled"
+                :class="
+                    cn(
+                        'flex h-8 w-full min-w-0 items-center justify-between gap-2 rounded-md border border-input bg-card px-2 py-1 text-start text-sm text-foreground transition-[color,box-shadow] outline-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50 data-[state=open]:border-ring dark:bg-input/30',
+                        !displayText && 'text-subtle-foreground',
+                        $attrs.class as string,
+                    )
+                "
             >
-                <span class="min-w-0 truncate">{{
+                <span class="truncate">{{
                     displayText ||
                     placeholder ||
                     $t('common.date_picker.select')
                 }}</span>
-                <IconCalendar class="size-4 shrink-0" />
-            </Button>
+                <IconCalendar class="size-4 shrink-0 text-muted-foreground" />
+            </button>
         </PopoverTrigger>
         <PopoverContent
             class="w-auto p-0"
@@ -210,8 +212,10 @@ const displayText = computed(() => {
                         v-model="selectedHour"
                         @update:model-value="onTimeChange"
                     >
-                        <SelectTrigger class="w-[80px]">
-                            <SelectValue placeholder="HH" />
+                        <SelectTrigger class="w-[96px]">
+                            <SelectValue placeholder="HH">{{
+                                date.formatHourOption(selectedHour)
+                            }}</SelectValue>
                         </SelectTrigger>
                         <SelectContent>
                             <SelectItem v-for="h in hours" :key="h" :value="h">

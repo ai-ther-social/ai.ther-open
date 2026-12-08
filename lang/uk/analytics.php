@@ -57,6 +57,7 @@ return [
         'posts' => 'Дописи',
         'total_followers' => 'Усього підписників',
         'total_posts' => 'Усього дописів',
+        'show_more_channels' => 'Показати ще :count канал|Показати ще :count канали|Показати ще :count каналів',
         'reactions' => 'Реакції',
         'comments' => 'Коментарі',
         'engagement_rate' => 'Рівень залученості',
@@ -97,19 +98,31 @@ return [
     'search_account' => 'Пошук акаунта…',
     'select_account' => 'Виберіть акаунт, щоб переглянути аналітику.',
     'no_data' => 'Дані аналітики недоступні.',
+
     'search_keywords' => [
         'title' => 'Пошукові запити',
         'estimated' => 'Google не розкриває точне число за цим запитом',
     ],
+
     'ranges' => [
         '7d' => '7 днів',
         '30d' => '30 днів',
+        '60d' => '60 днів',
+        '90d' => '90 днів',
         'mtd' => 'Поточний місяць',
         'custom' => 'Власний період',
         'versus' => 'vs :range',
         'versus_hint' => 'Зміни порівнюють цей період із періодом :range.',
         'label' => 'Період',
     ],
+
+    'pagination' => [
+        'label' => 'Пагінація',
+        'previous' => 'Попередня сторінка',
+        'next' => 'Наступна сторінка',
+        'page' => 'Сторінка :page',
+    ],
+
     'channel' => [
         'title' => 'Уся статистика',
         'page_title' => 'Insights · :channel',
@@ -122,12 +135,6 @@ return [
         'posts_count' => 'Публікації · :count',
         'no_posts' => 'За цей період немає опублікованих постів.',
         'columns' => 'Стовпці',
-        'pagination' => [
-            'label' => 'Пагінація',
-            'previous' => 'Попередня сторінка',
-            'next' => 'Наступна сторінка',
-            'page' => 'Сторінка :page',
-        ],
         'row' => [
             'actions' => 'Інші дії',
             'details' => 'Детальніше',
@@ -313,6 +320,7 @@ return [
             ],
         ],
     ],
+
     'metrics' => [
         'avg_view_duration' => 'Сер. тривалість перегляду (с)',
         'avg_view_percentage' => 'Сер. відсоток перегляду',
@@ -370,6 +378,7 @@ return [
         'food_orders' => 'Замовлення їжі',
         'food_menu_clicks' => 'Кліки по меню',
     ],
+
     'insights' => [
         'export' => [
             'button' => 'Експорт',
@@ -423,6 +432,11 @@ return [
         'caption_workspace' => ':metric у наших каналах: :value (:range) 📈',
         'caption_summary_workspace' => 'Наші цифри за :range 📈 :metrics',
         'caption_summary_channel' => 'Наші цифри в :channel за :range 📈 :metrics',
+        'caption_posting_activity' => [
+            'record_streak' => '🔥 Публікуємо :days поспіль — це наш найкращий результат! Дописів за останні 12 місяців: :posts.',
+            'on_streak' => '🔥 Публікуємо :days поспіль. Наш рекорд — :best. Дописів за останні 12 місяців: :posts.',
+            'no_streak' => '📅 Дописів за останні 12 місяців: :posts. Найдовша серія — :best поспіль.',
+        ],
         'export_failed' => 'Не вдалося створити зображення. Спробуйте ще раз.',
         'colors' => [
             'violet' => 'Фіолетовий',
@@ -443,5 +457,33 @@ return [
             'slate' => 'Сланцевий',
         ],
     ],
-    'no_accounts_description' => 'Connect a supported social account to bring reach, engagement, and audience growth into one view.',
+    'posting_activity' => [
+        'title' => 'Активність дописів',
+        'subtitle' => 'Останні 12 місяців',
+        'current_streak' => 'Поточна серія',
+        'best_streak' => 'Найдовша серія',
+        'total' => 'Дописи',
+        'days' => ':count дн.',
+        'less' => 'Менше',
+        'more' => 'Більше',
+        'posts_on_day' => '{0} Немає дописів|[1,*] Дописів: :count',
+        'about' => [
+            'current_streak' => 'Дні поспіль із дописами. Публікуйте хоча б раз на день, щоб не перервати серію.',
+            'best_streak' => 'Найбільше днів поспіль із дописами за останні 12 місяців.',
+            'total' => 'Усі дописи за останні 12 місяців, зокрема ті, що опубліковані не через ai.ther.',
+        ],
+    ],
+    'posting_streak' => [
+        'button' => 'Переглянути серію',
+        'title' => 'Тижнів поспіль: :count',
+        'top' => 'Топ :percent%',
+        'rank_tooltip' => 'Порівняно з іншими користувачами ai.ther',
+        'keep_going' => 'Чудово! Заплануйте допис на наступний тиждень, щоб не перервати серію.',
+        'post_this_week' => 'Цього тижня дописів ще не було. Заплануйте допис, щоб не перервати серію.',
+        'schedule' => 'Запланувати',
+        'share' => 'Поділитися серією',
+        'share_caption' => 'Публікую з ai.ther уже тижнів поспіль: :count!',
+        'image_weeks' => 'тиж.',
+        'image_tagline' => 'регулярних публікацій!',
+    ],
 ];

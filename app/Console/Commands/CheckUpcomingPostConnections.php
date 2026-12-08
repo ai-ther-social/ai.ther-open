@@ -32,7 +32,5 @@ class CheckUpcomingPostConnections extends Command
         foreach ($workspaceIds as $workspaceId) {
             VerifyUpcomingPostConnections::dispatch($workspaceId);
         }
-
-        $this->info(sprintf('Dispatched %d upcoming-post connection checks.', $workspaceIds->count()));
     }
 }

@@ -1,18 +1,30 @@
 <script setup lang="ts">
-import type { Component } from 'vue';
+import { computed, type Component } from 'vue';
 
-defineProps<{
+import { filled } from '@/lib/helpers';
+
+const props = defineProps<{
     title?: string;
     total?: number | null;
     icon?: Component;
+    description?: string;
 }>();
+
+/** The count shows after the title once there is something to count. */
+const hasTotal = computed((): boolean => {
+    if (!filled(props.total)) {
+        return false;
+    }
+
+    return props.total > 0;
+});
 </script>
 
 <template>
     <div class="flex min-w-0 items-center gap-2">
         <span
             v-if="icon"
-            class="flex size-[42px] shrink-0 items-center justify-center rounded-xl border border-border-strong bg-card text-foreground"
+            class="flex size-[42px] shrink-0 items-center justify-center rounded-xl border-2 border-brand-border bg-candy-butter text-foreground shadow-2xs"
             data-testid="header-icon"
             aria-hidden="true"
         >
@@ -23,18 +35,26 @@ defineProps<{
             <slot>
                 <h1
                     v-if="title"
-                    class="truncate font-heading text-xl leading-tight font-medium text-foreground"
+                    class="truncate font-heading text-2xl leading-tight font-semibold text-foreground"
                     data-testid="header-title"
                 >
                     {{ title }}
                     <span
-                        v-if="total != null && total > 0"
+                        v-if="hasTotal"
                         class="text-muted-foreground"
+                        data-testid="header-title-total"
                     >
                         ({{ total }})
                     </span>
                 </h1>
             </slot>
+            <p
+                v-if="filled(description)"
+                class="mt-1 text-sm text-muted-foreground"
+                data-testid="header-description"
+            >
+                {{ description }}
+            </p>
         </div>
     </div>
 </template>

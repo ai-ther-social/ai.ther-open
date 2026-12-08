@@ -77,22 +77,16 @@ return new class extends Migration
                 continue;
             }
 
-            // `post_platforms` is where destinations lived when this migration
-            // shipped; later versions carry the account on the post itself. Both
-            // are repointed when present so the merge is safe in either shape.
-            $repointed = Schema::hasTable('post_platforms')
-                ? DB::table('post_platforms')->whereIn('social_account_id', $ids)->update(['social_account_id' => $keepId])
-                : 0;
-            $repointedPosts = Schema::hasColumn('posts', 'social_account_id')
-                ? DB::table('posts')->whereIn('social_account_id', $ids)->update(['social_account_id' => $keepId])
-                : 0;
+            $repointed = DB::table('post_platforms')
+                ->whereIn('social_account_id', $ids)
+                ->update(['social_account_id' => $keepId]);
 
             $this->rewrittenAutomations = 0;
             $this->repointAutomations((string) $duplicate->workspace_id, $ids, $keepId);
 
             DB::table('social_accounts')->whereIn('id', $ids)->delete();
 
-            $dropped = Schema::hasTable('post_platforms') ? $this->dropRepeatedPostTargets($keepId) : 0;
+            $dropped = $this->dropRepeatedPostTargets($keepId);
 
             // Self-hosted installs run this unattended and it cannot be undone,
             // so leave enough behind to reconstruct what happened.
@@ -103,7 +97,6 @@ return new class extends Migration
                 'kept_id' => $keepId,
                 'dropped_ids' => $ids,
                 'post_platforms_repointed' => $repointed,
-                'posts_repointed' => $repointedPosts,
                 'post_platforms_deleted' => $dropped,
                 'automations_rewritten' => $this->rewrittenAutomations,
             ]);

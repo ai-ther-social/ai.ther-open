@@ -12,7 +12,7 @@ class TrackPostCreated
 {
     public function handle(PostCreated $event): void
     {
-        if (! PostHogService::shouldTrackOptional()) {
+        if (! PostHogService::isEnabled()) {
             return;
         }
 

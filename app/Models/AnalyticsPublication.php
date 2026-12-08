@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Enums\Analytics\FacebookMediaKey;
 use App\Enums\Analytics\PublicationAvailability;
 use App\Enums\Analytics\PublicationContentType;
 use App\Enums\Analytics\PublicationOrigin;
 use App\Enums\SocialAccount\Platform;
+use App\Observers\AnalyticsPublicationObserver;
 use Database\Factories\AnalyticsPublicationFactory;
+use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -16,6 +19,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+#[ObservedBy([AnalyticsPublicationObserver::class])]
 class AnalyticsPublication extends Model
 {
     /** @use HasFactory<AnalyticsPublicationFactory> */
@@ -90,5 +94,46 @@ class AnalyticsPublication extends Model
     public function scopeAvailable(Builder $query): Builder
     {
         return $query->where('availability', PublicationAvailability::Available);
+    }
+
+    /**
+     * Carrying one of `$mediaIds` as its Facebook video or photo; an empty list
+     * matches nothing.
+     *
+     * @param  list<string>  $mediaIds
+     */
+    public function scopeCarryingFacebookMedia(Builder $query, array $mediaIds): Builder
+    {
+        return $query->where(function (Builder $carrying) use ($mediaIds): void {
+            foreach (FacebookMediaKey::cases() as $key) {
+                $carrying->orWhereIn("provider_metadata->{$key->value}", $mediaIds);
+            }
+        });
+    }
+
+    /**
+     * The Facebook video or photo this publication carries, which TryPost may
+     * have saved as its post's id.
+     *
+     * @return list<string>
+     */
+    public function facebookMediaIds(): array
+    {
+        if ($this->platform !== Platform::Facebook) {
+            return [];
+        }
+
+        return collect(FacebookMediaKey::cases())
+            ->map(fn (FacebookMediaKey $key): mixed => data_get($this->provider_metadata, $key->value))
+            ->filter(fn (mixed $id): bool => is_string($id) && filled($id))
+            ->values()
+            ->all();
+    }
+
+    public function isLinkable(): bool
+    {
+        return $this->availability === PublicationAvailability::Available
+            && blank($this->post_id)
+            && blank($this->post_dismissed_at);
     }
 }

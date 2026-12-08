@@ -193,8 +193,6 @@ class TikTokCreatorInfo
             'creator_nickname' => data_get($data, 'creator_nickname'),
             'creator_username' => data_get($data, 'creator_username'),
             'creator_avatar_url' => data_get($data, 'creator_avatar_url'),
-            // Drop any level the publisher would reject, so the composer never
-            // offers a value TikTok has since added that we do not know.
             'privacy_level_options' => array_values(array_intersect(
                 (array) data_get($data, 'privacy_level_options', []),
                 PrivacyLevel::values(),

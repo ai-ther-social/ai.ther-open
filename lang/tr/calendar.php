@@ -23,6 +23,7 @@ return [
         'recurring' => 'Yinelenen',
         'publishing' => 'Yayınlanıyor',
         'published' => 'Yayınlandı',
+        'deleted' => 'Silindi',
         'failed' => 'Başarısız',
     ],
     'status' => [
@@ -77,5 +78,4 @@ return [
             'unqueued_suffix' => 'Kuyruktaki saat yeniden boş.',
         ],
     ],
-    'day' => 'Gün',
 ];

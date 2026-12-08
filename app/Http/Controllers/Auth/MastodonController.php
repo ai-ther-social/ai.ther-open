@@ -6,9 +6,8 @@ namespace App\Http\Controllers\Auth;
 
 use App\Enums\SocialAccount\Platform as SocialPlatform;
 use App\Exceptions\SocialAccount\ConnectFlowException;
-use App\Services\Http\HostResolver;
 use App\Services\Http\SafeHttpFetcher;
-use App\Services\Social\TokenRedactor;
+use App\Services\Social\Mastodon\MastodonApi;
 use App\Support\Social\PendingConnection;
 use Exception;
 use Illuminate\Http\RedirectResponse;
@@ -24,8 +23,6 @@ class MastodonController extends SocialController
 {
     protected SocialPlatform $platform = SocialPlatform::Mastodon;
 
-    private const SCOPES = 'read:accounts read:statuses write:statuses write:media';
-
     /**
      * The instance step, before the redirect to the instance's consent screen.
      */
@@ -39,7 +36,7 @@ class MastodonController extends SocialController
 
         $this->rememberConnectSession($request, $workspace);
 
-        return Inertia::render('accounts/MastodonConnect', [
+        return Inertia::render('app/accounts/MastodonConnect', [
             'errors' => session('errors')?->getBag('default')?->toArray() ?? [],
             'backUrl' => PendingConnection::current()?->returnUrl() ?? PendingConnection::defaultReturnUrl(),
         ]);
@@ -52,21 +49,18 @@ class MastodonController extends SocialController
     {
         $this->ensurePlatformEnabled();
 
-        $workspace = $request->user()->currentWorkspace;
-
-        $this->authorize('manageAccounts', $workspace);
-
         $request->validate([
-            'instance' => [
-                'required',
-                'url',
-                function (string $attribute, mixed $value, \Closure $fail): void {
-                    if (! $this->isSafeInstanceUrl((string) $value)) {
-                        $fail('The Mastodon instance must use a public HTTPS host.');
-                    }
-                },
-            ],
+            'instance' => 'required|url',
         ]);
+
+        $pending = $this->pendingForThisNetwork();
+
+        if ($pending === null) {
+            $workspace = $request->user()->currentWorkspace;
+            $this->authorize('manageAccounts', $workspace);
+        } else {
+            $workspace = $this->connectWorkspace($request);
+        }
 
         $instance = rtrim($request->instance, '/');
 
@@ -77,11 +71,19 @@ class MastodonController extends SocialController
         }
 
         try {
+            if ($pending === null) {
+                $this->rememberConnectSession($request, $workspace);
+            } elseif ($pending->requestedScopes() === null) {
+                PendingConnection::start($this->platform, $workspace, $pending->reconnectId(), $pending->returnPath(), $pending->isSwitchingAccount());
+            }
+
+            $scopes = $this->spaceSeparatedConsentScopes();
+
             // Register app on the instance
-            $appResponse = Http::post("{$instance}/api/v1/apps", [
+            $appResponse = Http::post(MastodonApi::url($instance, 'apps'), [
                 'client_name' => config('app.name'),
                 'redirect_uris' => route('app.social.mastodon.callback'),
-                'scopes' => self::SCOPES,
+                'scopes' => $scopes,
                 'website' => config('app.url'),
             ]);
 
@@ -89,7 +91,7 @@ class MastodonController extends SocialController
                 Log::error('Mastodon app registration failed', [
                     'instance' => $instance,
                     'status' => $appResponse->status(),
-                    'body' => TokenRedactor::redact($appResponse->body()),
+                    'body' => $appResponse->body(),
                 ]);
 
                 return back()->withErrors(['instance' => __('accounts.mastodon.instance_unreachable')]);
@@ -106,16 +108,12 @@ class MastodonController extends SocialController
                 'mastodon_oauth_state' => $state,
             ]);
 
-            if (PendingConnection::current()?->platform() !== $this->platform) {
-                $this->rememberConnectSession($request, $workspace);
-            }
-
             // Redirect to OAuth
             $params = http_build_query([
                 'client_id' => $app['client_id'],
                 'response_type' => 'code',
                 'redirect_uri' => route('app.social.mastodon.callback'),
-                'scope' => self::SCOPES,
+                'scope' => $scopes,
                 'state' => $state,
                 'force_login' => PendingConnection::current()?->isSwitchingAccount() ? 'true' : null,
             ]);
@@ -124,7 +122,7 @@ class MastodonController extends SocialController
         } catch (Exception $e) {
             Log::error('Mastodon connection error', [
                 'instance' => $instance,
-                'error' => TokenRedactor::redact($e->getMessage()),
+                'error' => $e->getMessage(),
             ]);
 
             return back()->withErrors(['instance' => __('accounts.mastodon.connection_error')]);
@@ -153,10 +151,8 @@ class MastodonController extends SocialController
         $this->clearMastodonSession();
         $workspace = $this->connectWorkspace($request);
 
-        if (! is_string($savedState)
-            || ! is_string($request->state)
-            || ! hash_equals($savedState, $request->state)) {
-            return $this->failConnection('invalid_state');
+        if ($request->state !== $savedState) {
+            throw new ConnectFlowException('invalid_state', $this->platform);
         }
 
         try {
@@ -172,7 +168,7 @@ class MastodonController extends SocialController
             if ($tokenResponse->failed()) {
                 Log::error('Mastodon token exchange failed', [
                     'status' => $tokenResponse->status(),
-                    'body' => TokenRedactor::redact($tokenResponse->body()),
+                    'body' => $tokenResponse->body(),
                 ]);
 
                 return $this->failConnection('failed_to_authenticate');
@@ -182,7 +178,7 @@ class MastodonController extends SocialController
             $accessToken = data_get($tokenData, 'access_token');
 
             $profileResponse = Http::withToken($accessToken)
-                ->get("{$instance}/api/v1/accounts/verify_credentials");
+                ->get(MastodonApi::url($instance, 'accounts/verify_credentials'));
 
             if ($profileResponse->failed()) {
                 return $this->failConnection('failed_to_get_profile');
@@ -190,7 +186,7 @@ class MastodonController extends SocialController
 
             $profile = $profileResponse->json();
 
-            $grantedScopes = $this->reportedScopes(data_get($tokenData, 'scope'), explode(' ', self::SCOPES));
+            $grantedScopes = $this->reportedScopes(data_get($tokenData, 'scope'));
 
             return $this->refusalForMissingPublishScopes($grantedScopes) ?? $this->offerIdentities($workspace, [
                 PendingConnection::identity(
@@ -217,8 +213,8 @@ class MastodonController extends SocialController
             ], $this->reconnectAccount($workspace));
         } catch (Exception $e) {
             Log::error('Mastodon callback error', [
-                'error' => TokenRedactor::redact($e->getMessage()),
-                'trace' => TokenRedactor::redact($e->getTraceAsString()),
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
             ]);
 
             return $this->failConnection('error_connecting');
@@ -236,46 +232,5 @@ class MastodonController extends SocialController
             'mastodon_client_secret',
             'mastodon_oauth_state',
         ]);
-    }
-
-    private function isSafeInstanceUrl(string $url): bool
-    {
-        $parts = parse_url($url);
-        $host = data_get($parts, 'host');
-
-        if (data_get($parts, 'scheme') !== 'https'
-            || ! is_string($host)
-            || $host === ''
-            || data_get($parts, 'user') !== null
-            || data_get($parts, 'pass') !== null) {
-            return false;
-        }
-
-        // Self-hosted installs may run their Mastodon on the same private network.
-        if ((bool) config('trypost.security.allow_private_network')) {
-            return true;
-        }
-
-        $ip = filter_var($host, FILTER_VALIDATE_IP);
-
-        $addresses = $ip !== false
-            ? [$ip]
-            : array_values(array_filter(app(HostResolver::class)->addresses($host), 'is_string'));
-
-        if ($addresses === [] && ($resolved = gethostbyname($host)) !== $host) {
-            $addresses = [$resolved];
-        }
-
-        if ($addresses === []) {
-            return false;
-        }
-
-        foreach ($addresses as $address) {
-            if (filter_var($address, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) === false) {
-                return false;
-            }
-        }
-
-        return true;
     }
 }

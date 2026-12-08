@@ -3,15 +3,27 @@
 declare(strict_types=1);
 
 return [
-    'back' => 'Geri',
     'beta' => 'Beta',
+
+    'back' => 'Geri',
+
+    'unsaved_changes' => [
+
+        'title' => 'Değişiklikler silinsin mi?',
+
+        'description' => 'Bu gönderideki değişiklikler kaydedilmedi. Şimdi çıkarsan kaybolacaklar.',
+
+        'discard' => 'Sil',
+
+    ],
+
     'confirm_modal' => [
         'type' => 'Yazın:',
         'to_confirm' => 'onaylamak için.',
         'copy_to_clipboard' => 'Panoya kopyala',
         'delete_keyword' => 'SİL',
-        'cannot_be_undone' => 'Bu işlem geri alınamaz.',
     ],
+
     'photo_upload' => [
         'upload' => 'Yükle',
         'uploading' => 'Yükleniyor...',
@@ -24,16 +36,20 @@ return [
         'crop_cancel' => 'İptal',
         'crop_error' => 'Bu görsel yüklenemedi. Başka bir dosya deneyin.',
     ],
+
     'timezone' => [
         'select' => 'Saat dilimi seç',
         'search' => 'Saat dilimi ara...',
         'empty' => 'Saat dilimi bulunamadı',
     ],
+
     'just_now' => 'Az önce',
+
     'date_picker' => [
         'label' => 'Tarih seçici',
         'select' => 'Tarih seç',
     ],
+
     'date_range_picker' => [
         'placeholder' => 'Bir tarih aralığı seçin',
         'today' => 'Bugün',
@@ -48,6 +64,7 @@ return [
         'year_to_date' => 'Yıl başından bugüne',
         'last_year' => 'Geçen yıl',
     ],
+
     'cancel' => 'İptal',
     'clear' => 'Temizle',
     'close' => 'Kapat',
@@ -56,11 +73,13 @@ return [
     'play' => 'Oynat',
     'loading' => 'Yükleniyor...',
     'loading_more' => 'Daha fazla yükleniyor...',
+
     'actions' => [
         'copy' => 'Kopyala',
         'copied' => 'Kopyalandı',
         'copy_failed' => 'Panoya kopyalanamadı',
     ],
+
     'media_lightbox' => [
         'title' => 'Medya önizlemesi',
         'previous' => 'Önceki',
@@ -70,10 +89,5 @@ return [
         'counter' => ':current / :total',
         'go_to' => ':number. öğeyi göster',
         'open' => 'Önizlemeyi aç',
-    ],
-    'unsaved_changes' => [
-        'title' => 'Değişiklikler silinsin mi?',
-        'description' => 'Bu gönderideki değişiklikler kaydedilmedi. Şimdi çıkarsan kaybolacaklar.',
-        'discard' => 'Sil',
     ],
 ];

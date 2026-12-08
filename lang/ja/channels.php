@@ -7,6 +7,8 @@ return [
     'description' => 'このワークスペースのチャンネルを管理します。',
     'connect' => 'チャンネルを接続',
     'settings' => 'チャンネル設定',
+    'manage' => 'チャンネルを管理',
+    'set_goal' => '投稿目標を設定',
     'publish' => '投稿する',
     'insights' => 'Insights',
     'new_post' => 'このチャンネルで新規投稿',
@@ -69,7 +71,7 @@ return [
         'help_media' => ':networkのメディア要件',
         'help_docs' => 'ai.therドキュメント',
         'connect' => ':networkを接続',
-        'signature' => 'ai.therのPaulo',
+        'signature' => 'ai.therのLuis',
         'features' => [
             'text' => 'テキスト',
             'image' => '画像',
@@ -170,6 +172,26 @@ return [
         'cancel' => 'キャンセル',
     ],
 
+    'list' => [
+        'search' => '名前、@ユーザー名、ネットワークで検索',
+        'networks' => 'ネットワーク',
+        'networks_search' => 'ネットワークを検索',
+        'no_networks' => 'ネットワークが見つかりません',
+        'columns' => [
+            'channel' => 'チャンネル',
+            'timezone' => 'タイムゾーン',
+            'posting_times' => '投稿時間',
+            'this_week' => '今週',
+        ],
+        'posting_times_per_week' => '週:count回',
+        'no_posting_times' => '投稿時間なし',
+        'no_results' => '検索に一致するチャンネルはありません。',
+        'connection_lost' => 'このチャンネルの接続が切れました',
+        'permissions_missing' => 'このチャンネルには新しい権限が必要です',
+        'settings' => '設定',
+        'more_actions' => 'その他の操作',
+    ],
+
     'settings_page' => [
         'subtitle' => 'チャンネル設定',
         'back' => 'チャンネルに戻る',
@@ -268,5 +290,25 @@ return [
         'blue' => '認証済み',
         'business' => '認証済み組織',
         'government' => '政府アカウント',
+    ],
+
+    'permissions' => [
+        'on_channel' => ':channel：:message',
+        'publish' => [
+            'message' => 'ai.therはまだこのチャンネルから:networkに公開できません。再接続して、ai.therに公開を許可してください。',
+            'member_message' => 'ai.therはまだこのチャンネルから:networkに公開できません。ワークスペースの管理者が再接続する必要があります。',
+        ],
+        'insights' => [
+            'message' => 'このチャンネルのインサイトを表示するには、再接続してai.therに:networkのインサイトの読み取りを許可してください。',
+            'member_message' => 'このチャンネルのインサイトを表示するには、ワークスペースの管理者が再接続する必要があります。',
+        ],
+        'thread_replies' => [
+            'message' => ':networkで返信を公開するには、このチャンネルを再接続してai.therに投稿を許可してください。',
+            'member_message' => ':networkで返信を公開するには、ワークスペースの管理者がこのチャンネルを再接続する必要があります。',
+        ],
+        'facebook_reel_cover' => [
+            'message' => ':networkのリールにカバーを追加するには、このチャンネルを再接続してai.therに設定を許可してください。',
+            'member_message' => ':networkのリールにカバーを追加するには、ワークスペースの管理者がこのチャンネルを再接続する必要があります。',
+        ],
     ],
 ];

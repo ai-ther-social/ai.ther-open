@@ -17,44 +17,39 @@ return [
         'content' => 'المحتوى',
         'created_at' => 'تاريخ الإنشاء',
     ],
-    'row_actions' => 'إجراءات التوقيع',
+
     'actions' => [
         'edit' => 'تعديل التوقيع',
-        'delete' => 'حذف التوقيع',
+        'delete' => 'حذف',
+        'settings' => 'الإعدادات',
     ],
+
     'create' => [
         'title' => 'إنشاء توقيع',
         'description' => 'احفظ النص الذي تضيفه كثيرًا إلى منشوراتك، مثل الوسوم أو الروابط أو التوقيع.',
         'name' => 'الاسم',
         'name_placeholder' => 'مثال: التسويق، السفر، توقيع العلامة التجارية',
         'content' => 'المحتوى',
-        'content_placeholder' => '#marketing #socialmedia
-اعرف المزيد: https://yourbrand.com',
+        'content_placeholder' => "#marketing #socialmedia\nاعرف المزيد: https://yourbrand.com",
         'submit' => 'إنشاء توقيع',
         'submitting' => 'جارٍ الإنشاء...',
-        'content_hint' => 'وسوم، روابط، مقدمات مخصصة، توقيعات — أي شيء تضيفه إلى المنشورات.',
     ],
+
     'edit' => [
         'title' => 'تعديل التوقيع',
         'description' => 'غيّر اسم هذا التوقيع أو النص الذي يضيفه إلى منشوراتك.',
         'name' => 'الاسم',
         'name_placeholder' => 'مثال: التسويق، السفر، توقيع العلامة التجارية',
         'content' => 'المحتوى',
-        'content_placeholder' => '#marketing #socialmedia
-اعرف المزيد: https://yourbrand.com',
+        'content_placeholder' => "#marketing #socialmedia\nاعرف المزيد: https://yourbrand.com",
         'submit' => 'حفظ التغييرات',
         'submitting' => 'جارٍ الحفظ...',
-        'content_hint' => 'وسوم، روابط، مقدمات مخصصة، توقيعات — أي شيء تضيفه إلى المنشورات.',
     ],
+
     'delete' => [
         'title' => 'حذف التوقيع',
         'description' => 'هل أنت متأكد من رغبتك في حذف هذا التوقيع؟ لا يمكن التراجع عن هذا الإجراء.',
         'confirm' => 'حذف',
         'cancel' => 'إلغاء',
-    ],
-    'flash' => [
-        'created' => 'تم إنشاء التوقيع.',
-        'updated' => 'تم تحديث التوقيع.',
-        'deleted' => 'تم حذف التوقيع.',
     ],
 ];

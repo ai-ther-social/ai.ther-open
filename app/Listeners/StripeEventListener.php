@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Listeners;
 
 use App\Actions\Offer\RedeemOffer;
-use App\Enums\Post\Status as PostStatus;
 use App\Enums\PostHog\BillingEvent;
 use App\Jobs\PostHog\TrackBilling;
 use App\Jobs\PostHog\TrackCheckoutCompleted;
@@ -14,46 +13,24 @@ use App\Jobs\PostHog\TrackTrialConverted;
 use App\Jobs\PostHog\TrackTrialStarted;
 use App\Models\Account;
 use App\Models\Plan;
-use App\Models\Post;
 use App\Services\PostHogService;
-use App\Services\Social\TokenRedactor;
-use App\Support\Billing\AnnualCheckout;
 use App\Support\Billing\ConfigureSubscriptionCheckout;
-use App\Support\Billing\PublicationQuota;
 use App\Support\Billing\StripeValue;
 use App\Support\Billing\SubscriptionPlanSync;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Laravel\Cashier\Cashier;
 use Laravel\Cashier\Events\WebhookHandled;
-use Laravel\Cashier\Events\WebhookReceived;
 use Stripe\Event as StripeEvent;
 use Stripe\Subscription as StripeSubscription;
 use Throwable;
 
 class StripeEventListener
 {
-    public function handle(WebhookHandled|WebhookReceived $event): void
+    public function handle(WebhookHandled $event): void
     {
-        $type = data_get($event->payload, 'type');
-
-        if (in_array($type, ['checkout.session.completed', 'checkout.session.async_payment_succeeded', 'checkout.session.async_payment_failed', 'checkout.session.expired'], true)
-            && data_get($event->payload, 'data.object.metadata.annual_payment_id')) {
-            app(AnnualCheckout::class)->fulfill(data_get($event->payload, 'data.object', []), $type);
-
-            return;
-        }
-
-        if ($type === 'charge.refunded') {
-            app(AnnualCheckout::class)->refund(data_get($event->payload, 'data.object', []));
-
-            return;
-        }
-
-        $eventId = data_get($event->payload, 'id');
-
         try {
-            if ($this->alreadyProcessed($eventId)) {
+            if ($this->alreadyProcessed(data_get($event->payload, 'id'))) {
                 return;
             }
 
@@ -78,17 +55,10 @@ class StripeEventListener
                 default => null,
             };
         } catch (Throwable $e) {
-            if ($eventId) {
-                Cache::forget("stripe_webhook_event:{$eventId}");
-            }
-
-            Log::error('Stripe webhook processing failed', [
-                'event_id' => $eventId,
-                'event_type' => data_get($event->payload, 'type'),
-                'error' => TokenRedactor::redact($e->getMessage()),
+            Log::error("Stripe webhook error: {$e->getMessage()}", [
+                'exception' => $e,
+                'payload' => $event->payload,
             ]);
-
-            throw $e;
         }
     }
 
@@ -104,13 +74,7 @@ class StripeEventListener
         $previousPlan = $account->plan?->name;
         $convertsTrialWithoutCard = $this->convertsTrialWithoutCard($account, $payload);
 
-        if ($plan = $this->resolvePlanFromSubscriptionItems($payload, $account)) {
-            $account->update([
-                'plan_id' => $plan->id,
-                'trial_ends_at' => null,
-            ]);
-        }
-
+        $this->syncPlanFromSubscription($account, $payload);
         $this->recordFirstPayment($account, $payload);
         $this->redeemOffer($account, $payload);
 
@@ -128,30 +92,9 @@ class StripeEventListener
         $previousPlan = $account->plan?->name;
         $convertsTrialWithoutCard = $this->convertsTrialWithoutCard($account, $payload);
 
-        $this->syncPaymentGracePeriod($account, $payload);
-
-        if ($plan = $this->resolvePlanFromSubscriptionItems($payload, $account)) {
-            $attributes = ['plan_id' => $plan->id];
-
-            if ($account->pending_plan_id === $plan->id) {
-                $attributes += [
-                    'pending_plan_id' => null,
-                    'pending_plan_effective_at' => null,
-                    'stripe_plan_schedule_id' => null,
-                ];
-            }
-
-            $account->update($attributes);
-        }
-
+        $this->syncPlanFromSubscription($account, $payload);
         $this->recordFirstPayment($account, $payload);
         $this->redeemOffer($account, $payload);
-
-        $status = $this->currentStatus($payload);
-
-        if ($status === 'canceled' || ($status === 'unpaid' && $account->requiresPaymentRecovery())) {
-            $this->pauseFuturePosts($account);
-        }
 
         TrackBilling::dispatchIf(PostHogService::shouldTrack(), (string) $account->id, BillingEvent::Updated, $payload, $previousPlan);
         TrackTrialConverted::dispatchIf(PostHogService::shouldTrack() && (($this->convertedFromTrial($payload) && $this->isNowActive($payload)) || $convertsTrialWithoutCard), (string) $account->id, $payload);
@@ -168,8 +111,10 @@ class StripeEventListener
         }
 
         $previousPlan = $account->plan?->name;
-        $account->update(['payment_grace_ends_at' => null]);
-        $this->pauseFuturePosts($account);
+
+        if (filled($account->plan_id) && ! $account->onGenericTrial()) {
+            $account->update(['plan_id' => null]);
+        }
 
         TrackBilling::dispatchIf(
             PostHogService::shouldTrack() && $this->claimCancellation($payload),
@@ -194,48 +139,12 @@ class StripeEventListener
         return blank($subscriptionId) || Cache::add("posthog:subscription_cancelled:{$subscriptionId}", true, now()->addDays(30));
     }
 
-    private function pauseFuturePosts(Account $account): void
-    {
-        Post::query()
-            ->whereHas('workspace', fn ($query) => $query->where('account_id', $account->id))
-            ->where('status', PostStatus::Scheduled)
-            ->each(function (Post $post): void {
-                app(PublicationQuota::class)->releaseReserved($post);
-                $post->update([
-                    'status' => PostStatus::Draft,
-                    'scheduled_at' => null,
-                ]);
-            });
-    }
-
     /**
-     * @param  array<string, mixed>  $payload
-     */
-    private function syncPaymentGracePeriod(Account $account, array $payload): void
-    {
-        $status = $this->currentStatus($payload);
-
-        if (in_array($status, ['past_due', 'unpaid'], true)) {
-            if (! $account->payment_grace_ends_at) {
-                $account->update([
-                    'payment_grace_ends_at' => now()->addDays(
-                        max(0, (int) config('trypost.billing.payment_grace_days', 3))
-                    ),
-                ]);
-            }
-
-            return;
-        }
-
-        if (in_array($status, ['active', 'trialing'], true) && $account->payment_grace_ends_at) {
-            $account->update(['payment_grace_ends_at' => null]);
-        }
-    }
-
-    /**
-     * Claim the event before processing, so duplicate deliveries do not repeat
-     * side effects. A failed claim is released and the exception is propagated
-     * to Stripe for a retry instead of acknowledging an incomplete update.
+     * Stripe redelivers the same event id on a timeout/non-2xx response (and
+     * it can otherwise reach us more than once, e.g. a duplicated local
+     * forwarding setup). Cache::add is atomic, so only the first delivery of
+     * a given event id returns false here — every side effect further down
+     * (plan_id updates, PostHog dispatches) only ever runs once per event.
      */
     private function alreadyProcessed(?string $eventId): bool
     {
@@ -244,53 +153,6 @@ class StripeEventListener
         }
 
         return ! Cache::add("stripe_webhook_event:{$eventId}", true, now()->addDay());
-    }
-
-    /**
-     * A subscription created during a trial without a card the account took
-     * from an offer (`Account::subscribedDuringTrialWithoutCard()`) turns
-     * active: on created, or when an incomplete one is paid. The conversion is
-     * claimed atomically per subscription, so its created and updated webhooks
-     * handled at the same time count it once.
-     *
-     * @param  array<string, mixed>  $payload
-     */
-    private function resolvePlanFromSubscriptionItems(array $payload, Account $account): ?Plan
-    {
-        $priceIds = collect(data_get($payload, 'data.object.items.data', []))
-            ->pluck('price.id')
-            ->filter()
-            ->all();
-
-        if (empty($priceIds)) {
-            return null;
-        }
-
-        $plan = Plan::forStripePrices($priceIds)->first();
-
-        if (! $plan) {
-            Log::warning('Stripe webhook: no matching plan found in subscription items', [
-                'account_id' => $account->id,
-                'price_ids' => $priceIds,
-            ]);
-        }
-
-        return $plan;
-    }
-
-    /**
-     * The first time a subscription is active the account has been charged:
-     * kept on the account because Cashier clears `trial_ends_at` on delete.
-     *
-     * @param  array<string, mixed>  $payload
-     */
-    private function recordFirstPayment(Account $account, array $payload): void
-    {
-        if (! $this->isNowActive($payload) || filled($account->first_paid_at)) {
-            return;
-        }
-
-        Account::withoutTimestamps(fn (): bool => $account->forceFill(['first_paid_at' => now()])->saveQuietly());
     }
 
     /**
@@ -327,6 +189,71 @@ class StripeEventListener
             data_get($payload, 'type') === StripeEvent::TYPE_CUSTOMER_SUBSCRIPTION_CREATED
             || data_get($payload, 'data.previous_attributes.status') === StripeSubscription::STATUS_INCOMPLETE
         );
+    }
+
+    /**
+     * The first time a subscription is active the account has been charged:
+     * kept on the account because Cashier clears `trial_ends_at` on delete.
+     *
+     * @param  array<string, mixed>  $payload
+     */
+    private function recordFirstPayment(Account $account, array $payload): void
+    {
+        if (! $this->isNowActive($payload) || filled($account->first_paid_at)) {
+            return;
+        }
+
+        Account::withoutTimestamps(fn (): bool => $account->forceFill(['first_paid_at' => now()])->saveQuietly());
+    }
+
+    /**
+     * @param  array<string, mixed>  $payload
+     */
+    private function syncPlanFromSubscription(Account $account, array $payload): void
+    {
+        $status = $this->currentStatus($payload);
+
+        if (SubscriptionPlanSync::allows($status)) {
+            $plan = $this->resolvePlanFromSubscriptionItems($payload, $account);
+
+            if ($plan === null) {
+                return;
+            }
+
+            $account->update(['plan_id' => $plan->id]);
+
+            return;
+        }
+
+        if (SubscriptionPlanSync::clears($status) && filled($account->plan_id) && ! $account->onGenericTrial()) {
+            $account->update(['plan_id' => null]);
+        }
+    }
+
+    /**
+     * @param  array<string, mixed>  $payload
+     */
+    private function resolvePlanFromSubscriptionItems(array $payload, Account $account): ?Plan
+    {
+        $priceIds = collect(data_get($payload, 'data.object.items.data', []))
+            ->pluck('price.id')
+            ->filter()
+            ->all();
+
+        if (empty($priceIds)) {
+            return null;
+        }
+
+        $plan = Plan::forStripePrices($priceIds)->first();
+
+        if (! $plan) {
+            Log::warning('Stripe webhook: no matching plan found in subscription items', [
+                'account_id' => $account->id,
+                'price_ids' => $priceIds,
+            ]);
+        }
+
+        return $plan;
     }
 
     /**

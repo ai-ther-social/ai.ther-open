@@ -27,7 +27,7 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits)
       data-slot="context-menu-content"
       v-bind="{ ...$attrs, ...forwarded }"
       :class="cn(
-        'motion-overlay bg-popover text-popover-foreground z-50 max-h-(--reka-context-menu-content-available-height) min-w-[140px] overflow-x-hidden overflow-y-auto rounded-xl px-2 py-3 shadow-md dark:border dark:border-border',
+        'motion-overlay bg-popover text-popover-foreground z-50 max-h-(--reka-context-menu-content-available-height) min-w-[140px] overflow-x-hidden overflow-y-auto rounded-xl border-2 border-brand-border px-2 py-3 shadow-md',
         props.class,
       )"
     >

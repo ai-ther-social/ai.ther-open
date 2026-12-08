@@ -1,59 +1,39 @@
 <x-main>
-    <div class="bg-zinc-50 font-sans sm:px-4">
-        <table align="center">
-            <tr>
-                <td class="w-[552px] max-w-full">
-                    <x-header />
+  <x-message authenticated="true">
+    <x-heading>
+      @{{ __('mail.account_disconnected.heading') }}
+    </x-heading>
 
-                    <table class="w-full">
-                        <tr>
-                            <td
-                                class="rounded bg-white p-12 text-base text-zinc-700 shadow-sm sm:px-6"
-                            >
-                                <h1
-                                    class="m-0 mb-6 text-2xl font-semibold text-black sm:leading-8"
-                                >
-                                    Account Disconnected
-                                </h1>
+    <p class="m-0 leading-6">
+      {!! __('mail.account_disconnected.intro', ['workspace' => '<strong>'.e($workspaceName).'</strong>']) !!}
+    </p>
 
-                                <p class="m-0 leading-6">
-                                    Your
-                                    <strong>@{{ $platformName }}</strong>
-                                    account
-                                    <strong>@{{ $accountName }}</strong> has
-                                    been disconnected from the
-                                    <strong>@{{ $workspaceName }}</strong>
-                                    workspace.
-                                </p>
+    <table role="presentation" class="w-full mt-6">
+      <tr>
+        <td class="rounded-xl border border-solid border-border p-5 sm:p-4">
+          <x-channel-identity platform="$account->platform" account-name="$account->accountDisplayName()" />
+        </td>
+      </tr>
+    </table>
 
-                                <p class="m-0 mt-4 leading-6">
-                                    This may have happened because:
-                                </p>
+    <p class="m-0 mt-4 leading-6">
+      @{{ __('mail.account_disconnected.reasons_title') }}
+    </p>
 
-                                <ul class="m-0 mt-2 pl-5 leading-6">
-                                    <li>Your access token expired</li>
-                                    <li>You revoked access to ai.ther</li>
-                                    <li>There was an authentication error</li>
-                                </ul>
+    <x-list>
+      <li>@{{ __('mail.account_disconnected.reason_expired') }}</li>
+      <li>@{{ __('mail.account_disconnected.reason_revoked') }}</li>
+      <li>@{{ __('mail.account_disconnected.reason_error') }}</li>
+    </x-list>
 
-                                <p class="m-0 mt-4 leading-6">
-                                    Please reconnect your account to continue
-                                    scheduling and publishing posts.
-                                </p>
+    <p class="m-0 mt-4 leading-6">
+      @{{ __('mail.account_disconnected.reconnect_cta') }}
+    </p>
 
-                                <x-spacer height="24px" />
+    <x-spacer height="24px" />
 
-                                <div class="flex items-center justify-center">
-                                    <x-button href="@{{ $url }}">
-                                        Reconnect Account &rarr;
-                                    </x-button>
-                                </div>
-                            </td>
-                        </tr>
-                    </table>
-                    <x-footer-authenticated />
-                </td>
-            </tr>
-        </table>
-    </div>
+    <x-button href="@{{ $url }}">
+      @{{ __('mail.account_disconnected.button') }}
+    </x-button>
+  </x-message>
 </x-main>

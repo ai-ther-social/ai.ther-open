@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Auth;
 
 use App\Enums\SocialAccount\Platform as SocialPlatform;
+use App\Exceptions\SocialAccount\ConnectFlowException;
 use App\Services\Social\TokenRedactor;
 use App\Support\Social\PendingConnection;
 use Exception;
@@ -18,12 +19,6 @@ use Symfony\Component\HttpFoundation\Response;
 class ThreadsController extends SocialController
 {
     protected SocialPlatform $platform = SocialPlatform::Threads;
-
-    protected array $scopes = [
-        'threads_basic',
-        'threads_content_publish',
-        'threads_manage_insights',
-    ];
 
     public function connect(Request $request): Response
     {
@@ -41,7 +36,7 @@ class ThreadsController extends SocialController
         $params = http_build_query([
             'client_id' => config('services.threads.client_id'),
             'redirect_uri' => config('services.threads.redirect'),
-            'scope' => implode(',', $this->scopes),
+            'scope' => $this->commaSeparatedConsentScopes(),
             'response_type' => 'code',
             'state' => $state,
         ]);
@@ -55,10 +50,8 @@ class ThreadsController extends SocialController
         session()->forget('threads_oauth_state');
         $workspace = $this->connectWorkspace($request);
 
-        if (! is_string($savedState)
-            || ! is_string($request->state)
-            || ! hash_equals($savedState, $request->state)) {
-            return $this->failConnection('invalid_state');
+        if ($request->state !== $savedState) {
+            throw new ConnectFlowException('invalid_state', $this->platform);
         }
 
         try {
@@ -115,7 +108,7 @@ class ThreadsController extends SocialController
 
             if ($profileResponse->failed()) {
                 Log::error('Threads profile fetch failed', [
-                    'body' => TokenRedactor::redact($profileResponse->body()),
+                    'body' => $profileResponse->body(),
                 ]);
                 throw new Exception('Failed to fetch profile');
             }
@@ -142,8 +135,8 @@ class ThreadsController extends SocialController
             ], $this->reconnectAccount($workspace));
         } catch (Exception $e) {
             Log::error('Threads OAuth Error', [
-                'error' => TokenRedactor::redact($e->getMessage()),
-                'trace' => TokenRedactor::redact($e->getTraceAsString()),
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
             ]);
 
             return $this->failConnection('error_connecting');
@@ -165,7 +158,6 @@ class ThreadsController extends SocialController
 
         return $this->reportedScopes(
             $response?->successful() ? $response->json('data.scopes') : null,
-            $this->scopes,
         );
     }
 }

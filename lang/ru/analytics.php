@@ -57,6 +57,7 @@ return [
         'posts' => 'Публикации',
         'total_followers' => 'Всего подписчиков',
         'total_posts' => 'Всего публикаций',
+        'show_more_channels' => 'Показать ещё :count канал|Показать ещё :count канала|Показать ещё :count каналов',
         'reactions' => 'Реакции',
         'comments' => 'Комментарии',
         'engagement_rate' => 'Уровень вовлечённости',
@@ -97,19 +98,31 @@ return [
     'search_account' => 'Поиск аккаунта…',
     'select_account' => 'Выберите аккаунт, чтобы посмотреть аналитику.',
     'no_data' => 'Данные аналитики отсутствуют.',
+
     'search_keywords' => [
         'title' => 'Поисковые запросы',
         'estimated' => 'Google не раскрывает точное число по этому запросу',
     ],
+
     'ranges' => [
         '7d' => '7 дней',
         '30d' => '30 дней',
+        '60d' => '60 дней',
+        '90d' => '90 дней',
         'mtd' => 'Текущий месяц',
         'custom' => 'Свой период',
         'versus' => 'vs :range',
         'versus_hint' => 'Изменения сравнивают этот период с периодом :range.',
         'label' => 'Период',
     ],
+
+    'pagination' => [
+        'label' => 'Пагинация',
+        'previous' => 'Предыдущая страница',
+        'next' => 'Следующая страница',
+        'page' => 'Страница :page',
+    ],
+
     'channel' => [
         'title' => 'Вся статистика',
         'page_title' => 'Insights · :channel',
@@ -122,12 +135,6 @@ return [
         'posts_count' => 'Публикации · :count',
         'no_posts' => 'За этот период нет опубликованных постов.',
         'columns' => 'Столбцы',
-        'pagination' => [
-            'label' => 'Пагинация',
-            'previous' => 'Предыдущая страница',
-            'next' => 'Следующая страница',
-            'page' => 'Страница :page',
-        ],
         'row' => [
             'actions' => 'Другие действия',
             'details' => 'Подробнее',
@@ -313,6 +320,7 @@ return [
             ],
         ],
     ],
+
     'metrics' => [
         'avg_view_duration' => 'Средняя длительность просмотра (с)',
         'avg_view_percentage' => 'Средний процент просмотра',
@@ -370,6 +378,7 @@ return [
         'food_orders' => 'Заказы еды',
         'food_menu_clicks' => 'Клики по меню',
     ],
+
     'insights' => [
         'export' => [
             'button' => 'Экспорт',
@@ -423,6 +432,11 @@ return [
         'caption_workspace' => ':metric в наших каналах: :value (:range) 📈',
         'caption_summary_workspace' => 'Наши цифры за :range 📈 :metrics',
         'caption_summary_channel' => 'Наши цифры в :channel за :range 📈 :metrics',
+        'caption_posting_activity' => [
+            'record_streak' => '🔥 Публикуем :days подряд — это наш лучший результат! Публикаций за последние 12 месяцев: :posts.',
+            'on_streak' => '🔥 Публикуем :days подряд. Наш рекорд — :best. Публикаций за последние 12 месяцев: :posts.',
+            'no_streak' => '📅 Публикаций за последние 12 месяцев: :posts. Самая длинная серия — :best подряд.',
+        ],
         'export_failed' => 'Не удалось создать изображение. Попробуйте ещё раз.',
         'colors' => [
             'violet' => 'Фиолетовый',
@@ -443,5 +457,33 @@ return [
             'slate' => 'Сланцевый',
         ],
     ],
-    'no_accounts_description' => 'Connect a supported social account to bring reach, engagement, and audience growth into one view.',
+    'posting_activity' => [
+        'title' => 'Активность публикаций',
+        'subtitle' => 'Последние 12 месяцев',
+        'current_streak' => 'Текущая серия',
+        'best_streak' => 'Самая длинная серия',
+        'total' => 'Публикации',
+        'days' => ':count дн.',
+        'less' => 'Меньше',
+        'more' => 'Больше',
+        'posts_on_day' => '{0} Нет публикаций|[1,*] Публикаций: :count',
+        'about' => [
+            'current_streak' => 'Дни подряд с публикациями. Публикуйте хотя бы раз в день, чтобы не прервать серию.',
+            'best_streak' => 'Больше всего дней подряд с публикациями за последние 12 месяцев.',
+            'total' => 'Все публикации за последние 12 месяцев, включая сделанные не через ai.ther.',
+        ],
+    ],
+    'posting_streak' => [
+        'button' => 'Посмотреть серию',
+        'title' => 'Недель подряд: :count',
+        'top' => 'Топ :percent%',
+        'rank_tooltip' => 'По сравнению с другими пользователями ai.ther',
+        'keep_going' => 'Отлично! Запланируйте публикацию на следующую неделю, чтобы не прервать серию.',
+        'post_this_week' => 'На этой неделе публикаций ещё не было. Запланируйте публикацию, чтобы не прервать серию.',
+        'schedule' => 'Запланировать',
+        'share' => 'Поделиться серией',
+        'share_caption' => 'Публикую с ai.ther уже недель подряд: :count!',
+        'image_weeks' => 'нед.',
+        'image_tagline' => 'регулярных публикаций!',
+    ],
 ];

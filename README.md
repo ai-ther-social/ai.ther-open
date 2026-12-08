@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="public/images/aither/logo.svg" alt="ai.ther" width="190">
+  <img src="public/images/aither/logo.svg" alt="ai.ther" width="220">
 </p>
 
-<h1 align="center">The open-source social media scheduler built for AI agents</h1>
+<h1 align="center">Open-source social media scheduler built for humans and AI agents.</h1>
 
 <p align="center">
   Let your AI agents create, schedule and publish posts to every network through MCP or the REST API,<br/>
@@ -10,53 +10,36 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/ai-ther-social/ai.ther-open/blob/main/LICENSE.md"><img src="https://img.shields.io/badge/license-AGPL--3.0-7c3aed?style=flat-square&labelColor=0a0a0a" alt="License"></a>
+  <a href="https://github.com/ai-ther-social/ai.ther-open/stargazers"><img src="https://img.shields.io/github/stars/ai-ther-social/ai.ther?style=flat-square&color=7c3aed&labelColor=0a0a0a" alt="Stars"></a>
+  <a href="https://github.com/ai-ther-social/ai.ther-open/blob/ai.ther/LICENSE.md"><img src="https://img.shields.io/badge/license-AGPL--3.0-7c3aed?style=flat-square&labelColor=0a0a0a" alt="License"></a>
+  <a href="https://github.com/ai-ther-social/ai.ther-open/releases"><img src="https://img.shields.io/github/v/release/ai-ther-social/ai.ther?style=flat-square&color=7c3aed&labelColor=0a0a0a" alt="Release"></a>
 </p>
 
 <p align="center">
-  <a href="https://ai.ther.social"><b>Try ai.ther</b></a> &nbsp;&bull;&nbsp;
+  <a href="https://ai.ther.social"><b>Try ai.ther Cloud</b></a> &nbsp;&bull;&nbsp;
   <a href="https://ther.social">Website</a> &nbsp;&bull;&nbsp;
-  <a href="https://github.com/ai-ther-social/ai.ther-open">Source code</a>
+  <a href="CHANGELOG.md">Changelog</a> &nbsp;&bull;&nbsp;
+  <a href="https://github.com/ai-ther-social/ai.ther-open/discussions">Community</a>
 </p>
 
 <p align="center">
-  <img src="public/images/github/hero.png" alt="ai.ther — plan, write, and publish from one calendar" width="100%">
+  <img src="public/images/github/calendar.png" alt="ai.ther calendar with a month of posts across eight channels" width="100%">
 </p>
 
 ---
 
 ## Two ways to post, one place to run it
 
-|  |  |
-| --- | --- |
-| 📅&nbsp; **One calendar, every network** | Plan a month at a glance, drag any post to a new slot, and publish natively to 12 platforms. No redirects, no "finish in the mobile app." |
-| ✨&nbsp; **An AI copilot that knows your brand** | Captions, hooks, full drafts, and multi-slide carousels in your tone, voice, and colors. It reads your brand profile on every generation. |
-| 🤖&nbsp; **Built for AI agents** | A first-class MCP server and REST API. Claude, Cursor, ChatGPT, or your own scripts can draft, schedule, and publish for you. |
-| ⚙️&nbsp; **Automations that run themselves** | A visual workflow builder: triggers, conditions, RSS, webhooks, and AI generation, all server-side. Set it once, let it post. |
-| 🗂️&nbsp; **Made for many clients** | Workspaces, roles, and approval flows so an agency or freelancer can run a roster of brands without the spreadsheets. |
+Most posts on ai.ther are no longer written by hand. They come from AI agents and scripts. The rest come from teams who still want a great editor, a calendar and someone to approve before anything goes live. ai.ther is built for both.
 
 ### 🤖 For AI agents: MCP and REST API
 
-|  |  |
-| --- | --- |
-| **Visual calendar** | Month, week, and day views. Drag and drop to reschedule across networks. |
-| **Multi-platform composer** | Write once, then tailor the preview per network in parallel. |
-| **AI generate &amp; review** | Draft from a prompt, get inline feedback before you publish. |
-| **AI carousel builder** | Prompt to a multi-slide carousel with images, on-brand. |
-| **Brand profile** | Tone, voice, language, and colors applied to every AI call. |
-| **Automations** | Schedule / RSS triggers, conditions, publish steps, and webhooks. |
-| **Asset library** | Reusable workspace media, plus Unsplash and Giphy search built in. |
-| **Signatures &amp; labels** | Reusable hashtag and CTA blocks, color-coded post tags. |
-| **Team collaboration** | Owner / Admin / Member roles, comments with @mentions on drafts. |
-| **Workspaces** | Isolate each brand, client, or project in its own space. |
-| **REST API + MCP** | Full programmatic control; AI assistants integrate natively. |
-| **Native analytics** | Per-account reach and engagement across every connected platform. |
-| **Multi-language** | English, Ukrainian, Spanish, Portuguese, French, German, Italian, Dutch, Polish, Greek, Japanese, Korean, Chinese, Russian, Turkish, and Arabic. |
+Connect Claude, ChatGPT, Cursor or any MCP client and ask in plain words:
 
 > *"Write a week of posts about our spring tours for Instagram, LinkedIn and X, add them to each channel's queue and show me the Instagram insights for last month."*
 
-- **MCP server** with 80+ tools: posts, media, queues, ideas, labels, signatures, analytics and more. [Connect your assistant &rarr;](https://docs.trypost.it/ai/introduction)
-- **REST API** for your own scripts and automations: create posts in batch, upload media, read metrics, receive webhooks. [API reference &rarr;](https://docs.trypost.it/api-reference/introduction)
+- **MCP server** with 80+ tools: posts, media, queues, ideas, labels, signatures, analytics and more.
+- **REST API** for your own scripts and automations: create posts in batch, upload media, read metrics, receive webhooks.
 - Everything the app can do, your agent can do. Same rules, same limits, same approvals.
 
 ### ✍️ For teams: the web app
@@ -66,29 +49,24 @@
 - **Approvals**: members who need a review send posts for approval, and admins approve or reject in one click. Built for agencies running many brands.
 - **Workspaces** to keep every client or brand apart, with its own channels, members and settings.
 
-| | |
-| --- | --- |
-| ☁️&nbsp; **Cloud** | The fastest way in. We host, update, and scale it for you. [Start at ai.ther.social &rarr;](https://ai.ther.social) |
-| 🛠️&nbsp; **Self-host** | Free forever, your servers, your data. Clone this repository and run the included Compose stack. |
-| 🤖&nbsp; **Drive it with AI** | Connect Claude, Cursor, or ChatGPT over MCP. |
-
-### MCP endpoint
-
-Configure new clients with `https://ai.ther.social/mcp/ai-ther`.
+## A closer look
 
 <p align="center">
   <img src="public/images/github/queue.png" alt="A channel queue with scheduled posts and labels" width="100%">
   <br/><sub><b>Queues.</b> Set each channel's posting times once. New posts take the next free slot.</sub>
 </p>
 
-ai.ther is open source on purpose. Self-host it and your posts, drafts, and metrics stay on your infrastructure, under a license that is yours to keep. No seat tax, no feature gates, no vendor deciding when to lock you out. Read every line, fork it, and ship it. When you would rather not run servers, the same product is one click away on [ai.ther.social](https://ai.ther.social).
+<p align="center">
+  <img src="public/images/github/ideas.png" alt="Ideas board in dark mode with cards in To Do, In Progress and Done" width="100%">
+  <br/><sub><b>Ideas board, in dark mode.</b> Collect ideas, move them through your stages and turn them into posts.</sub>
+</p>
 
 <p align="center">
   <img src="public/images/github/insights.png" alt="Channel insights compared with the previous period" width="100%">
   <br/><sub><b>Insights.</b> Followers, reach and engagement per channel and per post, compared with the previous period.</sub>
 </p>
 
-Contributions of any size are welcome. Pick an [issue](https://github.com/ai-ther-social/ai.ther-open/issues), open a discussion, or open a PR with what you would like to see.
+## Supported networks
 
 Every post is published natively through each network's official API. No reminders, no "finish in the mobile app".
 
@@ -112,7 +90,7 @@ Every post is published natively through each network's official API. No reminde
 
 ## Everything else you get
 
-- **Repurpose**: videos you post outside TryPost are copied to your other networks automatically.
+- **Repurpose**: videos you post outside ai.ther are copied to your other networks automatically.
 - **Media sources**: upload from your device, Unsplash, Google Drive, Google Photos and Canva.
 - **Signatures and labels**: reusable hashtag and CTA blocks, color-coded labels to filter the calendar.
 - **Notes**: leave feedback on a post and the rest of the team gets an email.
@@ -121,38 +99,23 @@ Every post is published natively through each network's official API. No reminde
 
 ## Open source, with every feature
 
-TryPost is open source under AGPL-3.0. You can self-host it on your own servers and keep your posts, drafts and metrics on your infrastructure. The self-hosted version has every feature of TryPost Cloud: no paid tiers, no locked features.
+ai.ther is open source under AGPL-3.0. You can self-host it on your own servers and keep your posts, drafts and metrics on your infrastructure. The self-hosted version has every feature of ai.ther Cloud: no paid tiers, no locked features.
 
-If you would rather not run servers, [TryPost Cloud](https://trypost.it) is the same product, hosted and updated for you.
-
-## Built by Paulo Castellano
-
-<img src="public/images/github/paulo.png" width="96" align="left" alt="Paulo Castellano">
-
-Hi, I'm Paulo, and I build TryPost in the open. Follow me for what is coming next to TryPost.
-
-<a href="https://www.linkedin.com/in/paulocastellano"><img src="public/images/github/follow-linkedin.png" height="44" alt="Follow Paulo on LinkedIn"></a>&nbsp;
-<a href="https://x.com/paulocastellano"><img src="public/images/github/follow-x.png" height="44" alt="Follow Paulo on X"></a>
-
-<br clear="left"/>
+If you would rather not run servers, [ai.ther Cloud](https://ai.ther.social) (also at [ther.social](https://ther.social)) is the same product, hosted and updated for you.
 
 ## Community and contributing
 
-- **Questions or ideas?** Join the [Discord](https://trypost.it/discord) or open a [Discussion](https://github.com/trypostit/trypost/discussions).
-- **Found a bug?** Open an [issue](https://github.com/trypostit/trypost/issues).
+- **Questions or ideas?** Open a [Discussion](https://github.com/ai-ther-social/ai.ther-open/discussions) or visit [ther.social](https://ther.social).
+- **Found a bug?** Open an [issue](https://github.com/ai-ther-social/ai.ther-open/issues).
 - **Want to help?** Pull requests of any size are welcome.
 
-Short on time? A ⭐ is the best way to help. It puts TryPost in front of more people.
+Short on time? A ⭐ is the best way to help. It puts ai.ther in front of more people.
 
-## License
+## Credits & License
 
-[GNU Affero General Public License v3.0](LICENSE.md). Use, modify, fork, self-host, and redistribute, including commercially. If you run a modified version as a network service, make your changes available to its users (AGPL §13).
+ai.ther is built on top of [TryPost](https://github.com/trypostit/trypost) and its contributors, and is licensed under the [GNU Affero General Public License v3.0](LICENSE.md).
 
----
-
-<p align="center">
-  Built in the open. <a href="https://github.com/ai-ther-social/ai.ther-open">View ai.ther on GitHub</a> and tell a friend.
-</p>
+You can use, modify, fork, self-host and redistribute this software, including commercially. If you run a modified version as a network service, you must make your changes available to its users (AGPL §13).
 
 ## Open mirror
 

@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import ComparedRange from '@/components/analytics/ComparedRange.vue';
-import InfoTip from '@/components/analytics/workspace/InfoTip.vue';
+import ComparedRange from '@/components/app/analytics/ComparedRange.vue';
+import InfoTip from '@/components/app/analytics/workspace/InfoTip.vue';
 import date from '@/date';
 import type { WorkspaceAnalyticsReport } from '@/types/analytics';
 
@@ -20,7 +20,7 @@ defineProps<{
 
 <template>
     <section
-        class="min-w-0 overflow-hidden rounded-xl border border-border bg-card"
+        class="min-w-0 overflow-hidden rounded-xl border-2 border-brand-border bg-card shadow-sm"
         data-testid="analytics-section"
     >
         <div

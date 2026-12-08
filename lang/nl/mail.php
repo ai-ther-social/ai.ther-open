@@ -3,56 +3,18 @@
 declare(strict_types=1);
 
 return [
-    'mentioned' => [
-        'subject' => ':name heeft je genoemd op ai.ther',
-        'title' => ':name heeft je genoemd',
-        'intro' => ':name heeft je genoemd in een reactie op een post.',
-        'cta' => 'Reactie bekijken',
-        'body' => ':name left a mention for you next to a post.',
+
+    'layout' => [
+        'tagline' => 'Verzonden door het :brand-team',
+        'manage_notifications' => 'Meldingen beheren',
+        'signoff' => 'Met vriendelijke groet,',
+        'team' => 'Het ai.ther-team',
     ],
-    'workspace_connections_disconnected' => [
-        'subject' => '{1} :count account moet opnieuw worden gekoppeld in :workspace|[2,*] :count accounts moeten opnieuw worden gekoppeld in :workspace',
-        'title' => 'Accounts moeten opnieuw worden gekoppeld',
-        'intro' => 'De volgende social accounts in je workspace <strong>:workspace</strong> zijn losgekoppeld en moeten opnieuw worden gekoppeld:',
-        'reasons_title' => 'Dit kan gebeurd zijn omdat:',
-        'reason_expired' => 'Toegangstokens zijn verlopen',
-        'reason_revoked' => 'Je hebt de toegang van ai.ther op het platform ingetrokken',
-        'reason_changed' => 'Het platform heeft zijn authenticatievereisten gewijzigd',
-        'reconnect_cta' => 'Koppel deze accounts opnieuw om posts te blijven plannen en publiceren.',
-        'button' => 'Accounts opnieuw koppelen',
-        'heading' => 'Accounts moeten opnieuw worden gekoppeld',
-    ],
-    'brand' => [
-        'messenger' => 'message delivered',
-        'manage_notifications' => 'Manage notifications',
-        'footer' => '© :year ai.ther. Your social publishing flow, in one place.',
-    ],
-    'verification' => [
-        'subject' => 'Verify your email address',
-        'title' => 'Confirm your place in ai.ther',
-        'preview' => 'Verify your email to continue to your selected plan.',
-        'greeting' => 'Hi, :name.',
-        'body' => 'Confirm this email address so we can keep your account secure and take you to the next step.',
-        'button' => 'Verify email',
-        'ignore' => 'If you did not create an ai.ther account, you can ignore this message.',
-    ],
-    'password_reset' => [
-        'subject' => 'Stel je wachtwoord opnieuw in',
-        'title' => 'Create a new password',
-        'preview' => 'Stel je wachtwoord opnieuw in.',
-        'greeting' => 'Hallo :name,',
-        'body' => 'We hebben een verzoek ontvangen om je wachtwoord opnieuw in te stellen. Klik op de knop om een nieuw wachtwoord te maken:',
-        'button' => 'Wachtwoord opnieuw instellen',
-        'ignore' => 'If you did not request this change, no action is needed.',
-        'expiry' => 'Deze link verloopt over 60 minuten. Als je hier niet om hebt gevraagd, kun je deze e-mail negeren.',
-    ],
+
     'account_disconnected' => [
         'subject' => 'Je :platform-account in :workspace moet opnieuw worden verbonden',
         'title' => 'Je :platform-account moet opnieuw worden verbonden',
         'preview' => 'Verbind je :platform-account in :workspace opnieuw om posts te blijven inplannen.',
-        'body' => 'The :platform account :account was disconnected from the :workspace workspace.',
-        'note' => 'Scheduled posts for this account may not publish until the connection is restored.',
-        'button' => 'Account opnieuw verbinden',
         'heading' => 'Account losgekoppeld',
         'intro' => 'Het onderstaande account is losgekoppeld van de werkruimte :workspace.',
         'reasons_title' => 'Dit kan zijn gebeurd omdat:',
@@ -60,57 +22,9 @@ return [
         'reason_revoked' => 'Je hebt de toegang van ai.ther ingetrokken',
         'reason_error' => 'Er was een authenticatiefout',
         'reconnect_cta' => 'Verbind je account opnieuw om te blijven inplannen en publiceren.',
+        'button' => 'Account opnieuw verbinden',
     ],
-    'post_published' => [
-        'subject' => 'Je post is gepubliceerd in :workspace',
-        'title' => 'Je post is gepubliceerd',
-        'preview' => 'Je post is succesvol gepubliceerd.',
-        'body' => 'Je post in de werkruimte :workspace is succesvol gepubliceerd.',
-        'view' => 'View post',
-        'button' => 'Bekijk op social media',
-        'heading' => 'Je post is gepubliceerd',
-        'open_in_app' => 'Open in ai.ther',
-    ],
-    'post_publish_failed' => [
-        'subject' => 'Je post in :workspace kon niet worden gepubliceerd',
-        'title' => 'Je post kon niet worden gepubliceerd',
-        'preview' => 'Je post kon niet worden gepubliceerd',
-        'body' => 'Je bericht in :workspace kon niet worden gepubliceerd.',
-        'button' => 'Post bekijken',
-        'heading' => 'Je post kon niet worden gepubliceerd',
-    ],
-    'post_at_risk' => [
-        'subject' => '{1} :count post loopt risico in :workspace|[0,*] :count posts lopen risico in :workspace',
-        'title' => 'Posts kunnen mislukken',
-        'intro' => 'De volgende accounts in de werkruimte :workspace moeten opnieuw worden verbonden voordat deze ingeplande posts kunnen worden gepubliceerd:',
-        'reconnect_cta' => 'Verbind deze accounts nu opnieuw zodat je ingeplande posts niet worden gemist.',
-        'button' => 'Accounts opnieuw verbinden',
-        'schedule' => '{1} :count post scheduled: :times UTC|[2,*] :count posts scheduled: :times UTC',
-        'heading' => 'Posts kunnen mislukken',
-        'posts_label' => '{1} :count post ingepland: :times (:timezone)|[0,*] :count posts ingepland: :times (:timezone)',
-    ],
-    'workspace_invite' => [
-        'subject' => 'Je bent uitgenodigd voor :workspace',
-        'title' => 'Je bent uitgenodigd voor :workspace',
-        'body' => 'You were invited to collaborate in the :account workspace.',
-        'role' => 'Je bent uitgenodigd als <strong>:role</strong>.',
-        'button' => 'Uitnodiging accepteren',
-        'preview' => 'Je bent uitgenodigd voor :workspace',
-        'heading' => 'Je bent uitgenodigd!',
-        'intro' => 'Je bent uitgenodigd om samen te werken in de werkruimte <strong>:workspace</strong>.',
-        'roles' => [
-            'admin' => 'Beheerder',
-            'member' => 'Lid',
-            'needs_approval' => 'Lid (berichten vereisen goedkeuring)',
-        ],
-        'expiry' => 'Deze uitnodiging verloopt over 7 dagen.',
-    ],
-    'layout' => [
-        'tagline' => 'Verzonden door het :brand-team',
-        'manage_notifications' => 'Meldingen beheren',
-        'signoff' => 'Met vriendelijke groet,',
-        'team' => 'Het ai.ther-team',
-    ],
+
     'email_verification' => [
         'subject' => 'Bevestig je e-mailadres',
         'preview' => 'Bevestig je e-mailadres.',
@@ -119,6 +33,26 @@ return [
         'button' => 'E-mailadres bevestigen',
         'ignore' => 'Als je geen account hebt aangemaakt, kun je deze e-mail negeren.',
     ],
+
+    'password_reset' => [
+        'subject' => 'Stel je wachtwoord opnieuw in',
+        'preview' => 'Stel je wachtwoord opnieuw in.',
+        'greeting' => 'Hallo :name,',
+        'body' => 'We hebben een verzoek ontvangen om je wachtwoord opnieuw in te stellen. Klik op de knop om een nieuw wachtwoord te maken:',
+        'button' => 'Wachtwoord opnieuw instellen',
+        'expiry' => 'Deze link verloopt over 60 minuten. Als je hier niet om hebt gevraagd, kun je deze e-mail negeren.',
+    ],
+
+    'post_at_risk' => [
+        'subject' => '{1} :count post loopt risico in :workspace|[0,*] :count posts lopen risico in :workspace',
+        'title' => 'Posts kunnen mislukken',
+        'heading' => 'Posts kunnen mislukken',
+        'intro' => 'De volgende accounts in de werkruimte :workspace moeten opnieuw worden verbonden voordat deze ingeplande posts kunnen worden gepubliceerd:',
+        'posts_label' => '{1} :count post ingepland: :times (:timezone)|[0,*] :count posts ingepland: :times (:timezone)',
+        'reconnect_cta' => 'Verbind deze accounts nu opnieuw zodat je ingeplande posts niet worden gemist.',
+        'button' => 'Accounts opnieuw verbinden',
+    ],
+
     'post_note_added' => [
         'subject' => ':author heeft een notitie aan een bericht toegevoegd',
         'title' => 'Nieuwe notitie van :author',
@@ -127,6 +61,19 @@ return [
         'post_title' => 'Bericht',
         'post_without_text' => 'Dit bericht heeft nog geen tekst.',
         'button' => 'Notitie bekijken',
+        'mention_everyone' => 'iedereen',
+        'mention_unknown' => 'onbekend',
+    ],
+    'post_note_mentioned' => [
+        'subject' => ':author heeft je genoemd in een notitie',
+        'title' => ':author heeft je genoemd',
+        'heading' => 'Je bent genoemd in een notitie',
+        'body' => ':author heeft je genoemd in een notitie bij een bericht in de workspace :workspace.',
+        'post_title' => 'Bericht',
+        'post_without_text' => 'Dit bericht heeft nog geen tekst.',
+        'button' => 'Notitie bekijken',
+        'mention_everyone' => 'iedereen',
+        'mention_unknown' => 'onbekend',
     ],
     'post_approval_requested' => [
         'subject' => ':name vraagt je een bericht goed te keuren',
@@ -141,6 +88,7 @@ return [
         'post_without_text' => 'Dit bericht heeft nog geen tekst.',
         'button' => 'Berichten bekijken die op goedkeuring wachten',
     ],
+
     'post_approved' => [
         'subject' => ':name heeft je bericht goedgekeurd',
         'title' => 'Je bericht is goedgekeurd',
@@ -153,6 +101,7 @@ return [
         'publishing_now' => 'Wordt nu gepubliceerd',
         'button' => 'Bekijken in de wachtrij',
     ],
+
     'post_rejected' => [
         'subject' => ':name heeft je bericht niet goedgekeurd',
         'title' => 'Je bericht is niet goedgekeurd',
@@ -162,10 +111,31 @@ return [
         'channel' => 'Kanaal',
         'button' => 'Bekijken in concepten',
     ],
+
     'post_preview' => [
         'no_text' => 'Bericht zonder tekst',
         'error' => 'Wat er misging',
     ],
+
+    'post_publish_failed' => [
+        'subject' => 'Je post in :workspace kon niet worden gepubliceerd',
+        'title' => 'Je post kon niet worden gepubliceerd',
+        'preview' => 'Je post kon niet worden gepubliceerd',
+        'heading' => 'Je post kon niet worden gepubliceerd',
+        'body' => 'Je bericht in :workspace kon niet worden gepubliceerd.',
+        'button' => 'Post bekijken',
+    ],
+
+    'post_published' => [
+        'subject' => 'Je post is gepubliceerd in :workspace',
+        'title' => 'Je post is gepubliceerd',
+        'preview' => 'Je post is succesvol gepubliceerd.',
+        'heading' => 'Je post is gepubliceerd',
+        'body' => 'Je post in de werkruimte :workspace is succesvol gepubliceerd.',
+        'button' => 'Bekijk op social media',
+        'open_in_app' => 'Open in ai.ther',
+    ],
+
     'webhook_paused' => [
         'subject' => 'Webhook gepauzeerd: :endpoint',
         'title' => 'Webhook gepauzeerd na herhaalde fouten',
@@ -175,4 +145,30 @@ return [
         'next_steps' => 'Controleer het endpoint en schakel het weer in op de webhookdetailpagina.',
         'button' => 'Webhook bekijken',
     ],
+
+    'workspace_connections_disconnected' => [
+        'subject' => '{1} :count account moet opnieuw worden gekoppeld in :workspace|[0,*] :count accounts moeten opnieuw worden gekoppeld in :workspace',
+        'title' => 'Accounts moeten opnieuw worden gekoppeld',
+        'heading' => 'Accounts moeten opnieuw worden gekoppeld',
+        'intro' => 'De volgende social accounts in je workspace <strong>:workspace</strong> zijn losgekoppeld en moeten opnieuw worden gekoppeld:',
+        'reasons_title' => 'Dit kan gebeurd zijn omdat:',
+        'reason_expired' => 'Toegangstokens zijn verlopen',
+        'reason_revoked' => 'Je hebt de toegang van ai.ther op het platform ingetrokken',
+        'reason_changed' => 'Het platform heeft zijn authenticatievereisten gewijzigd',
+        'reconnect_cta' => 'Koppel deze accounts opnieuw om posts te blijven plannen en publiceren.',
+        'button' => 'Accounts opnieuw koppelen',
+    ],
+
+    'workspace_invite' => [
+        'subject' => 'Je bent uitgenodigd voor :workspace',
+        'title' => 'Je bent uitgenodigd voor :workspace',
+        'preview' => 'Je bent uitgenodigd voor :workspace',
+        'heading' => 'Je bent uitgenodigd!',
+        'intro' => 'Je bent uitgenodigd om samen te werken in de werkruimte <strong>:workspace</strong>.',
+        'role' => 'Je bent uitgenodigd als <strong>:role</strong>.',
+        'roles' => ['admin' => 'Beheerder', 'member' => 'Lid', 'needs_approval' => 'Lid (berichten vereisen goedkeuring)'],
+        'button' => 'Uitnodiging accepteren',
+        'expiry' => 'Deze uitnodiging verloopt over 7 dagen.',
+    ],
+
 ];

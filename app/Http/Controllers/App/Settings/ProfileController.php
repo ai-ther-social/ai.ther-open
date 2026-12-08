@@ -7,20 +7,19 @@ namespace App\Http\Controllers\App\Settings;
 use App\Actions\Auth\ListActiveSessions;
 use App\Actions\Auth\ListConnectedAccounts;
 use App\Actions\User\DeleteUser;
-use App\Actions\User\ExportUserData;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\App\Settings\ProfileDeleteRequest;
 use App\Http\Requests\App\Settings\ProfileUpdateRequest;
+use App\Http\Requests\App\Settings\UpdateLanguageRequest;
+use App\Http\Requests\App\Settings\UploadPhotoRequest;
 use App\Jobs\PostHog\SyncUser;
 use App\Services\PostHogService;
 use App\Support\Auth\PasswordRequirements;
-use App\Support\LocaleCookie;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
-use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ProfileController extends Controller
 {
@@ -28,23 +27,13 @@ class ProfileController extends Controller
     {
         $user = $request->user();
 
-        return Inertia::render('settings/profile/Profile', [
+        return Inertia::render('app/settings/profile/Profile', [
+            'tab' => $request->string('tab')->toString(),
             'mustVerifyEmail' => $user instanceof MustVerifyEmail,
             'hasPassword' => (bool) $user->password,
             'passwordRequirements' => PasswordRequirements::checklist(),
             'connectedAccounts' => ListConnectedAccounts::execute($user),
             'sessions' => ListActiveSessions::execute($user, $request->session()->getId()),
-        ]);
-    }
-
-    public function exportData(Request $request): StreamedResponse
-    {
-        $data = ExportUserData::execute($request->user());
-
-        return response()->streamDownload(function () use ($data): void {
-            echo json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
-        }, 'personal-data-export.json', [
-            'Content-Type' => 'application/json; charset=UTF-8',
         ]);
     }
 
@@ -64,12 +53,8 @@ class ProfileController extends Controller
         return to_route('app.profile.edit');
     }
 
-    public function uploadPhoto(Request $request): RedirectResponse
+    public function uploadPhoto(UploadPhotoRequest $request): RedirectResponse
     {
-        $request->validate([
-            'photo' => ['required', 'image', 'max:2048'],
-        ]);
-
         $user = $request->user();
         $user->clearMediaCollection('avatar');
         $user->addMedia($request->file('photo'), 'avatar');
@@ -93,28 +78,15 @@ class ProfileController extends Controller
         return back();
     }
 
-    public function updateLanguage(Request $request): RedirectResponse
+    public function updateLanguage(UpdateLanguageRequest $request): RedirectResponse
     {
-        $request->validate([
-            'locale' => ['required', 'string', 'in:'.implode(',', array_keys(config('languages.available')))],
-        ]);
+        $request->user()->update(['locale' => $request->validated('locale')]);
 
-        $locale = $request->string('locale')->toString();
-
-        // The cookie drives the UI; the column drives transactional e-mails.
-        // Persisting both here keeps them from drifting apart (the switcher
-        // used to write only the cookie, so e-mails kept the stale locale).
-        if ($user = $request->user()) {
-            $user->update(['locale' => $locale]);
-
-            SyncUser::dispatchIf(PostHogService::isEnabled(), (string) $user->id);
+        if (PostHogService::shouldTrack()) {
+            SyncUser::dispatch((string) $request->user()->id);
         }
 
-        return LocaleCookie::attach(
-            back(),
-            $request,
-            $locale,
-        );
+        return back();
     }
 
     public function destroy(ProfileDeleteRequest $request): RedirectResponse
@@ -126,8 +98,6 @@ class ProfileController extends Controller
             return to_route('app.profile.edit');
         }
 
-        // The account is gone and the user is now a guest; send them to the
-        // public landing rather than into the auth-protected /app.
-        return redirect('/');
+        return redirect()->route('login');
     }
 }

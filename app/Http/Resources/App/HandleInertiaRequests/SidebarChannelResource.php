@@ -21,8 +21,6 @@ class SidebarChannelResource
             ->withCount(['posts as scheduled_posts_count' => fn (Builder $query) => $query
                 ->where('workspace_id', $workspace->id)
                 ->where('status', PostStatus::Scheduled)])
-            ->orderBy('position')
-            ->orderBy('id')
             ->get()
             ->map(fn (SocialAccount $account): array => [
                 'id' => $account->id,

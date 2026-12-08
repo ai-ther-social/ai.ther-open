@@ -17,6 +17,9 @@ return [
 
     'name' => env('APP_NAME', 'ai.ther'),
 
+    'source_url' => env('APP_SOURCE_URL', 'https://github.com/ther-social/ai.ther'),
+    'license_url' => env('APP_LICENSE_URL', 'https://github.com/ther-social/ai.ther/blob/main/LICENSE'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Environment
@@ -56,10 +59,6 @@ return [
 
     'url' => env('APP_URL', 'https://ai.ther.social'),
 
-    'source_url' => env('SOURCE_URL', 'https://github.com/ai-ther-social/ai.ther-open'),
-
-    'license_url' => env('LICENSE_URL', 'https://www.gnu.org/licenses/agpl-3.0.html'),
-
     /*
     |--------------------------------------------------------------------------
     | Webhook URL
@@ -97,7 +96,7 @@ return [
     |
     */
 
-    'locale' => env('APP_LOCALE', 'en'),
+    'locale' => env('APP_LOCALE', 'pt-BR'),
 
     'fallback_locale' => env('APP_FALLBACK_LOCALE', 'en'),
 

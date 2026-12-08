@@ -34,6 +34,7 @@ class ApiKeyController extends Controller
     {
         $workspace = $request->user()->currentWorkspace;
         $this->authorize('manageTeam', $workspace);
+        abort_unless($workspace->account?->canUseApiKeys() ?? (bool) config('trypost.self_hosted'), Response::HTTP_FORBIDDEN);
 
         $created = CreateApiKey::execute(
             $request->user(),
@@ -49,11 +50,13 @@ class ApiKeyController extends Controller
 
     public function destroy(Request $request, string $tokenId): JsonResponse
     {
-        $this->authorize('manageTeam', $request->user()->currentWorkspace);
+        $workspace = $request->user()->currentWorkspace;
+        $this->authorize('manageTeam', $workspace);
+        abort_unless($workspace->account?->canUseApiKeys() ?? (bool) config('trypost.self_hosted'), Response::HTTP_FORBIDDEN);
 
         $token = AccessToken::where('id', $tokenId)
             ->where('user_id', $request->user()->id)
-            ->where('workspace_id', $request->user()->currentWorkspace->id)
+            ->where('workspace_id', $workspace->id)
             ->personalAccessApiKey()
             ->first();
 

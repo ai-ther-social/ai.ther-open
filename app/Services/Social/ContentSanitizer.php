@@ -7,6 +7,7 @@ namespace App\Services\Social;
 use App\Enums\SocialAccount\Platform;
 use App\Models\Post;
 use App\Support\LinkTlds;
+use Illuminate\Support\Str;
 
 class ContentSanitizer
 {
@@ -24,23 +25,9 @@ class ContentSanitizer
      */
     private const LINK_PATTERN = '~(^|[^\p{L}\p{N}\p{M}_@/.])((?:https?://(?:[^\s/@]+@)?)?(?:www\.)?)((?:[\p{L}\p{N}](?:[\p{L}\p{N}\p{M}-]*[\p{L}\p{N}\p{M}])?\.)+([\p{L}\p{N}\p{M}-]{2,63}))(?![\p{L}\p{N}\p{M}-])((?:/\S*)?)~iu';
 
-    /**
-     * The element names a post stored by the former rich editor can carry, as a
-     * regex alternation. The obsolete ones are listed too: content written years
-     * ago still has to lose its markup, and one name left out would publish a
-     * tag as literal text.
-     */
-    private const HTML_ELEMENT_NAMES = 'a|abbr|acronym|address|applet|area|article|aside|audio|b|base|basefont|bdi|bdo|big|blockquote|body|br|button|canvas|caption|center|cite|code|col|colgroup|data|datalist|dd|del|details|dfn|dialog|dir|div|dl|dt|em|embed|fieldset|figcaption|figure|font|footer|form|frame|frameset|h[1-6]|head|header|hgroup|hr|html|i|iframe|img|input|ins|kbd|label|legend|li|link|main|map|mark|marquee|menu|meta|meter|nav|noframes|noscript|object|ol|optgroup|option|output|p|param|picture|pre|progress|q|rp|rt|ruby|s|samp|script|section|select|slot|small|source|span|strike|strong|style|sub|summary|sup|table|tbody|td|template|textarea|tfoot|th|thead|time|title|tr|track|tt|u|ul|var|video|wbr|xmp';
+    private const TAG_BODY = '/?[a-z][^<>]*>';
 
-    /**
-     * A `<` that does not open one of those elements is something the person
-     * typed (`I <3`, `price < 10`, `array<int>`, `C:<algo>`), because the
-     * composer stores plain text. It is escaped to `&lt;` before any tag
-     * handling runs: `strip_tags()` would otherwise drop everything after it.
-     * Only a real element name is treated as markup, so a legacy post keeps
-     * losing its tags while a typed bracket survives as text.
-     */
-    private const TYPED_BRACKET_PATTERN = '~<(?!/?(?:'.self::HTML_ELEMENT_NAMES.')\b[^<>]*>)~i';
+    private const TYPED_BRACKET_PATTERN = '~<(?!'.self::TAG_BODY.')~i';
 
     /**
      * The post's text as its network receives it, or null when it has none.
@@ -83,24 +70,28 @@ class ContentSanitizer
     }
 
     /**
-     * Determine whether the reader-visible content contains a URL recognised
-     * by the same rules used for X link defusing.
+     * The content without editor markup, before any network-specific rule.
      */
-    public function containsLink(string $content): bool
+    public function plainText(string $content): string
     {
-        $content = $this->stripHtml($this->escapeTypedBrackets($content));
-        preg_match_all(self::LINK_PATTERN, $content, $matches, PREG_SET_ORDER);
+        return $this->stripHtml($this->escapeTypedBrackets($content));
+    }
 
-        foreach ($matches as $match) {
-            $prefix = $match[2] ?? '';
-            $tld = $match[4] ?? '';
+    /**
+     * The composer stores plain text, so a `<` that does not open a tag is
+     * something the person typed (`I <3 TryPost`, `price < 10`). It becomes
+     * `&lt;`, or stripping tags would drop everything after it. Tags, from the
+     * former rich editor in older posts or typed, are still removed.
+     */
+    private function escapeTypedBrackets(string $content): string
+    {
+        return preg_replace(self::TYPED_BRACKET_PATTERN, '&lt;', $content) ?? $content;
+    }
 
-            if ($prefix !== '' || LinkTlds::has($tld)) {
-                return true;
-            }
-        }
-
-        return false;
+    /** Pass the text X receives (`sanitize()`): a defused link no longer matches. */
+    public function containsXLink(string $text): bool
+    {
+        return $this->withLinksDefused($text) !== $text;
     }
 
     /**
@@ -115,26 +106,39 @@ class ContentSanitizer
      */
     private function defuseLinks(string $content): string
     {
-        if (! config('trypost.platforms.x.defuse_links')) {
+        if (! config()->boolean('trypost.platforms.x.defuse_links')) {
             return $content;
         }
 
-        $defused = preg_replace_callback(
-            self::LINK_PATTERN,
-            function (array $matches): string {
-                [$whole, $boundary, $prefix, $host, $tld] = $matches;
-                $path = $matches[5] ?? '';
+        return $this->withLinksDefused($content);
+    }
 
-                if ($prefix === '' && ! LinkTlds::has($tld)) {
-                    return $whole;
-                }
+    private function withLinksDefused(string $content): string
+    {
+        return Str::replaceMatches(self::LINK_PATTERN, fn (array $match): string => $this->defuse($match), $content) ?? $content;
+    }
 
-                return $boundary.str_replace('.', '(.)', $host).$path;
-            },
-            $content,
-        );
+    /** @param  array<int, string>  $match */
+    private function defuse(array $match): string
+    {
+        [$whole, $boundary, $prefix, $host, $tld, $path] = $match;
 
-        return $defused ?? $content;
+        if (! $this->isLink($prefix, $tld)) {
+            return $whole;
+        }
+
+        $brokenHost = Str::replace('.', '(.)', $host);
+
+        return "{$boundary}{$brokenHost}{$path}";
+    }
+
+    private function isLink(string $prefix, string $tld): bool
+    {
+        if (filled($prefix)) {
+            return true;
+        }
+
+        return LinkTlds::has($tld);
     }
 
     /**
@@ -158,17 +162,6 @@ class ContentSanitizer
         $content = preg_replace("/\n{3,}/", "\n\n", $content);
 
         return trim($content);
-    }
-
-    /**
-     * Escapes a `<` that opens no HTML element, so the text the person typed
-     * around it reaches the platform instead of being eaten by `strip_tags()`.
-     * The escape is an entity, so `stripHtml()` decodes it back to the same
-     * character and Telegram sends it as valid `parse_mode=HTML`.
-     */
-    private function escapeTypedBrackets(string $content): string
-    {
-        return preg_replace(self::TYPED_BRACKET_PATTERN, '&lt;', $content) ?? $content;
     }
 
     private function stripHtml(string $content): string
@@ -198,15 +191,6 @@ class ContentSanitizer
             ['', '- ', "\n"],
             $content,
         );
-    }
-
-    /**
-     * The content as plain text, without touching the per-platform rules.
-     * Used by the length rules and the mail excerpt.
-     */
-    public function plainText(string $content): string
-    {
-        return $this->stripHtml($this->escapeTypedBrackets($content));
     }
 
     private function convertBoldAndStrip(string $content): string

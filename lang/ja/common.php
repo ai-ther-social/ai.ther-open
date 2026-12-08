@@ -3,15 +3,27 @@
 declare(strict_types=1);
 
 return [
-    'back' => '戻る',
     'beta' => 'ベータ',
+
+    'back' => '戻る',
+
+    'unsaved_changes' => [
+
+        'title' => '変更を破棄しますか？',
+
+        'description' => 'この投稿の変更は保存されていません。今移動すると変更は失われます。',
+
+        'discard' => '破棄',
+
+    ],
+
     'confirm_modal' => [
         'type' => '入力',
         'to_confirm' => 'で確認してください。',
         'copy_to_clipboard' => 'クリップボードにコピー',
         'delete_keyword' => '削除',
-        'cannot_be_undone' => 'この操作は取り消せません。',
     ],
+
     'photo_upload' => [
         'upload' => 'アップロード',
         'uploading' => 'アップロード中...',
@@ -24,16 +36,20 @@ return [
         'crop_cancel' => 'キャンセル',
         'crop_error' => 'この画像を読み込めませんでした。別のファイルをお試しください。',
     ],
+
     'timezone' => [
         'select' => 'タイムゾーンを選択',
         'search' => 'タイムゾーンを検索...',
         'empty' => 'タイムゾーンが見つかりません',
     ],
+
     'just_now' => 'たった今',
+
     'date_picker' => [
         'label' => '日付ピッカー',
         'select' => '日付を選択',
     ],
+
     'date_range_picker' => [
         'placeholder' => '期間を選択',
         'today' => '今日',
@@ -48,6 +64,7 @@ return [
         'year_to_date' => '今年（年初から）',
         'last_year' => '昨年',
     ],
+
     'cancel' => 'キャンセル',
     'clear' => 'クリア',
     'close' => '閉じる',
@@ -56,11 +73,13 @@ return [
     'play' => '再生',
     'loading' => '読み込み中...',
     'loading_more' => 'さらに読み込み中...',
+
     'actions' => [
         'copy' => 'コピー',
         'copied' => 'コピーしました',
         'copy_failed' => 'クリップボードへのコピーに失敗しました',
     ],
+
     'media_lightbox' => [
         'title' => 'メディアのプレビュー',
         'previous' => '前へ',
@@ -70,10 +89,5 @@ return [
         'counter' => ':current / :total',
         'go_to' => '項目 :number を表示',
         'open' => 'プレビューを開く',
-    ],
-    'unsaved_changes' => [
-        'title' => '変更を破棄しますか？',
-        'description' => 'この投稿の変更は保存されていません。今移動すると変更は失われます。',
-        'discard' => '破棄',
     ],
 ];

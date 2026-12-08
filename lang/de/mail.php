@@ -3,56 +3,18 @@
 declare(strict_types=1);
 
 return [
-    'mentioned' => [
-        'subject' => ':name hat dich auf ai.ther erwähnt',
-        'title' => ':name hat dich erwähnt',
-        'intro' => ':name hat dich in einem Beitragskommentar erwähnt.',
-        'cta' => 'Kommentar ansehen',
-        'body' => ':name left a mention for you next to a post.',
+
+    'layout' => [
+        'tagline' => 'Gesendet vom :brand-Team',
+        'manage_notifications' => 'Benachrichtigungen verwalten',
+        'signoff' => 'Viele Grüße,',
+        'team' => 'Das ai.ther-Team',
     ],
-    'workspace_connections_disconnected' => [
-        'subject' => '{1} :count Konto muss in :workspace erneut verbunden werden|[2,*] :count Konten müssen in :workspace erneut verbunden werden',
-        'title' => 'Konten müssen erneut verbunden werden',
-        'intro' => 'Die folgenden Social-Media-Konten in deinem Workspace <strong>:workspace</strong> wurden getrennt und müssen erneut verbunden werden:',
-        'reasons_title' => 'Das kann folgende Gründe haben:',
-        'reason_expired' => 'Zugriffstokens sind abgelaufen',
-        'reason_revoked' => 'Du hast den Zugriff von ai.ther auf der Plattform widerrufen',
-        'reason_changed' => 'Die Plattform hat ihre Authentifizierungsanforderungen geändert',
-        'reconnect_cta' => 'Bitte verbinde diese Konten erneut, um weiterhin Beiträge zu planen und zu veröffentlichen.',
-        'button' => 'Konten erneut verbinden',
-        'heading' => 'Konten müssen erneut verbunden werden',
-    ],
-    'brand' => [
-        'messenger' => 'message delivered',
-        'manage_notifications' => 'Manage notifications',
-        'footer' => '© :year ai.ther. Your social publishing flow, in one place.',
-    ],
-    'verification' => [
-        'subject' => 'Verify your email address',
-        'title' => 'Confirm your place in ai.ther',
-        'preview' => 'Verify your email to continue to your selected plan.',
-        'greeting' => 'Hi, :name.',
-        'body' => 'Confirm this email address so we can keep your account secure and take you to the next step.',
-        'button' => 'Verify email',
-        'ignore' => 'If you did not create an ai.ther account, you can ignore this message.',
-    ],
-    'password_reset' => [
-        'subject' => 'Setze dein Passwort zurück',
-        'title' => 'Create a new password',
-        'preview' => 'Setze dein Passwort zurück.',
-        'greeting' => 'Hallo :name,',
-        'body' => 'Wir haben eine Anfrage zum Zurücksetzen deines Passworts erhalten. Klicke auf den Button, um ein neues zu erstellen:',
-        'button' => 'Passwort zurücksetzen',
-        'ignore' => 'If you did not request this change, no action is needed.',
-        'expiry' => 'Dieser Link läuft in 60 Minuten ab. Wenn du die Anfrage nicht gestellt hast, kannst du diese E-Mail ignorieren.',
-    ],
+
     'account_disconnected' => [
         'subject' => 'Dein :platform-Konto in :workspace muss neu verbunden werden',
         'title' => 'Dein :platform-Konto muss neu verbunden werden',
         'preview' => 'Verbinde dein :platform-Konto in :workspace neu, um weiter Beiträge zu planen.',
-        'body' => 'The :platform account :account was disconnected from the :workspace workspace.',
-        'note' => 'Scheduled posts for this account may not publish until the connection is restored.',
-        'button' => 'Konto neu verbinden',
         'heading' => 'Konto getrennt',
         'intro' => 'Das folgende Konto wurde vom Workspace :workspace getrennt.',
         'reasons_title' => 'Mögliche Gründe:',
@@ -60,57 +22,9 @@ return [
         'reason_revoked' => 'Du hast den Zugriff von ai.ther widerrufen',
         'reason_error' => 'Es gab einen Authentifizierungsfehler',
         'reconnect_cta' => 'Verbinde dein Konto neu, um weiter zu planen und zu veröffentlichen.',
+        'button' => 'Konto neu verbinden',
     ],
-    'post_published' => [
-        'subject' => 'Dein Beitrag in :workspace wurde veröffentlicht',
-        'title' => 'Dein Beitrag wurde veröffentlicht',
-        'preview' => 'Dein Beitrag wurde erfolgreich veröffentlicht.',
-        'body' => 'Dein Beitrag im Workspace :workspace wurde erfolgreich veröffentlicht.',
-        'view' => 'View post',
-        'button' => 'Im Netzwerk ansehen',
-        'heading' => 'Dein Beitrag wurde veröffentlicht',
-        'open_in_app' => 'In ai.ther öffnen',
-    ],
-    'post_publish_failed' => [
-        'subject' => 'Dein Beitrag in :workspace konnte nicht veröffentlicht werden',
-        'title' => 'Dein Beitrag konnte nicht veröffentlicht werden',
-        'preview' => 'Dein Beitrag konnte nicht veröffentlicht werden',
-        'body' => 'Dein Beitrag in :workspace konnte nicht veröffentlicht werden.',
-        'button' => 'Beitrag ansehen',
-        'heading' => 'Dein Beitrag konnte nicht veröffentlicht werden',
-    ],
-    'post_at_risk' => [
-        'subject' => '{1} :count Beitrag in :workspace ist gefährdet|[0,*] :count Beiträge in :workspace sind gefährdet',
-        'title' => 'Beiträge könnten fehlschlagen',
-        'intro' => 'Die folgenden Konten im Workspace :workspace müssen neu verbunden werden, damit diese geplanten Beiträge veröffentlicht werden können:',
-        'reconnect_cta' => 'Verbinde diese Konten jetzt neu, damit deine geplanten Beiträge nicht ausfallen.',
-        'button' => 'Konten neu verbinden',
-        'schedule' => '{1} :count post scheduled: :times UTC|[2,*] :count posts scheduled: :times UTC',
-        'heading' => 'Beiträge könnten fehlschlagen',
-        'posts_label' => '{1} :count Beitrag geplant: :times (:timezone)|[0,*] :count Beiträge geplant: :times (:timezone)',
-    ],
-    'workspace_invite' => [
-        'subject' => 'Du wurdest zu :workspace eingeladen',
-        'title' => 'Du wurdest zu :workspace eingeladen',
-        'body' => 'You were invited to collaborate in the :account workspace.',
-        'role' => 'Du wurdest als <strong>:role</strong> eingeladen.',
-        'button' => 'Einladung annehmen',
-        'preview' => 'Du wurdest zu :workspace eingeladen',
-        'heading' => 'Du wurdest eingeladen!',
-        'intro' => 'Du wurdest eingeladen, im Workspace <strong>:workspace</strong> mitzuarbeiten.',
-        'roles' => [
-            'admin' => 'Admin',
-            'member' => 'Mitglied',
-            'needs_approval' => 'Mitglied (Beiträge brauchen Freigabe)',
-        ],
-        'expiry' => 'Diese Einladung läuft in 7 Tagen ab.',
-    ],
-    'layout' => [
-        'tagline' => 'Gesendet vom :brand-Team',
-        'manage_notifications' => 'Benachrichtigungen verwalten',
-        'signoff' => 'Viele Grüße,',
-        'team' => 'Das ai.ther-Team',
-    ],
+
     'email_verification' => [
         'subject' => 'Bestätige deine E-Mail-Adresse',
         'preview' => 'Bitte bestätige deine E-Mail-Adresse.',
@@ -119,6 +33,26 @@ return [
         'button' => 'E-Mail bestätigen',
         'ignore' => 'Wenn du kein Konto erstellt hast, kannst du diese E-Mail ignorieren.',
     ],
+
+    'password_reset' => [
+        'subject' => 'Setze dein Passwort zurück',
+        'preview' => 'Setze dein Passwort zurück.',
+        'greeting' => 'Hallo :name,',
+        'body' => 'Wir haben eine Anfrage zum Zurücksetzen deines Passworts erhalten. Klicke auf den Button, um ein neues zu erstellen:',
+        'button' => 'Passwort zurücksetzen',
+        'expiry' => 'Dieser Link läuft in 60 Minuten ab. Wenn du die Anfrage nicht gestellt hast, kannst du diese E-Mail ignorieren.',
+    ],
+
+    'post_at_risk' => [
+        'subject' => '{1} :count Beitrag in :workspace ist gefährdet|[0,*] :count Beiträge in :workspace sind gefährdet',
+        'title' => 'Beiträge könnten fehlschlagen',
+        'heading' => 'Beiträge könnten fehlschlagen',
+        'intro' => 'Die folgenden Konten im Workspace :workspace müssen neu verbunden werden, damit diese geplanten Beiträge veröffentlicht werden können:',
+        'posts_label' => '{1} :count Beitrag geplant: :times (:timezone)|[0,*] :count Beiträge geplant: :times (:timezone)',
+        'reconnect_cta' => 'Verbinde diese Konten jetzt neu, damit deine geplanten Beiträge nicht ausfallen.',
+        'button' => 'Konten neu verbinden',
+    ],
+
     'post_note_added' => [
         'subject' => ':author hat eine Notiz zu einem Beitrag hinzugefügt',
         'title' => 'Neue Notiz von :author',
@@ -127,6 +61,19 @@ return [
         'post_title' => 'Beitrag',
         'post_without_text' => 'Dieser Beitrag hat noch keinen Text.',
         'button' => 'Notiz ansehen',
+        'mention_everyone' => 'alle',
+        'mention_unknown' => 'unbekannt',
+    ],
+    'post_note_mentioned' => [
+        'subject' => ':author hat dich in einer Notiz erwähnt',
+        'title' => ':author hat dich erwähnt',
+        'heading' => 'Du wurdest in einer Notiz erwähnt',
+        'body' => ':author hat dich in einer Notiz zu einem Beitrag im Workspace :workspace erwähnt.',
+        'post_title' => 'Beitrag',
+        'post_without_text' => 'Dieser Beitrag hat noch keinen Text.',
+        'button' => 'Notiz ansehen',
+        'mention_everyone' => 'alle',
+        'mention_unknown' => 'unbekannt',
     ],
     'post_approval_requested' => [
         'subject' => ':name bittet dich um Freigabe eines Beitrags',
@@ -141,6 +88,7 @@ return [
         'post_without_text' => 'Dieser Beitrag hat noch keinen Text.',
         'button' => 'Beiträge zur Freigabe ansehen',
     ],
+
     'post_approved' => [
         'subject' => ':name hat deinen Beitrag freigegeben',
         'title' => 'Dein Beitrag wurde freigegeben',
@@ -153,6 +101,7 @@ return [
         'publishing_now' => 'Wird jetzt veröffentlicht',
         'button' => 'In der Warteschlange ansehen',
     ],
+
     'post_rejected' => [
         'subject' => ':name hat deinen Beitrag nicht freigegeben',
         'title' => 'Dein Beitrag wurde nicht freigegeben',
@@ -162,10 +111,31 @@ return [
         'channel' => 'Kanal',
         'button' => 'In den Entwürfen ansehen',
     ],
+
     'post_preview' => [
         'no_text' => 'Beitrag ohne Text',
         'error' => 'Was passiert ist',
     ],
+
+    'post_publish_failed' => [
+        'subject' => 'Dein Beitrag in :workspace konnte nicht veröffentlicht werden',
+        'title' => 'Dein Beitrag konnte nicht veröffentlicht werden',
+        'preview' => 'Dein Beitrag konnte nicht veröffentlicht werden',
+        'heading' => 'Dein Beitrag konnte nicht veröffentlicht werden',
+        'body' => 'Dein Beitrag in :workspace konnte nicht veröffentlicht werden.',
+        'button' => 'Beitrag ansehen',
+    ],
+
+    'post_published' => [
+        'subject' => 'Dein Beitrag in :workspace wurde veröffentlicht',
+        'title' => 'Dein Beitrag wurde veröffentlicht',
+        'preview' => 'Dein Beitrag wurde erfolgreich veröffentlicht.',
+        'heading' => 'Dein Beitrag wurde veröffentlicht',
+        'body' => 'Dein Beitrag im Workspace :workspace wurde erfolgreich veröffentlicht.',
+        'button' => 'Im Netzwerk ansehen',
+        'open_in_app' => 'In ai.ther öffnen',
+    ],
+
     'webhook_paused' => [
         'subject' => 'Webhook pausiert: :endpoint',
         'title' => 'Webhook nach wiederholten Fehlern pausiert',
@@ -175,4 +145,30 @@ return [
         'next_steps' => 'Prüfe den Endpoint und aktiviere ihn wieder auf der Webhook-Detailseite.',
         'button' => 'Webhook anzeigen',
     ],
+
+    'workspace_connections_disconnected' => [
+        'subject' => '{1} :count Konto muss in :workspace erneut verbunden werden|[0,*] :count Konten müssen in :workspace erneut verbunden werden',
+        'title' => 'Konten müssen erneut verbunden werden',
+        'heading' => 'Konten müssen erneut verbunden werden',
+        'intro' => 'Die folgenden Social-Media-Konten in deinem Workspace <strong>:workspace</strong> wurden getrennt und müssen erneut verbunden werden:',
+        'reasons_title' => 'Das kann folgende Gründe haben:',
+        'reason_expired' => 'Zugriffstokens sind abgelaufen',
+        'reason_revoked' => 'Du hast den Zugriff von ai.ther auf der Plattform widerrufen',
+        'reason_changed' => 'Die Plattform hat ihre Authentifizierungsanforderungen geändert',
+        'reconnect_cta' => 'Bitte verbinde diese Konten erneut, um weiterhin Beiträge zu planen und zu veröffentlichen.',
+        'button' => 'Konten erneut verbinden',
+    ],
+
+    'workspace_invite' => [
+        'subject' => 'Du wurdest zu :workspace eingeladen',
+        'title' => 'Du wurdest zu :workspace eingeladen',
+        'preview' => 'Du wurdest zu :workspace eingeladen',
+        'heading' => 'Du wurdest eingeladen!',
+        'intro' => 'Du wurdest eingeladen, im Workspace <strong>:workspace</strong> mitzuarbeiten.',
+        'role' => 'Du wurdest als <strong>:role</strong> eingeladen.',
+        'roles' => ['admin' => 'Admin', 'member' => 'Mitglied', 'needs_approval' => 'Mitglied (Beiträge brauchen Freigabe)'],
+        'button' => 'Einladung annehmen',
+        'expiry' => 'Diese Einladung läuft in 7 Tagen ab.',
+    ],
+
 ];

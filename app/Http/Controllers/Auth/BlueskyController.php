@@ -9,7 +9,6 @@ use App\Enums\SocialAccount\Platform as SocialPlatform;
 use App\Exceptions\SocialAccount\ConnectFlowException;
 use App\Models\SocialAccount;
 use App\Services\Social\BlueskyLexicon;
-use App\Services\Social\TokenRedactor;
 use App\Support\Social\PendingConnection;
 use Exception;
 use Illuminate\Http\RedirectResponse;
@@ -34,7 +33,7 @@ class BlueskyController extends SocialController
 
         $this->rememberConnectSession($request, $workspace);
 
-        return Inertia::render('accounts/BlueskyConnect', [
+        return Inertia::render('app/accounts/BlueskyConnect', [
             'errors' => session('errors')?->getBag('default')?->toArray() ?? [],
             'backUrl' => PendingConnection::current()?->returnUrl() ?? PendingConnection::defaultReturnUrl(),
         ]);
@@ -61,7 +60,7 @@ class BlueskyController extends SocialController
 
         try {
             // Authenticate with Bluesky
-            $response = Http::post("{$service}/xrpc/".BlueskyLexicon::CREATE_SESSION, [
+            $response = Http::post(BlueskyLexicon::xrpc($service, BlueskyLexicon::CREATE_SESSION), [
                 'identifier' => $request->identifier,
                 'password' => $request->password,
             ]);
@@ -69,7 +68,7 @@ class BlueskyController extends SocialController
             if ($response->failed()) {
                 Log::error('Bluesky authentication failed', [
                     'status' => $response->status(),
-                    'body' => TokenRedactor::redact($response->body()),
+                    'body' => $response->body(),
                 ]);
 
                 throw ValidationException::withMessages(['password' => __('accounts.bluesky.invalid_credentials')]);
@@ -89,7 +88,7 @@ class BlueskyController extends SocialController
 
             // Get profile
             $profileResponse = Http::withToken($session->accessToken)
-                ->get("{$service}/xrpc/".BlueskyLexicon::GET_PROFILE, [
+                ->get(BlueskyLexicon::xrpc($service, BlueskyLexicon::GET_PROFILE), [
                     'actor' => $session->did,
                 ]);
 
@@ -121,8 +120,8 @@ class BlueskyController extends SocialController
             throw $e;
         } catch (Exception $e) {
             Log::error('Bluesky connection error', [
-                'error' => TokenRedactor::redact($e->getMessage()),
-                'trace' => TokenRedactor::redact($e->getTraceAsString()),
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
             ]);
 
             throw ValidationException::withMessages(['password' => __('accounts.bluesky.connection_error')]);
@@ -134,7 +133,7 @@ class BlueskyController extends SocialController
         $response = Http::withToken(data_get($identity, 'attributes.access_token'))
             ->connectTimeout(10)
             ->timeout(30)
-            ->get(config('trypost.platforms.bluesky.default_service').'/xrpc/'.BlueskyLexicon::GET_SESSION);
+            ->get(BlueskyLexicon::xrpc(config('trypost.platforms.bluesky.default_service'), BlueskyLexicon::GET_SESSION));
 
         $session = ReadBlueskySession::execute($response);
 

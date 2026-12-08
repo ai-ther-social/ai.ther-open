@@ -6,10 +6,6 @@ namespace App\Http\Controllers\App;
 
 use App\Actions\Workspace\CreateWorkspace;
 use App\Actions\Workspace\DeleteWorkspace;
-use App\Enums\Workspace\BrandFont;
-use App\Enums\Workspace\BrandVoiceTrait;
-use App\Enums\Workspace\ContentLanguage;
-use App\Enums\Workspace\ImageStyle;
 use App\Http\Requests\App\Workspace\StoreWorkspaceRequest;
 use App\Http\Requests\App\Workspace\UpdateWorkspaceRequest;
 use App\Jobs\PostHog\TrackWorkspaceLimitHit;
@@ -36,7 +32,7 @@ class WorkspaceController extends Controller
             ->latest()
             ->get();
 
-        return Inertia::render('workspaces/Index', [
+        return Inertia::render('app/workspaces/Index', [
             'workspaces' => $workspaces,
             'currentWorkspaceId' => $user->current_workspace_id,
         ]);
@@ -46,55 +42,38 @@ class WorkspaceController extends Controller
     {
         $this->authorize('create', Workspace::class);
 
-        if ($redirect = $this->denyAdditionalWorkspaceWithoutSubscription($request->user())) {
+        $user = $request->user();
+
+        if ($redirect = $this->denyAdditionalWorkspace($user)) {
             return $redirect;
         }
 
-        // Without a current workspace the guard has nowhere to bounce the user
-        // back to, so the page still renders instead of looping.
-        if ($request->user()->current_workspace_id !== null && $request->user()->atWorkspaceLimit()) {
-            rescue(function () use ($request): void {
-                TrackWorkspaceLimitHit::dispatchIf(
-                    PostHogService::isEnabled(),
-                    (string) $request->user()->id,
-                    $request->user()->account?->plan?->slug->value,
-                    $request->user()->account?->workspaceLimit(),
-                    now(),
-                );
+        if ($user->atWorkspaceLimit() && $user->currentWorkspace) {
+            rescue(function () use ($user): void {
+                TrackWorkspaceLimitHit::dispatchIf(PostHogService::isEnabled(), (string) $user->id, $user->account?->plan?->slug->value, $user->account?->workspaceLimit(), now());
             });
 
             return redirect()->route('app.workspaces.index')
                 ->with('flash.error', __('workspaces.limit_reached'));
         }
 
-        return Inertia::render('workspaces/Create', [
-            'availableFonts' => BrandFont::values(),
-            'availableImageStyles' => ImageStyle::values(),
-            'availableVoiceTraits' => BrandVoiceTrait::grouped(),
-            'availableContentLanguages' => ContentLanguage::options(),
-        ]);
+        return Inertia::render('app/workspaces/Create');
     }
 
-    /**
-     * Block creating a paid additional workspace without an active subscription.
-     * Guards both the form (`create`) and the write (`store`) so a direct POST
-     * can't bootstrap a second billable workspace — which would also inflate the
-     * checkout quantity before the first subscription exists.
-     */
-    private function denyAdditionalWorkspaceWithoutSubscription(User $user): ?RedirectResponse
+    private function denyAdditionalWorkspace(User $user): ?RedirectResponse
     {
-        // An invited member joins exactly one account via the invite. Creating a
-        // workspace on their empty invite-signup shell would leave it non-empty
-        // and billable after accept abandons it — send them back to the invite.
-        if (Invite::query()->forEmail($user->email)->whereNull('accepted_at')->exists()) {
+        // Invitee signup shells must stay empty until accept — otherwise they become billable.
+        if (Invite::query()->forEmail($user->email)->pending()->exists()) {
             abort(403);
         }
 
-        if (! config('trypost.self_hosted')
-            && $user->ownedWorkspacesCount() > 0
-            && ! $user->account?->hasActiveSubscription()) {
+        if (! $user->workspaceLimitApplies()) {
+            return null;
+        }
+
+        if (! $user->account?->hasActiveSubscription()) {
             return redirect()->route('app.billing.index')
-                ->with('message', 'Subscribe to create more workspaces.');
+                ->with('flash.error', __('workspaces.subscription_required'));
         }
 
         return null;
@@ -104,16 +83,12 @@ class WorkspaceController extends Controller
     {
         $user = $request->user();
 
-        if ($redirect = $this->denyAdditionalWorkspaceWithoutSubscription($user)) {
-            return $redirect;
-        }
-
         $limitReached = false;
 
         $redirect = DB::transaction(function () use ($user, $request, &$limitReached): ?RedirectResponse {
             Account::query()->whereKey($user->account_id)->lockForUpdate()->first();
 
-            if ($redirect = $this->denyAdditionalWorkspaceWithoutSubscription($user)) {
+            if ($redirect = $this->denyAdditionalWorkspace($user)) {
                 return $redirect;
             }
 
@@ -131,13 +106,7 @@ class WorkspaceController extends Controller
 
         if ($redirect) {
             rescue(function () use ($user, $limitReached): void {
-                TrackWorkspaceLimitHit::dispatchIf(
-                    PostHogService::isEnabled() && $limitReached,
-                    (string) $user->id,
-                    $user->account?->plan?->slug->value,
-                    $user->account?->workspaceLimit(),
-                    now(),
-                );
+                TrackWorkspaceLimitHit::dispatchIf(PostHogService::isEnabled() && $limitReached, (string) $user->id, $user->account?->plan?->slug->value, $user->account?->workspaceLimit(), now());
             });
 
             return $redirect;
@@ -162,18 +131,14 @@ class WorkspaceController extends Controller
         return redirect()->route('app.calendar');
     }
 
-    public function settings(Request $request): Response|RedirectResponse
+    public function settings(Request $request): Response
     {
         $user = $request->user();
         $workspace = $user->currentWorkspace;
 
-        if (! $workspace) {
-            return redirect()->route('app.workspaces.create');
-        }
-
         $this->authorize('update', $workspace);
 
-        return Inertia::render('settings/workspace/Workspace', [
+        return Inertia::render('app/settings/workspace/Workspace', [
             'workspace' => $workspace,
             'isOnlyWorkspace' => ! config('trypost.self_hosted')
                 && $workspace->account->workspaces()->count() <= 1,
@@ -186,26 +151,6 @@ class WorkspaceController extends Controller
                         ->where('workspaces.id', '!=', $workspace->id),
                 )
                 ->count(),
-        ]);
-    }
-
-    public function brandSettings(Request $request): Response|RedirectResponse
-    {
-        $user = $request->user();
-        $workspace = $user->currentWorkspace;
-
-        if (! $workspace) {
-            return redirect()->route('app.workspaces.create');
-        }
-
-        $this->authorize('update', $workspace);
-
-        return Inertia::render('settings/workspace/Brand', [
-            'workspace' => $workspace,
-            'availableFonts' => BrandFont::values(),
-            'availableImageStyles' => ImageStyle::values(),
-            'availableVoiceTraits' => BrandVoiceTrait::grouped(),
-            'availableContentLanguages' => ContentLanguage::options(),
         ]);
     }
 
@@ -242,10 +187,6 @@ class WorkspaceController extends Controller
     {
         $user = $request->user();
         $workspace = $user->currentWorkspace;
-
-        if (! $workspace) {
-            return redirect()->route('app.workspaces.create');
-        }
 
         $this->authorize('update', $workspace);
 

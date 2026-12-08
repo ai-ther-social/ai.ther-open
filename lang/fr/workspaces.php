@@ -9,6 +9,14 @@ return [
     'current' => 'Actuel',
     'connections' => ':count connexions',
     'posts' => ':count publications',
+    'subscription_required' => 'Abonnez-vous pour créer plus d\'espaces de travail.',
+    'limit_reached' => 'Votre offre inclut un espace de travail. Passez à une offre supérieure pour en ajouter.',
+
+    'upgrade_dialog' => [
+        'title' => 'Passez à un forfait supérieur pour ajouter des workspaces',
+        'description' => 'Votre forfait inclut un workspace. Passez à Workspaces pour des workspaces illimités — un par marque ou client.',
+    ],
+
     'create' => [
         'page_title' => 'Créer votre espace de travail',
         'title' => 'Configurez votre espace de travail',
@@ -17,38 +25,11 @@ return [
         'name_placeholder' => 'par ex. Acme Inc',
         'submit' => 'Créer l\'espace de travail',
         'success' => 'Espace de travail créé. Connectez un compte social pour commencer à publier.',
-        'limit_reached' => 'Your plan includes up to :limit workspace(s). Upgrade to create another.',
-        'website' => 'Site web',
-        'website_placeholder' => 'https://yourbrand.com',
-        'autofill' => 'Remplir automatiquement depuis le site web',
-        'autofill_missing_url' => 'Saisissez d\'abord une URL.',
-        'autofill_success' => 'Informations de la marque chargées.',
-        'autofill_error' => 'Le remplissage automatique a échoué. Vous pouvez remplir les champs manuellement.',
-        'autofill_errors' => [
-            'unreachable' => 'Nous n\'avons pas pu accéder à ce site web (:reason).',
-            'http_status' => 'Le site web a renvoyé un statut inattendu (:status).',
-            'invalid_scheme' => 'Seules les URL http et https sont prises en charge.',
-            'missing_host' => 'L\'URL ne comporte pas d\'hôte.',
-            'unresolvable_host' => 'Nous n\'avons pas pu résoudre l\'hôte (:host).',
-            'private_network' => 'Les URL pointant vers des réseaux privés ne sont pas autorisées.',
-        ],
-        'logo_captured' => 'Logo récupéré depuis votre site web.',
-        'brand_description' => 'Description de la marque',
-        'brand_description_placeholder' => 'Que fait votre marque ?',
-        'content_language' => 'Langue du contenu',
-        'content_language_description' => 'Les légendes générées par l\'IA seront rédigées dans cette langue.',
-        'brand_color' => 'Couleur de la marque',
-        'background_color' => 'Couleur de fond',
-        'text_color' => 'Couleur du texte',
     ],
+
     'cannot_delete_last' => 'Vous ne pouvez pas supprimer votre unique espace de travail. Annulez votre abonnement dans les paramètres de facturation pour fermer votre compte.',
+
     'flash' => [
         'deleted' => 'Espace de travail supprimé avec succès.',
-    ],
-    'subscription_required' => 'Abonnez-vous pour créer plus d\'espaces de travail.',
-    'limit_reached' => 'Votre offre inclut un espace de travail. Passez à une offre supérieure pour en ajouter.',
-    'upgrade_dialog' => [
-        'title' => 'Passez à un forfait supérieur pour ajouter des workspaces',
-        'description' => 'Votre forfait inclut un workspace. Passez à Workspaces pour des workspaces illimités — un par marque ou client.',
     ],
 ];

@@ -18,9 +18,12 @@ use App\Models\Traits\HasAccount;
 use App\Models\Traits\HasMedia;
 use App\Models\Traits\HasWorkspace;
 use App\Models\Traits\SyncsStripeCustomer;
+use App\Support\Timezone;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Contracts\Translation\HasLocalePreference;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -43,7 +46,6 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
     protected $fillable = [
         'name',
         'email',
-        'locale',
         'password',
         'google_id',
         'github_id',
@@ -66,6 +68,7 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
         'goals',
         'previous_software',
         'referral_source',
+        'locale',
         'timezone',
         'theme',
         'time_format',
@@ -77,10 +80,13 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
      * @var array<string, mixed>
      */
     protected $attributes = [
+        'timezone' => Timezone::DEFAULT,
         'theme' => Theme::DEFAULT->value,
         'time_format' => TimeFormat::DEFAULT->value,
         'week_starts_on' => WeekStart::DEFAULT->value,
         'default_post_action' => DefaultPostAction::DEFAULT->value,
+        'blocked_at' => null,
+        'blocked_reason' => null,
     ];
 
     /**
@@ -126,30 +132,61 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
         return (string) Str::of($this->name ?? '')->trim()->before(' ');
     }
 
-    public function preferredLocale(): string
+    public function isBlocked(): bool
     {
-        return ($this->locale ?? Locale::DEFAULT)->value;
+        return filled($this->blocked_at);
+    }
+
+    public function canAccessAdmin(): bool
+    {
+        return collect([
+            ...config()->array('admin.emails', []),
+            ...config()->array('trypost.admin.emails', []),
+        ])->contains(fn (string $email): bool => Str::lower(trim($email)) === Str::lower(trim($this->email)));
+    }
+
+    public function scopeSearch(Builder $query, string $term): Builder
+    {
+        return $query->where(fn (Builder $match): Builder => $match
+            ->whereLike('users.name', "%{$term}%")
+            ->orWhereLike('users.email', "%{$term}%"));
     }
 
     protected function casts(): array
     {
         return [
             'email_verified_at' => 'datetime',
+            'blocked_at' => 'datetime',
             'password' => 'hashed',
             'two_factor_confirmed_at' => 'datetime',
-            'two_factor_last_used_step' => 'integer',
             'two_factor_secret' => 'encrypted',
             'two_factor_recovery_codes' => 'encrypted:array',
             'persona' => Persona::class,
             'goals' => 'array',
-            'locale' => Locale::class,
             'previous_software' => PreviousSoftware::class,
             'referral_source' => ReferralSource::class,
+            'locale' => Locale::class,
             'theme' => Theme::class,
             'time_format' => TimeFormat::class,
             'week_starts_on' => WeekStart::class,
             'default_post_action' => DefaultPostAction::class,
         ];
+    }
+
+    /**
+     * The stored zone read as its canonical identifier, so an alias the tz
+     * database renamed after it was saved never reaches Carbon.
+     */
+    protected function timezone(): Attribute
+    {
+        return Attribute::make(
+            get: fn (string $value): string => Timezone::usable($value),
+        );
+    }
+
+    public function preferredLocale(): string
+    {
+        return $this->locale->value;
     }
 
     public function notificationPreference(): HasOne
@@ -165,17 +202,6 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
     public function wantsEmailFor(NotificationType $type): bool
     {
         $preference = $this->notificationPreference;
-
-        if (! $preference) {
-            // Publication success is off by default (see the
-            // default_post_published_email_notifications_to_off migration).
-            // The legacy in-app-only types never email at all.
-            return ! in_array($type, [
-                NotificationType::PostPublished,
-                NotificationType::PostReady,
-                NotificationType::MentionedInComment,
-            ], true);
-        }
 
         return match ($type) {
             NotificationType::PostReady, NotificationType::MentionedInComment => false,

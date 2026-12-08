@@ -20,13 +20,13 @@ class UserSeeder extends Seeder
 
         CreateUser::execute([
             'name' => 'Admin',
-            'email' => 'admin@ai.ther.social',
+            'email' => 'admin@trypost.it',
             'password' => 'password',
             'email_verified_at' => now(),
         ]);
 
         $this->command->info('Admin account created — change the password on first login:');
-        $this->command->line('  email:    admin@ai.ther.social');
+        $this->command->line('  email:    admin@trypost.it');
         $this->command->line('  password: password');
     }
 }

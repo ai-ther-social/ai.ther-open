@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services\Social;
 
+use App\Dto\MediaItem;
 use App\Enums\Media\Type as MediaType;
 use App\Enums\Pinterest\MediaUploadStatus;
 use App\Enums\PostPlatform\ContentType;
@@ -15,6 +16,8 @@ use App\Models\Post;
 use App\Models\SocialAccount;
 use App\Services\Media\MediaOptimizer;
 use App\Services\Social\Concerns\HasSocialHttpClient;
+use App\Support\Social\MediaDownload;
+use App\Support\Social\PublishContentValidator;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\File;
@@ -26,6 +29,15 @@ class PinterestPublisher
 {
     use HasSocialHttpClient;
 
+    /**
+     * Pinterest sometimes refuses a pin with code 1 ("Sorry! This site
+     * doesn't allow you to save Pins.") and accepts the same pin minutes
+     * later. Each retry runs the whole publish again, uploads included.
+     */
+    private const int REFUSED_PIN_RETRY_DELAY_SECONDS = 120;
+
+    private const int REFUSED_PIN_MAX_RETRIES = 5;
+
     private string $baseUrl;
 
     public function __construct()
@@ -35,7 +47,7 @@ class PinterestPublisher
 
     public function publish(Post $post): array
     {
-        $this->validateContentLength($post);
+        PublishContentValidator::validate($post);
 
         $account = $post->socialAccount;
 
@@ -103,6 +115,16 @@ class PinterestPublisher
         $response = $this->socialHttp()->withToken($account->access_token)
             ->post($this->baseUrl.'/pins', $payload);
 
+        if ($this->isRefusedPin($response)) {
+            throw new PlatformUnavailableException(
+                "Pinterest refused the pin for now: {$response->body()}",
+                $response->status(),
+                retryDelaySeconds: self::REFUSED_PIN_RETRY_DELAY_SECONDS,
+                maxRetries: self::REFUSED_PIN_MAX_RETRIES,
+                failure: PinterestPublishException::refused($response),
+            );
+        }
+
         if ($response->failed()) {
             Log::error($failureLogMessage, [
                 'status' => $response->status(),
@@ -119,6 +141,15 @@ class PinterestPublisher
         ];
     }
 
+    private function isRefusedPin(Response $response): bool
+    {
+        if (! $response->badRequest()) {
+            return false;
+        }
+
+        return (int) $response->json('code') === 1;
+    }
+
     private function publishImagePin(Post $post, ?string $content): array
     {
         $account = $post->socialAccount;
@@ -133,30 +164,20 @@ class PinterestPublisher
 
         $boardId = $this->resolveBoardId($post);
 
-        // Download and optimize image
-        $tempFile = tempnam(sys_get_temp_dir(), 'pin_image_');
+        $tempFile = $this->downloadMedia($media, 'pin_image_');
 
         try {
-            $downloadResponse = Http::withOptions(['sink' => $tempFile])->timeout(600)->get($media->url);
-
-            if ($downloadResponse->failed()) {
-                throw new PinterestPublishException(
-                    userMessage: 'Failed to download media: HTTP '.$downloadResponse->status(),
-                    category: ErrorCategory::ServerError,
-                );
-            }
-
             $detectedMime = File::mimeType($tempFile) ?: '';
             if (MediaType::classify($detectedMime) === MediaType::Image && ! MediaType::isGif($detectedMime)) {
                 $optimizer = app(MediaOptimizer::class);
                 $optimizedPath = $optimizer->optimizeImage($tempFile, Platform::Pinterest);
-                @unlink($tempFile);
+                File::delete($tempFile);
                 $tempFile = $optimizedPath;
             }
 
             $imageBase64 = base64_encode(file_get_contents($tempFile));
         } finally {
-            @unlink($tempFile);
+            File::delete($tempFile);
         }
 
         $payload = $this->applyPinTextFields([
@@ -191,94 +212,16 @@ class PinterestPublisher
 
         $boardId = $this->resolveBoardId($post);
 
-        // Step 1: Register media upload
-        $registerResponse = $this->socialHttp()->withToken($account->access_token)
-            ->post($this->baseUrl.'/media', [
-                'media_type' => 'video',
-            ]);
-
-        if ($registerResponse->failed()) {
-            Log::error('Pinterest media registration failed', [
-                'status' => $registerResponse->status(),
-                'body' => $this->redactResponseBody($registerResponse->body()),
-            ]);
-            $this->handleApiError($registerResponse);
-        }
-
-        $registerData = $registerResponse->json();
-        $mediaId = $registerData['media_id'] ?? null;
-
-        if (! $mediaId) {
-            throw new PinterestPublishException(
-                userMessage: 'Pinterest media registration failed: no media ID returned',
-                category: ErrorCategory::ServerError,
-            );
-        }
-
-        // Step 2: Upload video to S3
-        $uploadParams = $registerData['upload_parameters'] ?? [];
-        $uploadUrl = $registerData['upload_url'] ?? null;
-
-        if (! $uploadUrl) {
-            throw new PinterestPublishException(
-                userMessage: 'Pinterest did not return upload URL',
-                category: ErrorCategory::ServerError,
-            );
-        }
-
-        // Build multipart form data
-        $multipart = [];
-        foreach ($uploadParams as $key => $value) {
-            $multipart[] = ['name' => $key, 'contents' => $value];
-        }
-
-        // Download video to temp file (memory-safe)
-        $tempFile = tempnam(sys_get_temp_dir(), 'pin_video_');
-        $videoStream = null;
+        $tempFile = $this->downloadMedia($media, 'pin_video_');
 
         try {
-            $downloadResponse = Http::withOptions(['sink' => $tempFile])->timeout(600)->get($media->url);
-
-            if ($downloadResponse->failed()) {
-                throw new PinterestPublishException(
-                    userMessage: 'Failed to download media: HTTP '.$downloadResponse->status(),
-                    category: ErrorCategory::ServerError,
-                );
-            }
-
-            $videoStream = fopen($tempFile, 'r');
-
-            if ($videoStream === false) {
-                throw new PinterestPublishException(
-                    userMessage: 'Failed to read video file',
-                    category: ErrorCategory::ServerError,
-                );
-            }
-
-            $multipart[] = [
-                'name' => 'file',
-                'contents' => $videoStream,
-                'filename' => basename($media->url),
-            ];
-
-            $uploadResponse = Http::asMultipart()
-                ->timeout(600)
-                ->post($uploadUrl, $multipart);
-
-            if ($uploadResponse->failed()) {
-                $this->handleApiError($uploadResponse);
-            }
+            $mediaId = $this->uploadVideo($account, $tempFile, basename($media->url));
         } finally {
-            if ($videoStream !== null && is_resource($videoStream)) {
-                fclose($videoStream);
-            }
-            @unlink($tempFile);
+            File::delete($tempFile);
         }
 
-        // Step 3: Wait for processing
         $this->waitForMediaProcessing($account, $mediaId);
 
-        // Step 4: Create pin with video
         $payload = $this->applyPinTextFields([
             'board_id' => $boardId,
             'media_source' => [
@@ -290,6 +233,80 @@ class PinterestPublisher
         $payload['media_source']['cover_image_key_frame_time'] = (int) round(($media->coverOffsetMs() ?? 0) / 1000);
 
         return $this->createPin($account, $payload, 'Pinterest video pin creation failed');
+    }
+
+    /**
+     * Registers the video with Pinterest and sends the file to the upload URL
+     * it returns, giving back the media id the pin is created with.
+     */
+    private function uploadVideo(SocialAccount $account, string $tempFile, string $filename): string
+    {
+        $registerResponse = $this->socialHttp()->withToken($account->access_token)
+            ->post("{$this->baseUrl}/media", ['media_type' => 'video']);
+
+        if ($registerResponse->failed()) {
+            Log::error('Pinterest media registration failed', [
+                'status' => $registerResponse->status(),
+                'body' => $this->redactResponseBody($registerResponse->body()),
+            ]);
+            $this->handleApiError($registerResponse);
+        }
+
+        $mediaId = data_get($registerResponse->json(), 'media_id');
+        $uploadUrl = data_get($registerResponse->json(), 'upload_url');
+
+        if (blank($mediaId)) {
+            throw new PinterestPublishException(
+                userMessage: 'Pinterest media registration failed: no media ID returned',
+                category: ErrorCategory::ServerError,
+            );
+        }
+
+        if (blank($uploadUrl)) {
+            throw new PinterestPublishException(
+                userMessage: 'Pinterest did not return upload URL',
+                category: ErrorCategory::ServerError,
+            );
+        }
+
+        $videoStream = fopen($tempFile, 'r');
+
+        if ($videoStream === false) {
+            throw new PinterestPublishException(
+                userMessage: 'Failed to read video file',
+                category: ErrorCategory::ServerError,
+            );
+        }
+
+        try {
+            $uploadResponse = Http::attach('file', $videoStream, $filename)
+                ->timeout(600)
+                ->post($uploadUrl, data_get($registerResponse->json(), 'upload_parameters', []));
+        } finally {
+            if (is_resource($videoStream)) {
+                fclose($videoStream);
+            }
+        }
+
+        if ($uploadResponse->failed()) {
+            $this->handleApiError($uploadResponse);
+        }
+
+        return (string) $mediaId;
+    }
+
+    private function downloadMedia(MediaItem $media, string $prefix): string
+    {
+        $tempFile = MediaDownload::toTempFile($media->url, $prefix);
+
+        if (blank($tempFile)) {
+            throw new PinterestPublishException(
+                userMessage: __('posts.errors.media_unavailable', ['platform' => Platform::Pinterest->label()]),
+                category: ErrorCategory::ServerError,
+            );
+        }
+
+        return $tempFile;
     }
 
     private function publishCarousel(Post $post, ?string $content): array
@@ -336,7 +353,7 @@ class PinterestPublisher
                     ->get($this->baseUrl."/media/{$mediaId}");
             } catch (ConnectionException $e) {
                 throw new PlatformUnavailableException(
-                    "Pinterest media status check connection failed (media_id={$mediaId}): ".TokenRedactor::redact($e->getMessage()),
+                    "Pinterest media status check connection failed (media_id={$mediaId}): {$e->getMessage()}",
                 );
             }
 
@@ -368,7 +385,7 @@ class PinterestPublisher
                     userMessage: "Pinterest media processing failed: {$failureCode}",
                     category: ErrorCategory::ServerError,
                     platformErrorCode: (string) $failureCode,
-                    rawResponse: $this->redactResponseBody($response->body()),
+                    rawResponse: $response->body(),
                 );
             }
         }

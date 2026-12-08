@@ -23,6 +23,7 @@ return [
         'recurring' => 'Terugkerend',
         'publishing' => 'Publiceren',
         'published' => 'Gepubliceerd',
+        'deleted' => 'Verwijderd',
         'failed' => 'Mislukt',
     ],
     'status' => [
@@ -77,5 +78,4 @@ return [
             'unqueued_suffix' => 'De tijd in de wachtrij is weer vrij.',
         ],
     ],
-    'day' => 'Dag',
 ];

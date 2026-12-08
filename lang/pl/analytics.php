@@ -57,6 +57,7 @@ return [
         'posts' => 'Posty',
         'total_followers' => 'Łączna liczba obserwujących',
         'total_posts' => 'Łączna liczba postów',
+        'show_more_channels' => 'Pokaż jeszcze :count kanał|Pokaż jeszcze :count kanały|Pokaż jeszcze :count kanałów',
         'reactions' => 'Reakcje',
         'comments' => 'Komentarze',
         'engagement_rate' => 'Wskaźnik zaangażowania',
@@ -97,19 +98,31 @@ return [
     'search_account' => 'Szukaj konta…',
     'select_account' => 'Wybierz konto, aby wyświetlić analitykę.',
     'no_data' => 'Brak dostępnych danych analitycznych.',
+
     'search_keywords' => [
         'title' => 'Wyszukiwane hasła',
         'estimated' => 'Google nie podaje dokładnej liczby dla tego hasła',
     ],
+
     'ranges' => [
         '7d' => '7 dni',
         '30d' => '30 dni',
+        '60d' => '60 dni',
+        '90d' => '90 dni',
         'mtd' => 'Bieżący miesiąc',
         'custom' => 'Niestandardowy',
         'versus' => 'vs :range',
         'versus_hint' => 'Zmiany porównują ten okres z okresem :range.',
         'label' => 'Zakres dat',
     ],
+
+    'pagination' => [
+        'label' => 'Paginacja',
+        'previous' => 'Poprzednia strona',
+        'next' => 'Następna strona',
+        'page' => 'Strona :page',
+    ],
+
     'channel' => [
         'title' => 'Wszystkie statystyki',
         'page_title' => 'Insights · :channel',
@@ -122,12 +135,6 @@ return [
         'posts_count' => 'Posty · :count',
         'no_posts' => 'Brak postów opublikowanych w tym okresie.',
         'columns' => 'Kolumny',
-        'pagination' => [
-            'label' => 'Paginacja',
-            'previous' => 'Poprzednia strona',
-            'next' => 'Następna strona',
-            'page' => 'Strona :page',
-        ],
         'row' => [
             'actions' => 'Więcej akcji',
             'details' => 'Zobacz szczegóły',
@@ -313,6 +320,7 @@ return [
             ],
         ],
     ],
+
     'metrics' => [
         'avg_view_duration' => 'Śr. czas oglądania (s)',
         'avg_view_percentage' => 'Śr. procent obejrzenia',
@@ -370,6 +378,7 @@ return [
         'food_orders' => 'Zamówienia jedzenia',
         'food_menu_clicks' => 'Kliknięcia menu',
     ],
+
     'insights' => [
         'export' => [
             'button' => 'Eksportuj',
@@ -423,6 +432,11 @@ return [
         'caption_workspace' => ':metric na naszych kanałach: :value (:range) 📈',
         'caption_summary_workspace' => 'Nasze liczby za :range 📈 :metrics',
         'caption_summary_channel' => 'Nasze liczby na :channel za :range 📈 :metrics',
+        'caption_posting_activity' => [
+            'record_streak' => '🔥 :days z rzędu publikujemy, to nasza najdłuższa seria! Posty z ostatnich 12 miesięcy: :posts.',
+            'on_streak' => '🔥 :days z rzędu publikujemy. Nasz rekord to :best. Posty z ostatnich 12 miesięcy: :posts.',
+            'no_streak' => '📅 Posty z ostatnich 12 miesięcy: :posts. Najdłuższa seria: :best z rzędu.',
+        ],
         'export_failed' => 'Nie udało się utworzyć obrazu. Spróbuj ponownie.',
         'colors' => [
             'violet' => 'Fioletowy',
@@ -443,5 +457,33 @@ return [
             'slate' => 'Łupkowy',
         ],
     ],
-    'no_accounts_description' => 'Connect a supported social account to bring reach, engagement, and audience growth into one view.',
+    'posting_activity' => [
+        'title' => 'Aktywność publikowania',
+        'subtitle' => 'Ostatnie 12 miesięcy',
+        'current_streak' => 'Obecna seria',
+        'best_streak' => 'Najdłuższa seria',
+        'total' => 'Posty',
+        'days' => '{1} :count dzień|[0,*] :count dni',
+        'less' => 'Mniej',
+        'more' => 'Więcej',
+        'posts_on_day' => '{0} Brak postów|[1,*] Posty: :count',
+        'about' => [
+            'current_streak' => 'Kolejne dni z publikacją. Publikuj co najmniej raz dziennie, żeby utrzymać serię.',
+            'best_streak' => 'Najwięcej kolejnych dni z publikacją w ostatnich 12 miesiącach.',
+            'total' => 'Wszystkie posty z ostatnich 12 miesięcy, także te opublikowane poza ai.ther.',
+        ],
+    ],
+    'posting_streak' => [
+        'button' => 'Zobacz serię',
+        'title' => 'Tygodnie z rzędu: :count',
+        'top' => 'Top :percent%',
+        'rank_tooltip' => 'W porównaniu z innymi użytkownikami ai.ther',
+        'keep_going' => 'Świetnie! Zaplanuj post na przyszły tydzień, żeby utrzymać serię.',
+        'post_this_week' => 'W tym tygodniu nie ma jeszcze posta. Zaplanuj post, żeby utrzymać serię.',
+        'schedule' => 'Zaplanuj post',
+        'share' => 'Udostępnij serię',
+        'share_caption' => 'Publikuję z ai.ther już od tygodni: :count z rzędu!',
+        'image_weeks' => 'tyg.',
+        'image_tagline' => 'regularnego publikowania!',
+    ],
 ];

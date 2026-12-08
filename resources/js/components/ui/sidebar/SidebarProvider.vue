@@ -19,10 +19,7 @@ const emits = defineEmits<{
   "update:open": [open: boolean]
 }>()
 
-const isMobile = useMediaQuery("(max-width: 768px)")
-// Tablets and high browser zoom levels between the mobile breakpoint and
-// 1024px keep the icon rail instead of the full 16rem sidebar.
-const isNarrowDesktop = useMediaQuery("(min-width: 768px) and (max-width: 1023px)")
+const isMobile = useMediaQuery("(max-width: 767px)")
 const openMobile = ref(false)
 
 const open = useVModel(props, "open", emits, {
@@ -62,17 +59,12 @@ const setOpenMobile = (value: boolean) => {
 const toggleSidebar = () => {
   if (isMobile.value) {
     setOpenMobile(!openMobile.value)
+
     return
   }
 
   setOpen(!open.value)
 }
-
-watch(isNarrowDesktop, (narrow) => {
-  if (narrow) {
-    open.value = false
-  }
-})
 
 // We add a state so that we can do data-state="expanded" or "collapsed".
 // This makes it easier to style the sidebar with Tailwind classes.

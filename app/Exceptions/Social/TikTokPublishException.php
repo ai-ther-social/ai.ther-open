@@ -10,11 +10,11 @@ use Illuminate\Http\Client\Response;
 class TikTokPublishException extends SocialPublishException
 {
     /**
-     * Codes TikTok documents as caused by the creator's grants, file or account
-     * limits: a definitive refusal the user must fix. App audit, domain
-     * verification, the client's active user cap, invalid params, privacy
-     * options we must honor and the MEDIA_UPLOAD app version check stay
-     * reported.
+     * Error codes TikTok documents as caused by the creator's grants, file or
+     * account limits. rate_limit_exceeded is per user access_token. App
+     * audit, domain verification, the client's active user cap, invalid
+     * params, privacy options we must honor and the MEDIA_UPLOAD app version
+     * check (we only send DIRECT_POST) stay reported.
      *
      * @var list<string>
      */
@@ -46,51 +46,6 @@ class TikTokPublishException extends SocialPublishException
         'spam_risk_text',
     ];
 
-    /**
-     * Every failure TikTok names, whichever endpoint reports it: a refused call
-     * answers with `error.code`, and a publish TikTok gave up on reports
-     * `data.fail_reason`. The same reason travels over both — a `403` carrying
-     * `spam_risk_user_banned_from_posting` and a `FAILED` status carrying that
-     * fail_reason are the same account ban — so both readers share one map
-     * instead of drifting apart. A code missing here falls back to Unknown,
-     * which the status loop keeps retrying; a definitive failure listed here is
-     * thrown at once.
-     *
-     * @var array<string, array{0: string, 1: ErrorCategory}>
-     */
-    private const array FAILURES = [
-        // Answered as an API error code.
-        'scope_not_authorized' => ['Missing required permissions. Please reconnect with all scopes.', ErrorCategory::Permission],
-        'scope_permission_missed' => ['Additional permissions required. Please reconnect.', ErrorCategory::Permission],
-        'rate_limit_exceeded' => ['TikTok rate limit exceeded. Please try again later.', ErrorCategory::RateLimit],
-        'invalid_file_upload' => ['File does not meet API specifications.', ErrorCategory::MediaFormat],
-        'invalid_param' => ['Invalid request parameters.', ErrorCategory::MediaFormat],
-        'invalid_params' => ['Invalid request parameters.', ErrorCategory::MediaFormat],
-        'internal_error' => ['TikTok server error. Please try again later.', ErrorCategory::ServerError],
-        'reached_active_user_cap' => ['Daily active user quota reached.', ErrorCategory::RateLimit],
-        'unaudited_client_can_only_post_to_private_accounts' => ['App not approved for public posting.', ErrorCategory::Permission],
-        'url_ownership_unverified' => ['Domain ownership not verified.', ErrorCategory::Permission],
-        'privacy_level_option_mismatch' => ['Privacy level not available for this account.', ErrorCategory::Permission],
-        'app_version_check_failed' => ['TikTok app update required.', ErrorCategory::Permission],
-
-        // Reported as the `fail_reason` of a FAILED publish — and by the status
-        // endpoint as an error code when it refuses the very same publish.
-        'file_format_check_failed' => ['Unsupported media format.', ErrorCategory::MediaFormat],
-        'duration_check_failed' => ['Video duration is not within allowed limits.', ErrorCategory::MediaFormat],
-        'frame_rate_check_failed' => ['Video frame rate is not supported.', ErrorCategory::MediaFormat],
-        'picture_size_check_failed' => ['Image dimensions exceed limits.', ErrorCategory::MediaFormat],
-        'video_pull_failed' => ['Failed to download video from URL.', ErrorCategory::ServerError],
-        'photo_pull_failed' => ['Failed to download photo from URL.', ErrorCategory::ServerError],
-        'publish_cancelled' => ['Publishing was cancelled.', ErrorCategory::ContentPolicy],
-        'auth_removed' => ['App access was revoked during processing.', ErrorCategory::Permission],
-        'spam_risk_too_many_posts' => ['Daily posting limit reached. Try again tomorrow.', ErrorCategory::RateLimit],
-        'spam_risk_too_many_pending_share' => ['Daily upload limit reached. Try again tomorrow.', ErrorCategory::RateLimit],
-        'spam_risk_user_banned_from_posting' => ['Account is banned from posting.', ErrorCategory::ContentPolicy],
-        'spam_risk_text' => ['TikTok detected spam in the description.', ErrorCategory::ContentPolicy],
-        'spam_risk' => ['Publishing request flagged as high-risk.', ErrorCategory::ContentPolicy],
-        'internal' => ['TikTok server error. Please try again.', ErrorCategory::ServerError],
-    ];
-
     public static function fromApiResponse(mixed $response): static
     {
         /** @var Response $response */
@@ -107,7 +62,24 @@ class TikTokPublishException extends SocialPublishException
             );
         }
 
-        [$message, $category] = self::failure($errorCode, $errorMessage);
+        [$message, $category] = match ($errorCode) {
+            'scope_not_authorized' => ['Missing required permissions. Please reconnect with all scopes.', ErrorCategory::Permission],
+            'scope_permission_missed' => ['Additional permissions required. Please reconnect.', ErrorCategory::Permission],
+            'rate_limit_exceeded' => ['TikTok rate limit exceeded. Please try again later.', ErrorCategory::RateLimit],
+            'invalid_file_upload' => ['File does not meet API specifications.', ErrorCategory::MediaFormat],
+            'invalid_param' => ['Invalid request parameters.', ErrorCategory::MediaFormat],
+            'internal_error' => ['TikTok server error. Please try again later.', ErrorCategory::ServerError],
+            'reached_active_user_cap' => ['Daily active user quota reached.', ErrorCategory::RateLimit],
+            'spam_risk_too_many_posts' => ['Daily posting limit reached. Try again tomorrow.', ErrorCategory::RateLimit],
+            'spam_risk_too_many_pending_share' => ['Daily upload limit reached. Try again tomorrow.', ErrorCategory::RateLimit],
+            'spam_risk_user_banned_from_posting' => ['Account is banned from posting.', ErrorCategory::ContentPolicy],
+            'invalid_publish_id', 'token_not_authorized_for_specified_publish_id' => ['TikTok no longer recognizes this upload.', ErrorCategory::Unknown],
+            'unaudited_client_can_only_post_to_private_accounts' => ['App not approved for public posting.', ErrorCategory::Permission],
+            'url_ownership_unverified' => ['Domain ownership not verified.', ErrorCategory::Permission],
+            'privacy_level_option_mismatch' => ['Privacy level not available for this account.', ErrorCategory::Permission],
+            'app_version_check_failed' => ['TikTok app update required.', ErrorCategory::Permission],
+            default => [$errorMessage, ErrorCategory::Unknown],
+        };
 
         return (new static(
             userMessage: $message,
@@ -134,7 +106,22 @@ class TikTokPublishException extends SocialPublishException
 
     public static function fromFailReason(string $failReason, ?string $rawResponse = null): static
     {
-        [$message, $category] = self::failure($failReason, $failReason);
+        [$message, $category] = match ($failReason) {
+            'file_format_check_failed' => ['Unsupported media format.', ErrorCategory::MediaFormat],
+            'duration_check_failed' => ['Video duration is not within allowed limits.', ErrorCategory::MediaFormat],
+            'frame_rate_check_failed' => ['Video frame rate is not supported.', ErrorCategory::MediaFormat],
+            'picture_size_check_failed' => ['Image dimensions exceed limits.', ErrorCategory::MediaFormat],
+            'video_pull_failed' => ['Failed to download video from URL.', ErrorCategory::ServerError],
+            'photo_pull_failed' => ['Failed to download photo from URL.', ErrorCategory::ServerError],
+            'publish_cancelled' => ['Publishing was cancelled.', ErrorCategory::ContentPolicy],
+            'auth_removed' => ['App access was revoked during processing.', ErrorCategory::Permission],
+            'spam_risk_too_many_posts' => ['Daily posting limit reached. Try again tomorrow.', ErrorCategory::RateLimit],
+            'spam_risk_user_banned_from_posting' => ['Account is banned from posting.', ErrorCategory::ContentPolicy],
+            'spam_risk_text' => ['TikTok detected spam in the description.', ErrorCategory::ContentPolicy],
+            'spam_risk' => ['Publishing request flagged as high-risk.', ErrorCategory::ContentPolicy],
+            'internal' => ['TikTok server error. Please try again.', ErrorCategory::ServerError],
+            default => [$failReason, ErrorCategory::Unknown],
+        };
 
         return (new static(
             userMessage: $message,
@@ -142,19 +129,6 @@ class TikTokPublishException extends SocialPublishException
             platformErrorCode: $failReason,
             rawResponse: $rawResponse,
         ))->asNetworkRejectionIf(in_array($failReason, self::USER_FAIL_REASONS, true));
-    }
-
-    /**
-     * The message and category {@see self::FAILURES} holds for a code, or the
-     * code itself as an Unknown failure when TikTok names one we do not know.
-     *
-     * @return array{0: string, 1: ErrorCategory}
-     */
-    private static function failure(mixed $code, string $fallback): array
-    {
-        return is_string($code) && isset(self::FAILURES[$code])
-            ? self::FAILURES[$code]
-            : [$fallback, ErrorCategory::Unknown];
     }
 
     public function platform(): string

@@ -3,56 +3,18 @@
 declare(strict_types=1);
 
 return [
-    'mentioned' => [
-        'subject' => ':name 在 ai.ther 上提到了你',
-        'title' => ':name 提到了你',
-        'intro' => ':name 在一条帖子评论中提到了你。',
-        'cta' => '查看评论',
-        'body' => ':name left a mention for you next to a post.',
+
+    'layout' => [
+        'tagline' => '由 :brand 团队发送',
+        'manage_notifications' => '管理通知',
+        'signoff' => '祝好，',
+        'team' => 'ai.ther 团队',
     ],
-    'workspace_connections_disconnected' => [
-        'subject' => '{1} :workspace 工作区中有 :count 个账号需要重新连接|[2,*] :workspace 工作区中有 :count 个账号需要重新连接',
-        'title' => '账号需要重新连接',
-        'intro' => '你 <strong>:workspace</strong> 工作区中的以下社交账号已断开连接，需要重新连接：',
-        'reasons_title' => '这可能是由于以下原因：',
-        'reason_expired' => '访问令牌已过期',
-        'reason_revoked' => '你在该平台上撤销了对 ai.ther 的授权',
-        'reason_changed' => '该平台更改了其身份验证要求',
-        'reconnect_cta' => '请重新连接这些账号，以继续安排和发布帖子。',
-        'button' => '重新连接账号',
-        'heading' => '账号需要重新连接',
-    ],
-    'brand' => [
-        'messenger' => 'message delivered',
-        'manage_notifications' => 'Manage notifications',
-        'footer' => '© :year ai.ther. Your social publishing flow, in one place.',
-    ],
-    'verification' => [
-        'subject' => 'Verify your email address',
-        'title' => 'Confirm your place in ai.ther',
-        'preview' => 'Verify your email to continue to your selected plan.',
-        'greeting' => 'Hi, :name.',
-        'body' => 'Confirm this email address so we can keep your account secure and take you to the next step.',
-        'button' => 'Verify email',
-        'ignore' => 'If you did not create an ai.ther account, you can ignore this message.',
-    ],
-    'password_reset' => [
-        'subject' => '重置你的密码',
-        'title' => 'Create a new password',
-        'preview' => '重置你的密码。',
-        'greeting' => ':name，你好：',
-        'body' => '我们收到了重置密码的请求。请点击下方按钮设置新密码：',
-        'button' => '重置密码',
-        'ignore' => 'If you did not request this change, no action is needed.',
-        'expiry' => '该链接 60 分钟后失效。如果不是你本人操作，可以忽略这封邮件。',
-    ],
+
     'account_disconnected' => [
         'subject' => ':workspace 中的 :platform 账号需要重新连接',
         'title' => ':platform 账号需要重新连接',
         'preview' => '请重新连接 :workspace 中的 :platform 账号，以继续排期发布。',
-        'body' => 'The :platform account :account was disconnected from the :workspace workspace.',
-        'note' => 'Scheduled posts for this account may not publish until the connection is restored.',
-        'button' => '重新连接账号',
         'heading' => '账号已断开',
         'intro' => '以下账号已与工作区 :workspace 断开连接。',
         'reasons_title' => '可能的原因：',
@@ -60,57 +22,9 @@ return [
         'reason_revoked' => '你撤销了 ai.ther 的访问权限',
         'reason_error' => '出现了认证错误',
         'reconnect_cta' => '请重新连接账号，以继续排期和发布内容。',
-    ],
-    'post_published' => [
-        'subject' => ':workspace 中的内容已发布',
-        'title' => '内容已发布',
-        'preview' => '你的内容已成功发布。',
-        'body' => '工作区 :workspace 中的内容已成功发布。',
-        'view' => 'View post',
-        'button' => '在社交平台查看',
-        'heading' => '内容已发布',
-        'open_in_app' => '在 ai.ther 中打开',
-    ],
-    'post_publish_failed' => [
-        'subject' => ':workspace 中的内容发布失败',
-        'title' => '内容发布失败',
-        'preview' => '内容发布失败',
-        'body' => '无法发布 :workspace 中的帖子。',
-        'button' => '查看内容',
-        'heading' => '内容发布失败',
-    ],
-    'post_at_risk' => [
-        'subject' => '{1} :workspace 中有 :count 条内容可能无法发布|[0,*] :workspace 中有 :count 条内容可能无法发布',
-        'title' => '内容可能无法发布',
-        'intro' => '需要重新连接工作区 :workspace 中的以下账号，这些已排期的内容才能发布：',
-        'reconnect_cta' => '请立即重新连接这些账号，以免错过已排期的发布。',
         'button' => '重新连接账号',
-        'schedule' => '{1} :count post scheduled: :times UTC|[2,*] :count posts scheduled: :times UTC',
-        'heading' => '内容可能无法发布',
-        'posts_label' => '{1} 已排期 :count 条：:times (:timezone)|[0,*] 已排期 :count 条：:times (:timezone)',
     ],
-    'workspace_invite' => [
-        'subject' => '你被邀请加入 :workspace',
-        'title' => '你被邀请加入 :workspace',
-        'body' => 'You were invited to collaborate in the :account workspace.',
-        'role' => '你被邀请的角色是 <strong>:role</strong>。',
-        'button' => '接受邀请',
-        'preview' => '你被邀请加入 :workspace',
-        'heading' => '你收到一份邀请',
-        'intro' => '你被邀请加入工作区 <strong>:workspace</strong> 一起协作。',
-        'roles' => [
-            'admin' => '管理员',
-            'member' => '成员',
-            'needs_approval' => '成员（帖子需要审批）',
-        ],
-        'expiry' => '该邀请 7 天后失效。',
-    ],
-    'layout' => [
-        'tagline' => '由 :brand 团队发送',
-        'manage_notifications' => '管理通知',
-        'signoff' => '祝好，',
-        'team' => 'ai.ther 团队',
-    ],
+
     'email_verification' => [
         'subject' => '请验证你的邮箱地址',
         'preview' => '请验证你的邮箱地址。',
@@ -119,6 +33,26 @@ return [
         'button' => '验证邮箱',
         'ignore' => '如果你没有创建账号，可以忽略这封邮件。',
     ],
+
+    'password_reset' => [
+        'subject' => '重置你的密码',
+        'preview' => '重置你的密码。',
+        'greeting' => ':name，你好：',
+        'body' => '我们收到了重置密码的请求。请点击下方按钮设置新密码：',
+        'button' => '重置密码',
+        'expiry' => '该链接 60 分钟后失效。如果不是你本人操作，可以忽略这封邮件。',
+    ],
+
+    'post_at_risk' => [
+        'subject' => '{1} :workspace 中有 :count 条内容可能无法发布|[0,*] :workspace 中有 :count 条内容可能无法发布',
+        'title' => '内容可能无法发布',
+        'heading' => '内容可能无法发布',
+        'intro' => '需要重新连接工作区 :workspace 中的以下账号，这些已排期的内容才能发布：',
+        'posts_label' => '{1} 已排期 :count 条：:times (:timezone)|[0,*] 已排期 :count 条：:times (:timezone)',
+        'reconnect_cta' => '请立即重新连接这些账号，以免错过已排期的发布。',
+        'button' => '重新连接账号',
+    ],
+
     'post_note_added' => [
         'subject' => ':author 为一篇帖子添加了备注',
         'title' => '来自 :author 的新备注',
@@ -127,6 +61,19 @@ return [
         'post_title' => '帖子',
         'post_without_text' => '这篇帖子还没有文字。',
         'button' => '查看备注',
+        'mention_everyone' => '所有人',
+        'mention_unknown' => '未知',
+    ],
+    'post_note_mentioned' => [
+        'subject' => ':author 在备注中提到了你',
+        'title' => ':author 提到了你',
+        'heading' => '有人在备注中提到了你',
+        'body' => ':author 在工作区 :workspace 的一篇帖子备注中提到了你。',
+        'post_title' => '帖子',
+        'post_without_text' => '这篇帖子还没有文字。',
+        'button' => '查看备注',
+        'mention_everyone' => '所有人',
+        'mention_unknown' => '未知',
     ],
     'post_approval_requested' => [
         'subject' => ':name 请你审批一条帖子',
@@ -141,6 +88,7 @@ return [
         'post_without_text' => '该帖子还没有文字。',
         'button' => '查看待审批的帖子',
     ],
+
     'post_approved' => [
         'subject' => ':name 批准了你的帖子',
         'title' => '你的帖子已获批准',
@@ -153,6 +101,7 @@ return [
         'publishing_now' => '正在发布',
         'button' => '在队列中查看',
     ],
+
     'post_rejected' => [
         'subject' => ':name 未批准你的帖子',
         'title' => '你的帖子未获批准',
@@ -162,10 +111,31 @@ return [
         'channel' => '频道',
         'button' => '在草稿中查看',
     ],
+
     'post_preview' => [
         'no_text' => '无文字的帖子',
         'error' => '错误详情',
     ],
+
+    'post_publish_failed' => [
+        'subject' => ':workspace 中的内容发布失败',
+        'title' => '内容发布失败',
+        'preview' => '内容发布失败',
+        'heading' => '内容发布失败',
+        'body' => '无法发布 :workspace 中的帖子。',
+        'button' => '查看内容',
+    ],
+
+    'post_published' => [
+        'subject' => ':workspace 中的内容已发布',
+        'title' => '内容已发布',
+        'preview' => '你的内容已成功发布。',
+        'heading' => '内容已发布',
+        'body' => '工作区 :workspace 中的内容已成功发布。',
+        'button' => '在社交平台查看',
+        'open_in_app' => '在 ai.ther 中打开',
+    ],
+
     'webhook_paused' => [
         'subject' => 'Webhook 已暂停：:endpoint',
         'title' => 'Webhook 因连续失败已暂停',
@@ -175,4 +145,30 @@ return [
         'next_steps' => '请检查该 endpoint，并在 webhook 详情页重新启用。',
         'button' => '查看 webhook',
     ],
+
+    'workspace_connections_disconnected' => [
+        'subject' => '{1} :workspace 工作区中有 :count 个账号需要重新连接|[0,*] :workspace 工作区中有 :count 个账号需要重新连接',
+        'title' => '账号需要重新连接',
+        'heading' => '账号需要重新连接',
+        'intro' => '你 <strong>:workspace</strong> 工作区中的以下社交账号已断开连接，需要重新连接：',
+        'reasons_title' => '这可能是由于以下原因：',
+        'reason_expired' => '访问令牌已过期',
+        'reason_revoked' => '你在该平台上撤销了对 ai.ther 的授权',
+        'reason_changed' => '该平台更改了其身份验证要求',
+        'reconnect_cta' => '请重新连接这些账号，以继续安排和发布帖子。',
+        'button' => '重新连接账号',
+    ],
+
+    'workspace_invite' => [
+        'subject' => '你被邀请加入 :workspace',
+        'title' => '你被邀请加入 :workspace',
+        'preview' => '你被邀请加入 :workspace',
+        'heading' => '你收到一份邀请',
+        'intro' => '你被邀请加入工作区 <strong>:workspace</strong> 一起协作。',
+        'role' => '你被邀请的角色是 <strong>:role</strong>。',
+        'roles' => ['admin' => '管理员', 'member' => '成员', 'needs_approval' => '成员（帖子需要审批）'],
+        'button' => '接受邀请',
+        'expiry' => '该邀请 7 天后失效。',
+    ],
+
 ];

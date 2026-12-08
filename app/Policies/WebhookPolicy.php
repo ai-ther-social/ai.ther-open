@@ -23,16 +23,21 @@ class WebhookPolicy
 
     public function create(User $user): bool
     {
-        return $this->viewAny($user);
+        return $this->viewAny($user) && $this->accountAllowsWebhooks($user);
     }
 
     public function update(User $user, Webhook $webhook): bool
     {
-        return $this->view($user, $webhook);
+        return $this->view($user, $webhook) && $this->accountAllowsWebhooks($user);
     }
 
     public function delete(User $user, Webhook $webhook): bool
     {
-        return $this->view($user, $webhook);
+        return $this->view($user, $webhook) && $this->accountAllowsWebhooks($user);
+    }
+
+    private function accountAllowsWebhooks(User $user): bool
+    {
+        return $user->currentWorkspace?->account?->canUseWebhooks() ?? (bool) config('trypost.self_hosted');
     }
 }

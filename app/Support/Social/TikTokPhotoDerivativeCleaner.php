@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Support\Social;
 
-use App\Services\Social\TokenRedactor;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -55,7 +54,7 @@ class TikTokPhotoDerivativeCleaner
         } catch (Throwable $e) {
             Log::warning('Failed to prune TikTok photo derivatives', [
                 'post_id' => $postId,
-                'error' => TokenRedactor::redact($e->getMessage()),
+                'error' => $e->getMessage(),
             ]);
         }
     }

@@ -32,8 +32,8 @@ export const formatNumber = (value: number): string => {
     return value.toLocaleString('en-US');
 };
 
-/** What a number reads while it has no value. */
-const MISSING_VALUE = '—';
+/** What a value reads while it has none. */
+export const MISSING_VALUE = '—';
 
 /** A number that may have no value yet; the formatters below read it as a dash. */
 type MaybeNumber = number | null | undefined;
@@ -49,9 +49,14 @@ const withDash =
         return format(value, ...args);
     };
 
+/**
+ * A count in thousands or millions, written the same in every language:
+ * "1.5K", "10K", "1.2M" (a short count, never an amount in the reader's
+ * number format like "1,5 mil").
+ */
 export const formatNumberCompact = withDash(
     (value: number, digits: number = 1): string =>
-        new Intl.NumberFormat(activeLocale.value, {
+        new Intl.NumberFormat('en-US', {
             notation: 'compact',
             compactDisplay: 'short',
             maximumFractionDigits: digits,
@@ -85,10 +90,10 @@ export const distinctCountLabels = (values: number[]): string[] => {
 };
 
 export const formatPercent = withDash(
-    (value: number): string =>
+    (value: number, digits: number = 2): string =>
         new Intl.NumberFormat(activeLocale.value, {
             style: 'percent',
-            maximumFractionDigits: 2,
+            maximumFractionDigits: digits,
         }).format(value / 100),
 );
 
@@ -101,10 +106,10 @@ export const formatFullNumber = withDash(
     (value: number): string => value.toLocaleString(activeLocale.value),
 );
 
-/** A change in a count, signed and compact: "+1.2K", "-3", "0". */
+/** A change in a count, signed and compact, the same in every language: "+1.2K", "-3", "0". */
 export const formatCountChange = withDash(
     (value: number): string =>
-        new Intl.NumberFormat(activeLocale.value, {
+        new Intl.NumberFormat('en-US', {
             notation: 'compact',
             compactDisplay: 'short',
             maximumFractionDigits: 1,
@@ -112,24 +117,24 @@ export const formatCountChange = withDash(
         }).format(value),
 );
 
-export const formatPercentChange = withDash((value: number): string => {
+export const formatPercentChange = withDash((value: number, digits: number = 2): string => {
     const compact = Math.abs(value) >= 1000;
 
     return new Intl.NumberFormat(activeLocale.value, {
         style: 'percent',
         signDisplay: 'exceptZero',
         notation: compact ? 'compact' : 'standard',
-        maximumFractionDigits: compact ? 1 : 2,
+        maximumFractionDigits: compact ? 1 : digits,
     }).format(value / 100);
 });
 
-export const formatMoney = (cents: number): string => {
+export const formatMoney = (cents: number, maximumFractionDigits = 2): string => {
     const dollars = cents / 100;
     return dollars.toLocaleString('en-US', {
         style: 'currency',
         currency: 'USD',
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2,
+        minimumFractionDigits: Math.min(2, maximumFractionDigits),
+        maximumFractionDigits,
     });
 };
 
@@ -205,3 +210,9 @@ export const htmlToPlainText = (html: string): string => {
 
     return text.replace(/\n{3,}/g, '\n\n').trim();
 };
+
+/** Resolves once the browser has laid out and painted the current changes. */
+export const afterPaint = (): Promise<void> =>
+    new Promise((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+    );

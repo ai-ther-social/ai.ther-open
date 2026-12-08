@@ -3,15 +3,27 @@
 declare(strict_types=1);
 
 return [
-    'back' => 'Volver',
     'beta' => 'Beta',
+
+    'back' => 'Volver',
+
+    'unsaved_changes' => [
+
+        'title' => '¿Descartar los cambios?',
+
+        'description' => 'Los cambios de esta publicación no se han guardado. Si sales ahora, se perderán.',
+
+        'discard' => 'Descartar',
+
+    ],
+
     'confirm_modal' => [
         'type' => 'Escribe',
         'to_confirm' => 'para confirmar.',
         'copy_to_clipboard' => 'Copiar al portapapeles',
         'delete_keyword' => 'ELIMINAR',
-        'cannot_be_undone' => 'Esta acción no se puede deshacer.',
     ],
+
     'photo_upload' => [
         'upload' => 'Subir',
         'uploading' => 'Subiendo...',
@@ -24,16 +36,20 @@ return [
         'crop_cancel' => 'Cancelar',
         'crop_error' => 'No se pudo cargar esta imagen. Prueba con otro archivo.',
     ],
+
     'timezone' => [
         'select' => 'Seleccionar zona horaria',
         'search' => 'Buscar zona horaria...',
         'empty' => 'No se encontró zona horaria',
     ],
+
     'just_now' => 'Justo ahora',
+
     'date_picker' => [
         'label' => 'Selector de fecha',
         'select' => 'Seleccionar fecha',
     ],
+
     'date_range_picker' => [
         'placeholder' => 'Elige un período',
         'today' => 'Hoy',
@@ -48,6 +64,7 @@ return [
         'year_to_date' => 'Desde inicio del año',
         'last_year' => 'Año pasado',
     ],
+
     'cancel' => 'Cancelar',
     'clear' => 'Limpiar',
     'close' => 'Cerrar',
@@ -56,11 +73,13 @@ return [
     'play' => 'Reproducir',
     'loading' => 'Cargando...',
     'loading_more' => 'Cargando más...',
+
     'actions' => [
         'copy' => 'Copiar',
         'copied' => 'Copiado',
         'copy_failed' => 'No se pudo copiar al portapapeles',
     ],
+
     'media_lightbox' => [
         'title' => 'Vista previa del archivo',
         'previous' => 'Anterior',
@@ -70,10 +89,5 @@ return [
         'counter' => ':current / :total',
         'go_to' => 'Mostrar elemento :number',
         'open' => 'Abrir vista previa',
-    ],
-    'unsaved_changes' => [
-        'title' => '¿Descartar los cambios?',
-        'description' => 'Los cambios de esta publicación no se han guardado. Si sales ahora, se perderán.',
-        'discard' => 'Descartar',
     ],
 ];

@@ -15,7 +15,8 @@ class StoreApiKeyRequest extends FormRequest
         $workspace = $user?->currentWorkspace;
 
         return $workspace !== null
-            && $user->can('manageTeam', $workspace);
+            && $user->can('manageTeam', $workspace)
+            && ($workspace->account?->canUseApiKeys() ?? (bool) config('trypost.self_hosted'));
     }
 
     /**

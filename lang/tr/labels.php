@@ -11,15 +11,19 @@ return [
     'no_search_results' => 'Aramanızla eşleşen etiket yok',
     'try_different_search' => 'Farklı bir anahtar kelime deneyin veya aramayı temizleyin.',
     'create_first_label' => 'İlk etiketinizi oluşturun',
+
     'meta' => [
         'posts' => '{0} Gönderi yok|[1,*] :count gönderi',
     ],
+
     'actions' => [
-        'edit' => 'Etiketi düzenle',
         'delete' => 'Etiketi sil',
         'more' => 'Diğer işlemler',
+        'settings' => 'Ayarlar',
         'view_posts' => 'Gönderileri görüntüle',
+        'view_insights' => 'Insights\'ı görüntüle',
     ],
+
     'create' => [
         'title' => 'Etiket Oluştur',
         'description' => 'Etiketinize bir ad verin ve bir renk seçin',
@@ -29,6 +33,7 @@ return [
         'submit' => 'Etiket Oluştur',
         'submitting' => 'Oluşturuluyor...',
     ],
+
     'edit' => [
         'title' => 'Etiketi Düzenle',
         'description' => 'Bu etiketin adını ve rengini güncelleyin',
@@ -38,19 +43,11 @@ return [
         'submit' => 'Değişiklikleri Kaydet',
         'submitting' => 'Kaydediliyor...',
     ],
+
     'delete' => [
         'title' => 'Etiketi Sil',
         'description' => 'Bu etiketi silmek istediğinizden emin misiniz? Bu işlem geri alınamaz.',
         'confirm' => 'Sil',
         'cancel' => 'İptal',
-    ],
-    'table' => [
-        'name' => 'Ad',
-        'created_at' => 'Oluşturuldu',
-    ],
-    'flash' => [
-        'created' => 'Etiket başarıyla oluşturuldu!',
-        'updated' => 'Etiket başarıyla güncellendi!',
-        'deleted' => 'Etiket başarıyla silindi!',
     ],
 ];

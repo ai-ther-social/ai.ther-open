@@ -4,47 +4,34 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\App;
 
+use App\Actions\Billing\StartGenericTrial;
+use App\Actions\Billing\StartSubscriptionCheckout;
+use App\Enums\Billing\CheckoutOrigin;
+use App\Enums\Billing\Interval;
 use App\Enums\PostHog\WelcomeEvent;
-use App\Enums\SocialAccount\Platform as SocialPlatform;
 use App\Enums\User\Goal;
 use App\Enums\User\Persona;
 use App\Enums\User\PreviousSoftware;
-use App\Enums\User\ReferralSource;
-use App\Http\Controllers\Auth\Concerns\RedirectsToCheckout;
-use App\Http\Requests\App\Welcome\StoreWelcomeConnectRequest;
+use App\Http\Controllers\Auth\Concerns\PreservesSelectedInterval;
+use App\Http\Controllers\Auth\Concerns\PreservesSelectedPlan;
 use App\Http\Requests\App\Welcome\StoreWelcomeGoalsRequest;
 use App\Http\Requests\App\Welcome\StoreWelcomePersonaRequest;
-use App\Http\Requests\App\Welcome\StoreWelcomeReferralSourceRequest;
+use App\Http\Requests\App\Welcome\StoreWelcomePlanRequest;
 use App\Http\Requests\App\Welcome\StoreWelcomeSoftwareRequest;
-use App\Http\Resources\App\SocialAccountResource;
+use App\Http\Resources\App\OfferResource;
+use App\Http\Resources\App\PlanResource;
+use App\Models\Plan;
 use App\Services\PostHogService;
-use App\Support\WelcomeProgress;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response as InertiaResponse;
 use Symfony\Component\HttpFoundation\Response;
-use Throwable;
 
-/**
- * Welcome/ICP flow, which runs after Checkout.
- *
- * An owner without app access is sent to `app.subscribe` (Checkout for the
- * plan picked on pricing, or pricing itself). Once the account pays or
- * trials, Processing sends the owner here: persona → goals → software →
- * referral source → connect → in-app onboarding. Nobody connects a network
- * or enters the app before paying.
- *
- * `hasAppAccess()` is the only thing that separates this controller from
- * `subscribe`: here no access means "go to subscribe", there access means
- * "come back here". Each side only redirects to the other on its own half
- * of that one check, so the two can never bounce between each other.
- */
 class WelcomeController extends Controller
 {
-    use RedirectsToCheckout;
-
-    public function index(Request $request): RedirectResponse
+    use PreservesSelectedInterval, PreservesSelectedPlan;
+    public function persona(Request $request): InertiaResponse|RedirectResponse
     {
         if ($redirect = $this->redirectIfUnavailable($request)) {
             return $redirect;
@@ -52,26 +39,9 @@ class WelcomeController extends Controller
 
         $user = $request->user();
 
-        if ($step = WelcomeProgress::nextStepRoute($user)) {
-            return redirect()->route($step);
-        }
-
-        if ($user->account->isOnboardingOpen()) {
-            return redirect()->route('app.onboarding');
-        }
-
-        return redirect()->route('app.calendar');
-    }
-
-    public function persona(Request $request): InertiaResponse|RedirectResponse
-    {
-        if ($redirect = $this->redirectIfUnavailable($request)) {
-            return $redirect;
-        }
-
-        return Inertia::render('welcome/Persona', [
+        return Inertia::render('app/welcome/Persona', [
             'personas' => array_map(fn (Persona $persona): string => $persona->value, Persona::cases()),
-            'selected' => $request->user()->persona?->value,
+            'selected' => $user->persona?->value,
         ]);
     }
 
@@ -107,7 +77,7 @@ class WelcomeController extends Controller
 
         $user = $request->user();
 
-        return Inertia::render('welcome/Goals', [
+        return Inertia::render('app/welcome/Goals', [
             'goals' => array_map(fn (Goal $goal): string => $goal->value, Goal::cases()),
             'selected' => $user->goals ?? [],
         ]);
@@ -145,7 +115,7 @@ class WelcomeController extends Controller
 
         $user = $request->user();
 
-        return Inertia::render('welcome/Software', [
+        return Inertia::render('app/welcome/Software', [
             'software' => array_map(fn (PreviousSoftware $software): array => [
                 'value' => $software->value,
                 'name' => $software->brandName(),
@@ -175,111 +145,59 @@ class WelcomeController extends Controller
             $user->account,
         );
 
-        return redirect()->route('app.welcome.referral-source');
+        return redirect()->route('app.welcome.plan');
     }
 
-    public function referralSource(Request $request): InertiaResponse|RedirectResponse
+    public function plan(Request $request): InertiaResponse|RedirectResponse
     {
-        if ($redirect = $this->redirectIfStepIncomplete($request, requireGoals: true)) {
+        if ($redirect = $this->redirectIfStepIncomplete($request, requireGoals: true, requireSoftware: true)) {
+            return $redirect;
+        }
+
+        $plans = Plan::active()->orderBy('sort')->get();
+        $offer = $request->user()->account->currentOffer();
+
+        return Inertia::render('app/welcome/Plan', [
+            'plans' => PlanResource::collection($plans)->resolve(),
+            'offer' => filled($offer) ? OfferResource::make($offer)->resolve() : null,
+            'trial' => $offer?->hasTrial() ? [
+                'days' => (int) $offer->trial_days,
+                'requires_card' => ! $offer->startsWithoutCard(),
+            ] : null,
+            'selectedPlan' => $this->selectedPlan($request)?->value,
+            'selectedInterval' => $this->selectedInterval($request)?->value,
+        ]);
+    }
+
+    public function storePlan(
+        StoreWelcomePlanRequest $request,
+        StartSubscriptionCheckout $checkout,
+    ): Response|RedirectResponse {
+        if ($redirect = $this->redirectIfStepIncomplete($request, requireGoals: true, requireSoftware: true)) {
             return $redirect;
         }
 
         $user = $request->user();
+        $plan = filled($request->validated('plan'))
+            ? Plan::active()->where('slug', $request->validated('plan'))->firstOrFail()
+            : Plan::active()->orderByDesc('is_recommended')->orderBy('sort')->firstOrFail();
+        $interval = Interval::tryFrom((string) $request->validated('interval')) ?? Interval::Monthly;
+        $priceId = $interval->priceIdFor($plan);
 
-        return Inertia::render('welcome/ReferralSource', [
-            'sources' => array_map(fn (ReferralSource $source): string => $source->value, ReferralSource::cases()),
-            'selected' => $user->referral_source?->value,
-        ]);
-    }
+        abort_if(blank($priceId), Response::HTTP_INTERNAL_SERVER_ERROR, 'Price is not configured.');
 
-    public function storeReferralSource(
-        StoreWelcomeReferralSourceRequest $request,
-        PostHogService $postHog,
-    ): RedirectResponse {
-        if ($redirect = $this->redirectIfStepIncomplete($request, requireGoals: true)) {
-            return $redirect;
+        $this->forgetSelectedPlan($request);
+        $this->forgetSelectedInterval($request);
+
+        $offer = $user->account->currentOffer();
+
+        if ($offer?->startsWithoutCard()) {
+            StartGenericTrial::execute($user, $plan, $offer);
+
+            return redirect()->route('app.billing.processing', ['from' => CheckoutOrigin::Welcome->value]);
         }
 
-        $user = $request->user();
-        $referralSource = (string) $request->validated('referral_source');
-
-        $user->update(['referral_source' => $referralSource]);
-
-        $postHog->identify($user->id, [
-            'referral_source' => $referralSource,
-        ]);
-        $postHog->capture(
-            $user->id,
-            WelcomeEvent::Referral->value,
-            ['referral_source' => $referralSource],
-            $user->account,
-        );
-
-        return redirect()->route('app.welcome.connect');
-    }
-
-    public function connect(Request $request): InertiaResponse|RedirectResponse
-    {
-        if ($redirect = $this->redirectIfStepIncomplete($request, requireGoals: true, requireReferral: true)) {
-            return $redirect;
-        }
-
-        $workspace = $request->user()->currentWorkspace;
-
-        abort_unless($workspace !== null, Response::HTTP_NOT_FOUND);
-
-        return Inertia::render('welcome/Connect', [
-            'platforms' => SocialPlatform::connectionSetupOptions(),
-            'accounts' => SocialAccountResource::collection(
-                $workspace->socialAccounts()->orderBy('id')->get(),
-            )->resolve(),
-        ]);
-    }
-
-    public function storeConnect(
-        StoreWelcomeConnectRequest $request,
-        PostHogService $postHog,
-    ): RedirectResponse {
-        if ($redirect = $this->redirectIfStepIncomplete($request, requireGoals: true, requireReferral: true)) {
-            return $redirect;
-        }
-
-        abort_unless($request->user()->currentWorkspace !== null, Response::HTTP_NOT_FOUND);
-
-        $user = $request->user();
-        $platforms = $request->connectedPlatforms();
-
-        try {
-            $postHog->capture(
-                $user->id,
-                WelcomeEvent::Connect->value,
-                ['platforms' => $platforms],
-                $user->account,
-            );
-        } catch (Throwable $e) {
-            report($e);
-        }
-
-        return redirect()->route('app.onboarding');
-    }
-
-    /**
-     * The upstream plan step sold the plan before the questionnaire was
-     * moved after Checkout. Links to it still land in the right place: the
-     * Checkout of the chosen plan before paying, the questionnaire after.
-     */
-    public function plan(Request $request): RedirectResponse
-    {
-        if ($redirect = $this->redirectIfUnavailable($request)) {
-            return $redirect;
-        }
-
-        return redirect()->route('app.welcome');
-    }
-
-    public function storePlan(Request $request): RedirectResponse
-    {
-        return $this->plan($request);
+        return $checkout->redirect($user->account, $priceId, route('app.welcome.plan'), $plan, $offer);
     }
 
     public function subscriptionRequired(Request $request): InertiaResponse|RedirectResponse
@@ -291,10 +209,10 @@ class WelcomeController extends Controller
         }
 
         if ($user->isAccountOwner()) {
-            return $this->checkoutRedirect($request);
+            return redirect()->route('app.welcome.plan');
         }
 
-        return Inertia::render('welcome/SubscriptionRequired', [
+        return Inertia::render('app/welcome/SubscriptionRequired', [
             'ownerName' => $user->account?->owner?->name,
         ]);
     }
@@ -303,7 +221,6 @@ class WelcomeController extends Controller
         Request $request,
         bool $requireGoals = false,
         bool $requireSoftware = false,
-        bool $requireReferral = false,
     ): ?RedirectResponse {
         if ($redirect = $this->redirectIfUnavailable($request)) {
             return $redirect;
@@ -323,10 +240,6 @@ class WelcomeController extends Controller
             return redirect()->route('app.welcome.software');
         }
 
-        if ($requireReferral && ! $user->referral_source) {
-            return redirect()->route('app.welcome.referral-source');
-        }
-
         return null;
     }
 
@@ -334,29 +247,17 @@ class WelcomeController extends Controller
     {
         $user = $request->user();
 
-        // Self-hosted installs have no Checkout and never ran Welcome.
-        if (config('trypost.self_hosted')) {
+        // Match EnsureAccountReady — generic-trial (no-card) users already have
+        // app access and must not be sent through Stripe checkout again.
+        // Self-hosted always has app access, so welcome/checkout is skipped too.
+        if ($user->account?->hasAppAccess()) {
             return redirect()->route('app.calendar');
         }
 
-        if (! $user->account?->hasAppAccess()) {
-            // Members can't check out — hold them on a dedicated screen.
-            if (! $user->isAccountOwner()) {
-                return redirect()->route('app.welcome.subscription-required');
-            }
-
-            // Grace expired: only Billing can recover the payment, exactly
-            // as EnsureAccountReady allows.
-            if ($user->account?->requiresPaymentRecovery()) {
-                return redirect()->route('app.billing.index');
-            }
-
-            return $this->checkoutRedirect($request);
-        }
-
-        // Welcome describes the owner's business; members skip it.
+        // Members can't check out — hold them on a dedicated screen instead of
+        // walking an ICP flow they can never finish.
         if (! $user->isAccountOwner()) {
-            return redirect()->route('app.calendar');
+            return redirect()->route('app.welcome.subscription-required');
         }
 
         return null;

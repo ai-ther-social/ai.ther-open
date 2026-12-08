@@ -15,7 +15,6 @@ use App\Models\SocialAccount;
 use App\Models\User;
 use App\Models\Workspace;
 use App\Services\Social\ConnectionVerifier;
-use App\Services\Social\TokenRedactor;
 use Exception;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -135,7 +134,7 @@ class VerifyUpcomingPostConnections implements ShouldBeUnique, ShouldQueue
                 Log::warning('Upcoming-post connection check skipped: platform unavailable', [
                     'account_id' => $account->id,
                     'platform' => $account->platform->value,
-                    'error' => TokenRedactor::redact($e->getMessage()),
+                    'error' => $e->getMessage(),
                 ]);
 
                 continue;
@@ -151,7 +150,7 @@ class VerifyUpcomingPostConnections implements ShouldBeUnique, ShouldQueue
                         continue;
                     }
 
-                    $account->markAsTokenExpired(TokenRedactor::redact($e->getMessage()), notify: false);
+                    $account->markAsTokenExpired($e->getMessage(), notify: false);
                     $account->refresh();
                 } catch (Exception $lockOrDbError) {
                     // Covers the account being deleted mid-run (refresh()
@@ -164,7 +163,7 @@ class VerifyUpcomingPostConnections implements ShouldBeUnique, ShouldQueue
                     Log::error('Failed to mark account token_expired for upcoming-post check', [
                         'account_id' => $account->id,
                         'platform' => $account->platform->value,
-                        'error' => TokenRedactor::redact($lockOrDbError->getMessage()),
+                        'error' => $lockOrDbError->getMessage(),
                     ]);
 
                     continue;
@@ -189,7 +188,7 @@ class VerifyUpcomingPostConnections implements ShouldBeUnique, ShouldQueue
                 Log::error('Failed to verify social account connection for upcoming-post check', [
                     'account_id' => $account->id,
                     'platform' => $account->platform->value,
-                    'error' => TokenRedactor::redact($e->getMessage()),
+                    'error' => $e->getMessage(),
                 ]);
 
                 // Unknown error — don't mark as broken, retry next run.
@@ -308,10 +307,9 @@ class VerifyUpcomingPostConnections implements ShouldBeUnique, ShouldQueue
                     ->orWhere('connection_warning_sent_at', '<', now()->subDay());
             })
             // socialAccount.workspace is eager-loaded even though this job
-            // never reads it directly — SocialAccountObserver::notifyOnboarding()
+            // never reads it directly — SocialAccountObserver::syncUsage()
             // (fired by the ->update() calls below via markAsTokenExpired())
-            // reads $account->workspace. The observer self-heals with
-            // loadMissing() (see #255), but without this eager load every
+            // reads $account->workspace. Without this eager load every
             // account in the batch triggers its own extra query there.
             ->with(['socialAccount.workspace'])
             ->get();

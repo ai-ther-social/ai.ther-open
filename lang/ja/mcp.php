@@ -4,10 +4,8 @@ declare(strict_types=1);
 
 return [
     'title' => 'MCP',
-    'subtitle' => 'ai.therアカウントで投稿の作成・管理ができるよう、AIアシスタントを接続します。',
-    'copy_step' => 'ai.therサーバーURLをコピー',
-    'open_step' => 'AIアシスタントを開く',
-    'copy' => 'URLをコピー',
+    'subtitle' => 'AI アシスタントを接続します。',
+    'copy' => 'コピー',
     'connect' => ':clientを接続',
     'name_label' => '名前',
     'url_label' => 'サーバーURL',
@@ -29,12 +27,10 @@ return [
     'copied' => 'コピーしました',
     'last_used' => '最終使用',
     'never' => 'なし',
-    'documentation_title' => 'ドキュメント',
-    'documentation_description' => 'クライアント別のセットアップ、利用可能なツール、トラブルシューティング。',
-    'view_docs' => 'ドキュメントを見る',
     'connector_name' => 'ai.ther',
+
     'authorize' => [
-        'page_title' => 'アプリを認可 - ai.ther',
+        'page_title' => 'アプリを承認 - ai.ther',
         'app_title' => 'MCPを承認',
         'heading' => ':clientを承認',
         'intro' => 'このアプリは次のことができます:',
@@ -50,32 +46,14 @@ return [
         'search_workspace' => 'ワークスペースを検索...',
         'no_workspace_found' => 'ワークスペースが見つかりません',
         'scope_mcp_use' => 'MCPサーバーを使用',
-        'error_page_title' => '認可に失敗しました - ai.ther',
+        'error_page_title' => '承認に失敗しました - ai.ther',
         'error_title' => '接続できませんでした',
         'error_body' => 'この承認リクエストは無効か期限切れです。このウィンドウを閉じ、MCPクライアントからもう一度接続してください。',
         'error_code' => 'エラー: :error',
-        'redirect_label' => '認可コードの送信先',
-        'redirect_destination' => '認可コードは :host に送信されます',
-        'redirect_warning' => 'この送信先に心当たりがある場合のみ認可してください。',
     ],
+
     'other_clients_title' => 'その他のアプリ',
-    'clients' => [
-        'claude' => 'Settings → Connectors を開き、カスタムコネクタを追加して上のURLを貼り付けます。',
-        'chatgpt' => 'Settings → Apps & Connectors を開き、カスタムコネクタを作成して上のURLを貼り付けます。',
-        'cursor' => 'Cursorでai.therをリモートMCPサーバーとして追加します。',
-        'cursor_name' => 'Cursor',
-        'vscode' => '下の設定をVS CodeのMCP設定に貼り付けます。',
-        'vscode_name' => 'VS Code',
-        'claude_code' => '下の設定をClaude CodeのMCP設定に貼り付けます。',
-        'claude_code_name' => 'Claude Code',
-        'other' => 'mcpServers設定を読むクライアントならどれでも使えます。',
-        'other_name' => 'その他',
-    ],
-    'prompt' => [
-        'title' => 'まだAIを接続していません',
-        'body' => 'ClaudeやChatGPTを接続すると、頼むだけで投稿の作成・予約・分析ができます。',
-        'not_now' => '今はしない',
-    ],
+
     'dialog' => [
         'title' => 'ai.therを:clientに接続',
         'description' => '1分ほどで完了します。接続するとこのページが自動で更新されます。',
@@ -98,7 +76,4 @@ return [
         ],
         'waiting' => 'AIの接続を待っています…',
     ],
-    'step_add' => '下の名前・URL・設定をアプリに貼り付けてください。初回接続時はブラウザでログインが開きます。',
-    'connected_title' => '接続済みアプリ',
-    'other_clients_description' => 'Cursor、VS Code、Claude Code、その他MCP対応アプリ。',
 ];
